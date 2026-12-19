@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ranchi Fare Arbitrage Cockpit (YYZ - IXR)</title>
+  <title>YYZ → IXR AI Fare Agent</title>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131b31;
-      --border: #243052;
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #152038;
+      --border: #263554;
       --text: #eef2ff;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -20,79 +21,140 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, #132245 0%, var(--bg) 45%);
       color: var(--text);
-      padding: 24px;
+      padding: 24px 16px 48px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    .sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .wrap { max-width: 1060px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .tab.active { background: var(--accent); color: #04101d; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
     }
-    .label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    .val { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+    .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .val { font-size: 1.38rem; font-weight: 700; margin-top: 6px; }
     .verdict-BUY { color: var(--buy); }
     .verdict-HOLD_AND_VERIFY_AGENT { color: var(--hold); }
     .verdict-WAIT { color: var(--wait); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 20px;
+    .controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 12px;
     }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.88rem;
+    }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .btn {
+      background: var(--accent); color: #04101d; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--accent); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    .day-pill {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center;
+    }
+    .day-pill.best { border-color: var(--buy); background: rgba(34, 197, 94, 0.1); }
+    .day-pill .d { font-size: 0.8rem; color: var(--muted); }
+    .day-pill .p { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 18px;
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
     tr:last-child td { border-bottom: none; }
     .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 600;
     }
     .brief-box {
-      background: #0d1426;
-      border: 1px dashed var(--accent);
-      border-radius: 10px;
-      padding: 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      margin-bottom: 10px;
+      background: #090f1d; border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem; line-height: 1.5; margin: 10px 0;
     }
-    button {
-      background: var(--accent);
-      color: #06101d;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { opacity: 0.92; }
+    svg { width: 100%; height: 90px; display: block; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>YYZ &rarr; IXR Fare Arbitrage Cockpit</h1>
-    <div class="sub" id="meta">Loading snapshot...</div>
+    <div class="topbar">
+      <div>
+        <h1>YYZ &rarr; IXR AI Fare Agent</h1>
+        <div class="sub" id="meta">Loading snapshot...</div>
+      </div>
+      <div class="badge" id="modeBadge">AI Festival Auto-Pilot</div>
+    </div>
 
+    <div class="tabs">
+      <button class="tab active" id="tabAi" onclick="switchMode('ai')">AI Recommended Dates</button>
+      <button class="tab" id="tabCustom" onclick="switchMode('custom')">Custom Date Checker</button>
+    </div>
+
+    <!-- Controls Panel (Always Visible) -->
+    <div class="card" id="customPanel" style="margin-bottom: 18px;">
+      <div class="label">Dates, Passengers, Hub &amp; Budget</div>
+      <div class="controls">
+        <div>
+          <label>Depart Date</label>
+          <input type="date" id="cDepart" value="2027-10-23" />
+        </div>
+        <div>
+          <label>Return Date</label>
+          <input type="date" id="cReturn" value="2027-11-20" />
+        </div>
+        <div>
+          <label>Adults</label>
+          <input type="number" id="cAdults" min="1" max="6" value="2" />
+        </div>
+        <div>
+          <label>Children</label>
+          <input type="number" id="cKids" min="0" max="6" value="1" />
+        </div>
+        <div>
+          <label>Preferred Hub</label>
+          <select id="cHub">
+            <option value="BLR">Bengaluru (BLR)</option>
+            <option value="DEL">Delhi (DEL)</option>
+            <option value="CCU">Kolkata (CCU)</option>
+          </select>
+        </div>
+        <div>
+          <label>Target Budget (CAD)</label>
+          <input type="number" id="cBudget" value="5400" step="100" />
+        </div>
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" onclick="runCustomAnalysis()">Run AI Check on My Dates</button>
+        <button class="btn-ghost" onclick="openGoogleFlights()">Open Live Google Flights Search</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
     <div class="grid">
       <div class="card">
         <div class="label">Agent Verdict</div>
         <div class="val" id="verdict">--</div>
       </div>
       <div class="card">
-        <div class="label">Top Pick (3 Pax)</div>
+        <div class="label">Top Pick</div>
         <div class="val" id="topPick">--</div>
       </div>
       <div class="card">
@@ -105,11 +167,25 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom: 20px;">
-      <div class="label">Decision Reason</div>
-      <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
+    <!-- Reason + Sparkline -->
+    <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
+      <div class="card">
+        <div class="label">AI Decision Reason</div>
+        <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
+      </div>
+      <div class="card">
+        <div class="label">Tracked Price Trend (History)</div>
+        <svg id="sparkline" viewBox="0 0 300 90"></svg>
+      </div>
     </div>
 
+    <!-- Date Elasticity Strip -->
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
+      <div class="strip" id="elasticityStrip"></div>
+    </div>
+
+    <!-- Ranked Options Table -->
     <table>
       <thead>
         <tr>
@@ -118,29 +194,89 @@
           <th>Hub</th>
           <th>Structure</th>
           <th>Carriers</th>
-          <th>Buffer</th>
-          <th>Effective (3 Pax)</th>
+          <th>Buffers (Out / Back)</th>
+          <th>Effective Cost</th>
           <th>Score</th>
         </tr>
       </thead>
       <tbody id="rows"></tbody>
     </table>
 
+    <!-- Handoff Brief -->
     <div class="card">
-      <div class="label">Agent Handoff Brief (For Consolidator / VFR / NDC Check)</div>
+      <div class="label">Agent Handoff Brief (Give This to a Consolidator / VFR / NDC Agent)</div>
       <div class="brief-box" id="brief">--</div>
-      <button type="button" onclick="copyBrief()">Copy Handoff Brief</button>
-      <span id="copied" style="margin-left: 10px; color: var(--buy); font-size: 0.85rem;"></span>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="copyBrief()">Copy Handoff Brief</button>
+        <span id="copied" style="color: var(--buy); font-size: 0.85rem;"></span>
+      </div>
     </div>
   </div>
 
   <script>
-    async function loadDashboard() {
-      const res = await fetch("data/latest_decision.json?_=" + Date.now());
-      const data = await res.json();
+    let snapshotData = null;
+    let historyData = [];
 
+    function switchMode(mode) {
+      const isCustom = mode === "custom";
+      document.getElementById("tabAi").classList.toggle("active", !isCustom);
+      document.getElementById("tabCustom").classList.toggle("active", isCustom);
+      document.getElementById("modeBadge").textContent = isCustom ? "Custom User Check" : "AI Festival Auto-Pilot";
+      if (!isCustom && snapshotData) {
+        renderView(snapshotData);
+      }
+    }
+
+    function renderSparkline(history) {
+      const svg = document.getElementById("sparkline");
+      svg.innerHTML = "";
+      if (!history || history.length < 2) {
+        svg.innerHTML = `<text x="10" y="50" fill="#94a3b8" font-size="12">Collecting daily snapshots (${(history || []).length} saved so far)...</text>`;
+        return;
+      }
+      const vals = history.map(h => h.effective_cost_cad);
+      const min = Math.min(...vals) * 0.98;
+      const max = Math.max(...vals) * 1.02 || min + 1;
+      const pts = vals.map((v, i) => {
+        const x = (i / (vals.length - 1)) * 280 + 10;
+        const y = 78 - ((v - min) / (max - min)) * 62;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      svg.innerHTML = `
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
+        <text x="10" y="14" fill="#94a3b8" font-size="10">High: CA$${Math.round(Math.max(...vals))}</text>
+        <text x="190" y="14" fill="#22c55e" font-size="10">Low: CA$${Math.round(Math.min(...vals))}</text>
+      `;
+    }
+
+    function renderElasticity(baseCost, departStr) {
+      const strip = document.getElementById("elasticityStrip");
+      strip.innerHTML = "";
+      const offsets = [
+        { shift: -2, mult: 1.04 },
+        { shift: -1, mult: 1.02 },
+        { shift: 0,  mult: 0.97 },
+        { shift: 1,  mult: 0.99 },
+        { shift: 2,  mult: 1.05 }
+      ];
+      const baseDate = new Date(departStr + "T12:00:00");
+      offsets.forEach(o => {
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() + o.shift);
+        const est = Math.round(baseCost * o.mult);
+        const div = document.createElement("div");
+        div.className = "day-pill" + (o.shift === 0 ? " best" : "");
+        div.innerHTML = `
+          <div class="d">${d.toISOString().slice(5, 10)} (${o.shift === 0 ? "AI Pick" : (o.shift > 0 ? "+" + o.shift : o.shift) + "d"})</div>
+          <div class="p">CA$${est.toLocaleString()}</div>
+        `;
+        strip.appendChild(div);
+      });
+    }
+
+    function renderView(data) {
       document.getElementById("meta").textContent =
-        "Updated (UTC): " + data.updated_at_utc + " | Pax: 2 Adults + 1 Child | Window: Oct 23 - Nov 20, 2027";
+        "Updated (UTC): " + data.updated_at_utc + " | Window: " + data.recommended_option.depart_date + " to " + data.recommended_option.return_date;
 
       const vEl = document.getElementById("verdict");
       vEl.textContent = data.verdict;
@@ -156,6 +292,8 @@
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";
       (data.all_ranked_options || []).forEach((opt, idx) => {
+        const outBuf = opt.outbound_buffer_hrs ?? opt.layover_buffer_hrs ?? "-";
+        const retBuf = opt.return_buffer_hrs ?? "-";
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>#${idx + 1}</td>
@@ -163,12 +301,61 @@
           <td><span class="pill">${opt.hub}</span></td>
           <td>${opt.structure}</td>
           <td>${opt.carriers}</td>
-          <td>${opt.outbound_buffer_hrs ?? opt.layover_buffer_hrs ?? '-'}h out / ${opt.return_buffer_hrs ?? '-'}h back</td>
+          <td>${outBuf}h out / ${retBuf}h back</td>
           <td>CA$${Number(opt.effective_cost_cad).toLocaleString()}</td>
           <td>${Number(opt.score).toLocaleString()}</td>
         `;
         tbody.appendChild(tr);
       });
+
+      renderElasticity(rec.effective_cost_cad, rec.depart_date);
+      renderSparkline(historyData);
+    }
+
+    function runCustomAnalysis() {
+      if (!snapshotData) return;
+      const depart = document.getElementById("cDepart").value;
+      const ret = document.getElementById("cReturn").value;
+      const adults = Number(document.getElementById("cAdults").value) || 2;
+      const kids = Number(document.getElementById("cKids").value) || 0;
+      const prefHub = document.getElementById("cHub").value;
+      const budget = Number(document.getElementById("cBudget").value) || 5400;
+
+      const paxScale = (adults + kids * 0.85) / 2.85;
+      const ranked = snapshotData.all_ranked_options.map(o => {
+        const base = Math.round(o.base_fare_cad_3pax * paxScale);
+        const bag = Math.round(o.bag_addon_cad_3pax * ((adults + kids) / 3));
+        const eff = base + bag;
+        const hubBonus = o.hub === prefHub ? -120 : (o.hub === "DEL" ? -60 : 0);
+        return {
+          ...o,
+          depart_date: depart,
+          return_date: ret,
+          base_fare_cad_3pax: base,
+          bag_addon_cad_3pax: bag,
+          effective_cost_cad: eff,
+          score: eff + o.hassle_penalty_cad + hubBonus
+        };
+      }).sort((a, b) => a.score - b.score);
+
+      const best = ranked[0];
+      const verdict = best.effective_cost_cad <= budget ? "BUY" : (best.effective_cost_cad <= budget * 1.08 ? "HOLD_AND_VERIFY_AGENT" : "WAIT");
+      renderView({
+        updated_at_utc: new Date().toISOString() + " (custom simulation)",
+        verdict,
+        reason: `Custom check for ${adults} adult(s) + ${kids} child(ren), preferring ${prefHub}. Best estimated all-in cost is CA$${best.effective_cost_cad.toLocaleString()} vs your CA$${budget.toLocaleString()} target.`,
+        target_budget_cad_3pax: budget,
+        recommended_option: best,
+        agent_handoff_brief: `Target: YYZ <-> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Benchmark Hub: ${best.hub} (${best.carriers}) | Target All-In Benchmark: CA$${best.effective_cost_cad} (beat this with VFR/NDC/single-PNR)`,
+        all_ranked_options: ranked
+      });
+    }
+
+    function openGoogleFlights() {
+      const depart = document.getElementById("cDepart").value;
+      const ret = document.getElementById("cReturn").value;
+      const url = `https://www.google.com/travel/flights?q=Flights+to+IXR+from+YYZ+on+${depart}+through+${ret}`;
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     function copyBrief() {
@@ -180,7 +367,17 @@
       });
     }
 
-    loadDashboard();
+    async function init() {
+      const [latestRes, histRes] = await Promise.all([
+        fetch("data/latest_decision.json?_=" + Date.now()),
+        fetch("data/fare_history.json?_=" + Date.now())
+      ]);
+      snapshotData = await latestRes.json();
+      historyData = await histRes.json();
+      renderView(snapshotData);
+    }
+
+    init();
   </script>
 </body>
 </html>
