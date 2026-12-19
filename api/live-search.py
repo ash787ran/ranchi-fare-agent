@@ -50,7 +50,9 @@ class handler(BaseHTTPRequestHandler):
         ret = qs.get("return", ["2027-11-20"])[0]
         adults = int(qs.get("adults", ["2"])[0])
         children = int(qs.get("children", ["1"])[0])
-        hub = qs.get("hub", ["BLR"])[0].upper()[:3]
+        raw_hub = qs.get("hub", ["ALL"])[0].upper()
+        hub = "ALL" if raw_hub.startswith("ALL") else raw_hub[:3]
+        hubs_to_query = ["DEL", "CCU", "BLR", "BOM", "HYD"] if hub == "ALL" else [hub]
 
         fx_rates = get_live_fx_to_cad()
         api_key = os.getenv("SERPAPI_KEY", "").strip()
@@ -60,23 +62,25 @@ class handler(BaseHTTPRequestHandler):
 
         if api_key:
             try:
-                payload = fetch_serpapi(api_key, "YYZ", hub, depart, ret, adults, children)
-                flights_pool = (payload.get("best_flights") or []) + (payload.get("other_flights") or [])
-                for idx, item in enumerate(flights_pool[:3], 1):
-                    price = float(item.get("price") or 0)
-                    legs = item.get("flights") or []
-                    carriers = ", ".join(sorted({l.get("airline", "") for l in legs if l.get("airline")})) or f"Carrier via {hub}"
-                    if price > 0:
-                        results.append({
-                            "option_id": f"{hub}-LIVE-{idx}",
-                            "hub": hub,
-                            "structure": "split_hub",
-                            "carriers": f"{carriers} + Domestic IXR",
-                            "base_fare_cad_3pax": round(price, 2),
-                            "bag_addon_cad_3pax": 180.0,
-                            "outbound_buffer_hrs": 4.5,
-                            "return_buffer_hrs": 5.0,
-                        })
+                per_hub_limit = 2 if hub == "ALL" else 3
+                for target_hub in hubs_to_query:
+                    payload = fetch_serpapi(api_key, "YYZ", target_hub, depart, ret, adults, children)
+                    flights_pool = (payload.get("best_flights") or []) + (payload.get("other_flights") or [])
+                    for idx, item in enumerate(flights_pool[:per_hub_limit], 1):
+                        price = float(item.get("price") or 0)
+                        legs = item.get("flights") or []
+                        carriers = ", ".join(sorted({l.get("airline", "") for l in legs if l.get("airline")})) or f"Carrier via {target_hub}"
+                        if price > 0:
+                            results.append({
+                                "option_id": f"{target_hub}-LIVE-{idx}",
+                                "hub": target_hub,
+                                "structure": "split_hub",
+                                "carriers": f"{carriers} + Domestic IXR",
+                                "base_fare_cad_3pax": round(price, 2),
+                                "bag_addon_cad_3pax": 180.0,
+                                "outbound_buffer_hrs": 4.5,
+                                "return_buffer_hrs": 5.0,
+                            })
                 if results:
                     mode = "serpapi_live"
             except Exception as exc:
