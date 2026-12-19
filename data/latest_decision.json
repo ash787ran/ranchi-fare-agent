@@ -1,0 +1,79 @@
+{
+  "updated_at_utc": "2026-12-19T00:35:30.576362+00:00",
+  "verdict": "BUY",
+  "reason": "Effective 3-pax cost (CA$5360) is at or below your CA$5400 target via BLR.",
+  "target_budget_cad_3pax": 5400.0,
+  "recommended_option": {
+    "option_id": "BLR-SPLIT-KL-6E",
+    "hub": "BLR",
+    "structure": "split_hub",
+    "carriers": "KLM (YYZ-BLR) + IndiGo (BLR-IXR)",
+    "depart_date": "2027-10-23",
+    "return_date": "2027-11-20",
+    "layover_buffer_hrs": 5.5,
+    "base_fare_cad_3pax": 5120.0,
+    "bag_addon_cad_3pax": 240.0,
+    "hassle_penalty_cad": 0.0,
+    "effective_cost_cad": 5360.0,
+    "score": 5240.0
+  },
+  "agent_handoff_brief": "Target: YYZ <-> IXR | Dates: 2027-10-23 to 2027-11-20 | Pax: 2 Adults + 1 Child | Benchmark Hub: BLR (KLM (YYZ-BLR) + IndiGo (BLR-IXR)) | Target All-In Benchmark: CA$5360 (beat this with VFR/NDC/single-PNR)",
+  "all_ranked_options": [
+    {
+      "option_id": "BLR-SPLIT-KL-6E",
+      "hub": "BLR",
+      "structure": "split_hub",
+      "carriers": "KLM (YYZ-BLR) + IndiGo (BLR-IXR)",
+      "depart_date": "2027-10-23",
+      "return_date": "2027-11-20",
+      "layover_buffer_hrs": 5.5,
+      "base_fare_cad_3pax": 5120.0,
+      "bag_addon_cad_3pax": 240.0,
+      "hassle_penalty_cad": 0.0,
+      "effective_cost_cad": 5360.0,
+      "score": 5240.0
+    },
+    {
+      "option_id": "BLR-SINGLE-KL",
+      "hub": "BLR",
+      "structure": "single_pnr",
+      "carriers": "KLM / IndiGo (codeshare)",
+      "depart_date": "2027-10-23",
+      "return_date": "2027-11-20",
+      "layover_buffer_hrs": 4.5,
+      "base_fare_cad_3pax": 5890.0,
+      "bag_addon_cad_3pax": 0.0,
+      "hassle_penalty_cad": 0.0,
+      "effective_cost_cad": 5890.0,
+      "score": 5770.0
+    },
+    {
+      "option_id": "DEL-SINGLE-AC-AI",
+      "hub": "DEL",
+      "structure": "single_pnr",
+      "carriers": "Air Canada / Air India",
+      "depart_date": "2027-10-23",
+      "return_date": "2027-11-20",
+      "layover_buffer_hrs": 3.8,
+      "base_fare_cad_3pax": 6150.0,
+      "bag_addon_cad_3pax": 0.0,
+      "hassle_penalty_cad": 0.0,
+      "effective_cost_cad": 6150.0,
+      "score": 6090.0
+    },
+    {
+      "option_id": "CCU-SPLIT-LH-IX",
+      "hub": "CCU",
+      "structure": "split_hub",
+      "carriers": "Lufthansa (YYZ-CCU) + Air India Express (CCU-IXR)",
+      "depart_date": "2027-10-23",
+      "return_date": "2027-11-20",
+      "layover_buffer_hrs": 2.0,
+      "base_fare_cad_3pax": 5280.0,
+      "bag_addon_cad_3pax": 270.0,
+      "hassle_penalty_cad": 650.0,
+      "effective_cost_cad": 5550.0,
+      "score": 6200.0
+    }
+  ]
+}

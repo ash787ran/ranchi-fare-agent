@@ -1,0 +1,51 @@
+name: Ranchi Fare Arbitrage Agent
+
+on:
+  schedule:
+    - cron: "17 11 * * *" # Daily around 06:30 AM EST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_BUDGET_CAD: "5400"
+      ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Jitter start (1-25 min)
+        run: sleep $(( (RANDOM % 25 + 1) * 60 ))
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run fare arbitrage agent
+        run: python3 fare_agent.py
+
+      - name: Notify if BUY signal triggered
+        if: success()
+        run: |
+          python3 -c '
+          import json, os, urllib.request
+          data = json.load(open("data/latest_decision.json"))
+          url = os.getenv("ALERT_WEBHOOK_URL")
+          if url and data.get("verdict") == "BUY":
+              msg = {"text": f"BUY SIGNAL: {data[\"reason\"]} | {data[\"agent_handoff_brief\"]}"}
+              req = urllib.request.Request(url, data=json.dumps(msg).encode(), headers={"Content-Type": "application/json"})
+              urllib.request.urlopen(req, timeout=10)
+          '
+
+      - name: Commit updated fare snapshots
+        run: |
+          git config user.name "fare-agent[bot]"
+          git config user.email "fare-agent[bot]@users.noreply.github.com"
+          git add data/fare_history.json data/latest_decision.json
+          git diff --staged --quiet || git commit -m "chore: update Oct-Nov 2027 YYZ-IXR fare snapshot"
+          git push
