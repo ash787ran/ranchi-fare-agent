@@ -34,7 +34,7 @@
       padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
       background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .tab {
       background: var(--panel); color: var(--muted); border: 1px solid var(--border);
       padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
@@ -91,6 +91,7 @@
       font-size: 0.83rem; line-height: 1.5; margin: 10px 0;
     }
     svg { width: 100%; height: 90px; display: block; margin-top: 8px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -100,16 +101,17 @@
         <h1>YYZ &rarr; IXR AI Fare Agent</h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
-      <div class="badge" id="modeBadge">AI Festival Auto-Pilot</div>
+      <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
     </div>
 
+    <!-- Segregated Tabs -->
     <div class="tabs">
-      <button class="tab active" id="tabAi" onclick="switchMode('ai')">AI Recommended Dates</button>
-      <button class="tab" id="tabCustom" onclick="switchMode('custom')">Custom Date Checker</button>
+      <button class="tab active" id="tabIntl" onclick="switchTab('intl')">1. International (YYZ &rarr; India Hub)</button>
+      <button class="tab" id="tabDom" onclick="switchTab('dom')">2. Domestic (India Hub &rarr; IXR)</button>
     </div>
 
-    <!-- Controls Panel -->
-    <div class="card" id="customPanel" style="margin-bottom: 18px;">
+    <!-- Shared Controls Panel -->
+    <div class="card" style="margin-bottom: 18px;">
       <div class="label">Dates, Passengers, Hub &amp; Budget</div>
       <div class="controls">
         <div>
@@ -134,6 +136,8 @@
             <option value="BLR">Bengaluru (BLR)</option>
             <option value="DEL">Delhi (DEL)</option>
             <option value="CCU">Kolkata (CCU)</option>
+            <option value="BOM">Mumbai (BOM)</option>
+            <option value="HYD">Hyderabad (HYD)</option>
           </select>
         </div>
         <div>
@@ -143,85 +147,115 @@
       </div>
       <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
         <button class="btn" onclick="runCustomAnalysis()">Run AI Check on My Dates</button>
-        <button class="btn-ghost" onclick="openGoogleFlights()">Open Live Google Flights Search</button>
+        <button class="btn-ghost" onclick="openGoogleFlights('intl')">Search YYZ &rarr; Hub (Google Flights)</button>
+        <button class="btn-ghost" onclick="openGoogleFlights('dom')">Search Hub &rarr; IXR (Google Flights)</button>
       </div>
     </div>
 
-    <!-- KPI Cards -->
-    <div class="grid">
-      <div class="card">
-        <div class="label">Agent Verdict</div>
-        <div class="val" id="verdict">--</div>
+    <!-- TAB 1: INTERNATIONAL VIEW -->
+    <div id="viewIntl">
+      <!-- KPI Cards -->
+      <div class="grid">
+        <div class="card">
+          <div class="label">Agent Verdict</div>
+          <div class="val" id="verdict">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Top Pick</div>
+          <div class="val" id="topPick">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Effective Cost (Bags Incl.)</div>
+          <div class="val" id="effCost">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Target Budget</div>
+          <div class="val" id="targetBudget">--</div>
+        </div>
       </div>
-      <div class="card">
-        <div class="label">Top Pick</div>
-        <div class="val" id="topPick">--</div>
+
+      <!-- 3-Column Hub Highlights -->
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px;">
+        <div class="card" style="border-color:#38bdf8;">
+          <div class="label">Best via Delhi (DEL)</div>
+          <div class="val" id="hlDel">--</div>
+          <div class="sub" id="hlDelSub"></div>
+        </div>
+        <div class="card" style="border-color:#a78bfa;">
+          <div class="label">Best via Kolkata (CCU)</div>
+          <div class="val" id="hlCcu">--</div>
+          <div class="sub" id="hlCcuSub"></div>
+        </div>
+        <div class="card" style="border-color:#22c55e;">
+          <div class="label">Best Other / Cheapest Hub</div>
+          <div class="val" id="hlOther">--</div>
+          <div class="sub" id="hlOtherSub"></div>
+        </div>
       </div>
-      <div class="card">
-        <div class="label">Effective Cost (Bags Incl.)</div>
-        <div class="val" id="effCost">--</div>
+
+      <!-- Reason + Sparkline -->
+      <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
+        <div class="card">
+          <div class="label">AI Decision Reason</div>
+          <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
+        </div>
+        <div class="card">
+          <div class="label">Tracked Price Trend (History)</div>
+          <svg id="sparkline" viewBox="0 0 300 90"></svg>
+        </div>
       </div>
-      <div class="card">
-        <div class="label">Target Budget</div>
-        <div class="val" id="targetBudget">--</div>
+
+      <!-- Date Elasticity Strip -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
+        <div class="strip" id="elasticityStrip"></div>
       </div>
+
+      <!-- Ranked International + Combined Table (1 to 7) -->
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Option</th>
+            <th>Hub</th>
+            <th>Structure</th>
+            <th>Carriers</th>
+            <th>Buffers (Out / Back)</th>
+            <th>Effective Cost</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
     </div>
 
-    <!-- 3-Column Hub Highlights -->
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px;" id="hubHighlights">
-      <div class="card" style="border-color:#38bdf8;">
-        <div class="label">Best via Delhi (DEL)</div>
-        <div class="val" id="hlDel">--</div>
-        <div class="sub" id="hlDelSub"></div>
+    <!-- TAB 2: DOMESTIC SEGREGATED VIEW -->
+    <div id="viewDom" class="hidden">
+      <div class="card" style="margin-bottom: 18px; border-color: #a78bfa;">
+        <div class="label">Domestic Leg Strategy (India Hub &rarr; Ranchi IXR)</div>
+        <p style="margin: 8px 0 0; color: var(--muted); line-height: 1.5;">
+          Once your international entry into India is settled, compare the separate domestic connection to <strong>Ranchi (IXR)</strong> below.
+          Check <strong>transfer buffer hours</strong> (especially on the return leg back to YYZ) and <strong>checked baggage add-ons</strong> for split-PNR tickets.
+        </p>
       </div>
-      <div class="card" style="border-color:#a78bfa;">
-        <div class="label">Best via Kolkata (CCU)</div>
-        <div class="val" id="hlCcu">--</div>
-        <div class="sub" id="hlCcuSub"></div>
-      </div>
-      <div class="card" style="border-color:#22c55e;">
-        <div class="label">Best Other / Cheapest Hub</div>
-        <div class="val" id="hlOther">--</div>
-        <div class="sub" id="hlOtherSub"></div>
-      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Hub</th>
+            <th>Domestic Route</th>
+            <th>Typical Carriers</th>
+            <th>Est. Domestic Share (3 Pax)</th>
+            <th>Bag Add-On</th>
+            <th>Transfer Buffer (Out / Back)</th>
+            <th>Quick Action</th>
+          </tr>
+        </thead>
+        <tbody id="domRows"></tbody>
+      </table>
     </div>
 
-    <!-- Reason + Sparkline -->
-    <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
-      <div class="card">
-        <div class="label">AI Decision Reason</div>
-        <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
-      </div>
-      <div class="card">
-        <div class="label">Tracked Price Trend (History)</div>
-        <svg id="sparkline" viewBox="0 0 300 90"></svg>
-      </div>
-    </div>
-
-    <!-- Date Elasticity Strip -->
-    <div class="card" style="margin-bottom: 18px;">
-      <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
-      <div class="strip" id="elasticityStrip"></div>
-    </div>
-
-    <!-- Ranked Options Table (1 to 7) -->
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Option</th>
-          <th>Hub</th>
-          <th>Structure</th>
-          <th>Carriers</th>
-          <th>Buffers (Out / Back)</th>
-          <th>Effective Cost</th>
-          <th>Score</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
-
-    <!-- Handoff Brief -->
+    <!-- Handoff Brief (Shared) -->
     <div class="card">
       <div class="label">Agent Handoff Brief (Give This to a Consolidator / VFR / NDC Agent)</div>
       <div class="brief-box" id="brief">--</div>
@@ -236,14 +270,15 @@
     let snapshotData = null;
     let historyData = [];
 
-    function switchMode(mode) {
-      const isCustom = mode === "custom";
-      document.getElementById("tabAi").classList.toggle("active", !isCustom);
-      document.getElementById("tabCustom").classList.toggle("active", isCustom);
-      document.getElementById("modeBadge").textContent = isCustom ? "Custom User Check" : "AI Festival Auto-Pilot";
-      if (!isCustom && snapshotData) {
-        renderView(snapshotData);
-      }
+    function switchTab(tab) {
+      const isDom = tab === "dom";
+      document.getElementById("tabIntl").classList.toggle("active", !isDom);
+      document.getElementById("tabDom").classList.toggle("active", isDom);
+      document.getElementById("viewIntl").classList.toggle("hidden", isDom);
+      document.getElementById("viewDom").classList.toggle("hidden", !isDom);
+      document.getElementById("modeBadge").textContent = isDom
+        ? "Domestic Leg Explorer (Hub → IXR)"
+        : "International Entry (YYZ → Hub)";
     }
 
     function renderSparkline(history) {
@@ -290,6 +325,32 @@
           <div class="p">CA$${est.toLocaleString()}</div>
         `;
         strip.appendChild(div);
+      });
+    }
+
+    function renderDomesticTable(rankedOpts, depart, ret) {
+      const domBody = document.getElementById("domRows");
+      domBody.innerHTML = "";
+      const seenHubs = new Set();
+      rankedOpts.forEach(opt => {
+        if (seenHubs.has(opt.hub)) return;
+        seenHubs.add(opt.hub);
+        const estDom = opt.structure === "single_pnr" ? "Included (Single PNR)" : `~CA$${Math.round(opt.base_fare_cad_3pax * 0.14).toLocaleString()}`;
+        const carrierPart = opt.carriers.includes("+") ? opt.carriers.split("+")[1].trim() : opt.carriers;
+        const outBuf = opt.outbound_buffer_hrs ?? "-";
+        const retBuf = opt.return_buffer_hrs ?? "-";
+        const gUrl = `https://www.google.com/travel/flights?q=Flights+to+IXR+from+${opt.hub}+on+${depart}+through+${ret}`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="pill">${opt.hub}</span></td>
+          <td><strong>${opt.hub} &harr; IXR</strong></td>
+          <td>${carrierPart}</td>
+          <td>${estDom}</td>
+          <td>CA$${Number(opt.bag_addon_cad_3pax || 0).toLocaleString()}</td>
+          <td>${outBuf}h out / ${retBuf}h back</td>
+          <td><button class="btn-ghost" onclick="window.open('${gUrl}', '_blank', 'noopener,noreferrer')">Check ${opt.hub}&rarr;IXR</button></td>
+        `;
+        domBody.appendChild(tr);
       });
     }
 
@@ -340,6 +401,7 @@
         tbody.appendChild(tr);
       });
 
+      renderDomesticTable(rankedOpts, rec.depart_date, rec.return_date);
       renderElasticity(rec.effective_cost_cad, rec.depart_date);
       renderSparkline(historyData);
     }
@@ -383,10 +445,13 @@
       });
     }
 
-    function openGoogleFlights() {
+    function openGoogleFlights(leg) {
       const depart = document.getElementById("cDepart").value;
       const ret = document.getElementById("cReturn").value;
-      const url = `https://www.google.com/travel/flights?q=Flights+to+IXR+from+YYZ+on+${depart}+through+${ret}`;
+      const hub = document.getElementById("cHub").value;
+      const url = leg === "dom"
+        ? `https://www.google.com/travel/flights?q=Flights+to+IXR+from+${hub}+on+${depart}+through+${ret}`
+        : `https://www.google.com/travel/flights?q=Flights+to+${hub}+from+YYZ+on+${depart}+through+${ret}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
