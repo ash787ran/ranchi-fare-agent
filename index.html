@@ -25,10 +25,10 @@
       color: var(--text);
       padding: 24px 16px 48px;
     }
-    .wrap { max-width: 1060px; margin: 0 auto; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
     .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
     h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
     .badge {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
@@ -46,7 +46,7 @@
       border-radius: 14px; padding: 16px;
     }
     .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
-    .val { font-size: 1.38rem; font-weight: 700; margin-top: 6px; }
+    .val { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
     .verdict-BUY { color: var(--buy); }
     .verdict-HOLD_AND_VERIFY_AGENT { color: var(--hold); }
     .verdict-WAIT { color: var(--wait); }
@@ -108,7 +108,7 @@
       <button class="tab" id="tabCustom" onclick="switchMode('custom')">Custom Date Checker</button>
     </div>
 
-    <!-- Controls Panel (Always Visible) -->
+    <!-- Controls Panel -->
     <div class="card" id="customPanel" style="margin-bottom: 18px;">
       <div class="label">Dates, Passengers, Hub &amp; Budget</div>
       <div class="controls">
@@ -167,24 +167,6 @@
       </div>
     </div>
 
-    <!-- Reason + Sparkline -->
-    <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
-      <div class="card">
-        <div class="label">AI Decision Reason</div>
-        <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
-      </div>
-      <div class="card">
-        <div class="label">Tracked Price Trend (History)</div>
-        <svg id="sparkline" viewBox="0 0 300 90"></svg>
-      </div>
-    </div>
-
-    <!-- Date Elasticity Strip -->
-    <div class="card" style="margin-bottom: 18px;">
-      <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
-      <div class="strip" id="elasticityStrip"></div>
-    </div>
-
     <!-- 3-Column Hub Highlights -->
     <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px;" id="hubHighlights">
       <div class="card" style="border-color:#38bdf8;">
@@ -204,7 +186,25 @@
       </div>
     </div>
 
-    <!-- Ranked Options Table -->
+    <!-- Reason + Sparkline -->
+    <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
+      <div class="card">
+        <div class="label">AI Decision Reason</div>
+        <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
+      </div>
+      <div class="card">
+        <div class="label">Tracked Price Trend (History)</div>
+        <svg id="sparkline" viewBox="0 0 300 90"></svg>
+      </div>
+    </div>
+
+    <!-- Date Elasticity Strip -->
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
+      <div class="strip" id="elasticityStrip"></div>
+    </div>
+
+    <!-- Ranked Options Table (1 to 7) -->
     <table>
       <thead>
         <tr>
@@ -323,7 +323,7 @@
 
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";
-      (data.all_ranked_options || []).forEach((opt, idx) => {
+      rankedOpts.forEach((opt, idx) => {
         const outBuf = opt.outbound_buffer_hrs ?? opt.layover_buffer_hrs ?? "-";
         const retBuf = opt.return_buffer_hrs ?? "-";
         const tr = document.createElement("tr");
