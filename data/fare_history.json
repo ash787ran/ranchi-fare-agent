@@ -18,5 +18,15 @@
     "effective_cost_cad": 5360.0,
     "score": 5390.0,
     "verdict": "BUY"
+  },
+  {
+    "timestamp_utc": "2026-12-19T00:50:32.962511+00:00",
+    "best_option_id": "BLR-SPLIT-KL-6E",
+    "hub": "BLR",
+    "structure": "split_hub",
+    "base_fare_cad_3pax": 5120.0,
+    "effective_cost_cad": 5360.0,
+    "score": 5390.0,
+    "verdict": "BUY"
   }
 ]

@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-19T00:49:26.838759+00:00",
+  "updated_at_utc": "2026-12-19T00:50:32.962511+00:00",
   "verdict": "BUY",
   "reason": "Effective 3-pax cost (CA$5360) is at or below your CA$5400 target via BLR (5.5h out / 5.0h back).",
   "target_budget_cad_3pax": 5400.0,
@@ -68,22 +68,6 @@
       "hassle_penalty_cad": 0.0,
       "effective_cost_cad": 6150.0,
       "score": 6090.0
-    },
-    {
-      "option_id": "CCU-SPLIT-LH-IX",
-      "hub": "CCU",
-      "structure": "split_hub",
-      "carriers": "Lufthansa (YYZ-CCU) + Air India Express (CCU-IXR)",
-      "depart_date": "2027-10-23",
-      "return_date": "2027-11-20",
-      "outbound_buffer_hrs": 2.0,
-      "return_buffer_hrs": 2.8,
-      "base_fare_cad_3pax": 5280.0,
-      "bag_addon_cad_3pax": 270.0,
-      "source_currency": "CAD",
-      "hassle_penalty_cad": 1700.0,
-      "effective_cost_cad": 5550.0,
-      "score": 7250.0
     }
   ]
 }

@@ -1,0 +1,41 @@
+[
+  {
+    "option_id": "BLR-SPLIT-KL-6E",
+    "hub": "BLR",
+    "structure": "split_hub",
+    "carriers": "KLM (YYZ-BLR) + IndiGo (BLR-IXR)",
+    "depart_date": "2027-10-23",
+    "return_date": "2027-11-20",
+    "outbound_buffer_hrs": 5.5,
+    "return_buffer_hrs": 5.0,
+    "base_fare": 5120.0,
+    "bag_addon": 240.0,
+    "currency": "CAD"
+  },
+  {
+    "option_id": "BLR-SINGLE-KL",
+    "hub": "BLR",
+    "structure": "single_pnr",
+    "carriers": "KLM / IndiGo (codeshare)",
+    "depart_date": "2027-10-23",
+    "return_date": "2027-11-20",
+    "outbound_buffer_hrs": 4.5,
+    "return_buffer_hrs": 5.0,
+    "base_fare": 5890.0,
+    "bag_addon": 0.0,
+    "currency": "CAD"
+  },
+  {
+    "option_id": "DEL-SINGLE-AC-AI",
+    "hub": "DEL",
+    "structure": "single_pnr",
+    "carriers": "Air Canada / Air India",
+    "depart_date": "2027-10-23",
+    "return_date": "2027-11-20",
+    "outbound_buffer_hrs": 3.8,
+    "return_buffer_hrs": 4.8,
+    "base_fare": 6150.0,
+    "bag_addon": 0.0,
+    "currency": "CAD"
+  }
+]

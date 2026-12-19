@@ -13,18 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TARGET_BUDGET_CAD: "5400"
+      PREFERRED_HUB: "BLR"
+      FLIGHT_CANDIDATES_JSON: "data/live_candidates.json"
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
       ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Jitter start (1-25 min)
+      - name: Jitter start on scheduled runs (1-25 min)
+        if: github.event_name == 'schedule'
         run: sleep $(( (RANDOM % 25 + 1) * 60 ))
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Fetch latest fare candidates
+        run: python3 fetch_live_fares.py
 
       - name: Run fare arbitrage agent
         run: python3 fare_agent.py
@@ -46,6 +53,6 @@ jobs:
         run: |
           git config user.name "fare-agent[bot]"
           git config user.email "fare-agent[bot]@users.noreply.github.com"
-          git add data/fare_history.json data/latest_decision.json
+          git add data/live_candidates.json data/fare_history.json data/latest_decision.json
           git diff --staged --quiet || git commit -m "chore: update Oct-Nov 2027 YYZ-IXR fare snapshot"
           git push
