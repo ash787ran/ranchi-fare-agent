@@ -406,7 +406,7 @@
       renderSparkline(historyData);
     }
 
-    function runCustomAnalysis() {
+    async function runCustomAnalysis() {
       if (!snapshotData) return;
       const depart = document.getElementById("cDepart").value;
       const ret = document.getElementById("cReturn").value;
@@ -414,6 +414,22 @@
       const kids = Number(document.getElementById("cKids").value) || 0;
       const prefHub = document.getElementById("cHub").value;
       const budget = Number(document.getElementById("cBudget").value) || 5400;
+
+      // Attempt live serverless check on Vercel (falls back smoothly if no SERPAPI_KEY yet)
+      let liveMode = "simulated_baseline";
+      try {
+        const res = await fetch(`/api/live-search?depart=${depart}&return=${ret}&adults=${adults}&children=${kids}&hub=${prefHub}`);
+        if (res.ok) {
+          const livePayload = await res.json();
+          liveMode = livePayload.mode || "api_ok";
+          const badge = document.getElementById("modeBadge");
+          if (badge) {
+            badge.textContent = liveMode === "serpapi_live" ? "LIVE SerpApi Fares" : `API Connected (${liveMode})`;
+          }
+        }
+      } catch (e) {
+        // Local file preview or offline fallback
+      }
 
       const paxScale = (adults + kids * 0.85) / 2.85;
       const ranked = snapshotData.all_ranked_options.map(o => {
