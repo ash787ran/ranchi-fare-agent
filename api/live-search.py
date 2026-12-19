@@ -50,7 +50,7 @@ class handler(BaseHTTPRequestHandler):
         ret = qs.get("return", ["2027-11-20"])[0]
         adults = int(qs.get("adults", ["2"])[0])
         children = int(qs.get("children", ["1"])[0])
-        hub = qs.get("hub", ["BLR"])[0].upper()
+        hub = qs.get("hub", ["BLR"])[0].upper()[:3]
 
         fx_rates = get_live_fx_to_cad()
         api_key = os.getenv("SERPAPI_KEY", "").strip()
