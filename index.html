@@ -185,6 +185,25 @@
       <div class="strip" id="elasticityStrip"></div>
     </div>
 
+    <!-- 3-Column Hub Highlights -->
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px;" id="hubHighlights">
+      <div class="card" style="border-color:#38bdf8;">
+        <div class="label">Best via Delhi (DEL)</div>
+        <div class="val" id="hlDel">--</div>
+        <div class="sub" id="hlDelSub"></div>
+      </div>
+      <div class="card" style="border-color:#a78bfa;">
+        <div class="label">Best via Kolkata (CCU)</div>
+        <div class="val" id="hlCcu">--</div>
+        <div class="sub" id="hlCcuSub"></div>
+      </div>
+      <div class="card" style="border-color:#22c55e;">
+        <div class="label">Best Other / Cheapest Hub</div>
+        <div class="val" id="hlOther">--</div>
+        <div class="sub" id="hlOtherSub"></div>
+      </div>
+    </div>
+
     <!-- Ranked Options Table -->
     <table>
       <thead>
@@ -288,6 +307,19 @@
       document.getElementById("targetBudget").textContent = "CA$" + Number(data.target_budget_cad_3pax).toLocaleString();
       document.getElementById("reason").textContent = data.reason;
       document.getElementById("brief").textContent = data.agent_handoff_brief;
+
+      const rankedOpts = data.all_ranked_options || [];
+      const bestDel = rankedOpts.find(o => o.hub === "DEL");
+      const bestCcu = rankedOpts.find(o => o.hub === "CCU");
+      const bestOther = rankedOpts.find(o => o.hub !== "DEL" && o.hub !== "CCU");
+
+      const fillCard = (valId, subId, opt) => {
+        document.getElementById(valId).textContent = opt ? `CA$${Number(opt.effective_cost_cad).toLocaleString()} (${opt.hub})` : "N/A";
+        document.getElementById(subId).textContent = opt ? `${opt.option_id} • ${opt.carriers}` : "No route tracked";
+      };
+      fillCard("hlDel", "hlDelSub", bestDel);
+      fillCard("hlCcu", "hlCcuSub", bestCcu);
+      fillCard("hlOther", "hlOtherSub", bestOther);
 
       const tbody = document.getElementById("rows");
       tbody.innerHTML = "";

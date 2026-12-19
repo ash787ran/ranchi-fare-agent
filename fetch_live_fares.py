@@ -47,6 +47,8 @@ def build_candidates_from_serpapi(api_key: str) -> List[dict]:
         ("BLR", "KLM / IndiGo via BLR", 5.0, 5.0, 120.0),
         ("DEL", "Air Canada / Air India via DEL", 4.0, 4.8, 90.0),
         ("CCU", "Lufthansa / Partner via CCU", 3.5, 4.2, 150.0),
+        ("BOM", "Air France / Partner via BOM", 4.2, 4.5, 130.0),
+        ("HYD", "Lufthansa / IndiGo via HYD", 4.5, 4.8, 120.0),
     ]
 
     candidates = []
@@ -62,15 +64,14 @@ def build_candidates_from_serpapi(api_key: str) -> List[dict]:
                 children=children,
                 currency=currency,
             )
-            best = (payload.get("best_flights") or payload.get("other_flights") or [])
-            if best:
-                top = best[0]
+            results = (payload.get("best_flights") or []) + (payload.get("other_flights") or [])
+            for idx, top in enumerate(results[:2], 1):
                 price = float(top.get("price") or 0.0)
                 flights = top.get("flights") or []
                 airlines = ", ".join(sorted({f.get("airline", "") for f in flights if f.get("airline")})) or label
                 if price > 0:
                     candidates.append({
-                        "option_id": f"{hub}-LIVE-SERPAPI",
+                        "option_id": f"{hub}-LIVE-{idx}",
                         "hub": hub,
                         "structure": "split_hub",
                         "carriers": f"{airlines} + Domestic IXR",
@@ -85,7 +86,7 @@ def build_candidates_from_serpapi(api_key: str) -> List[dict]:
         except Exception as exc:
             print(f"[warn] SerpApi fetch failed for YYZ->{hub}: {exc}")
 
-    return candidates
+    return candidates[:7]
 
 
 def main() -> None:
@@ -100,7 +101,6 @@ def main() -> None:
         candidates = build_candidates_from_serpapi(serpapi_key)
         source_mode = "serpapi:google_flights"
     else:
-        # Fallback candidate set when no API key or raw quote file is supplied yet
         candidates = [
             {
                 "option_id": "BLR-SPLIT-KL-6E",
@@ -116,6 +116,45 @@ def main() -> None:
                 "currency": "CAD",
             },
             {
+                "option_id": "DEL-SPLIT-AC-6E",
+                "hub": "DEL",
+                "structure": "split_hub",
+                "carriers": "Air Canada (YYZ-DEL) + IndiGo (DEL-IXR)",
+                "depart_date": "2027-10-23",
+                "return_date": "2027-11-20",
+                "outbound_buffer_hrs": 4.5,
+                "return_buffer_hrs": 5.2,
+                "base_fare": 5290.0,
+                "bag_addon": 210.0,
+                "currency": "CAD",
+            },
+            {
+                "option_id": "CCU-SPLIT-LH-6E",
+                "hub": "CCU",
+                "structure": "split_hub",
+                "carriers": "Lufthansa (YYZ-CCU) + IndiGo (CCU-IXR)",
+                "depart_date": "2027-10-23",
+                "return_date": "2027-11-20",
+                "outbound_buffer_hrs": 4.0,
+                "return_buffer_hrs": 4.5,
+                "base_fare": 5340.0,
+                "bag_addon": 240.0,
+                "currency": "CAD",
+            },
+            {
+                "option_id": "BOM-SPLIT-AF-AI",
+                "hub": "BOM",
+                "structure": "split_hub",
+                "carriers": "Air France (YYZ-BOM) + Air India (BOM-IXR)",
+                "depart_date": "2027-10-23",
+                "return_date": "2027-11-20",
+                "outbound_buffer_hrs": 4.8,
+                "return_buffer_hrs": 4.6,
+                "base_fare": 5460.0,
+                "bag_addon": 180.0,
+                "currency": "CAD",
+            },
+            {
                 "option_id": "BLR-SINGLE-KL",
                 "hub": "BLR",
                 "structure": "single_pnr",
@@ -126,6 +165,19 @@ def main() -> None:
                 "return_buffer_hrs": 5.0,
                 "base_fare": 5890.0,
                 "bag_addon": 0.0,
+                "currency": "CAD",
+            },
+            {
+                "option_id": "HYD-SPLIT-LH-IX",
+                "hub": "HYD",
+                "structure": "split_hub",
+                "carriers": "Lufthansa (YYZ-HYD) + Air India Express (HYD-IXR)",
+                "depart_date": "2027-10-23",
+                "return_date": "2027-11-20",
+                "outbound_buffer_hrs": 4.2,
+                "return_buffer_hrs": 4.5,
+                "base_fare": 5580.0,
+                "bag_addon": 240.0,
                 "currency": "CAD",
             },
             {
