@@ -163,7 +163,7 @@
           <td><span class="pill">${opt.hub}</span></td>
           <td>${opt.structure}</td>
           <td>${opt.carriers}</td>
-          <td>${opt.layover_buffer_hrs}h</td>
+          <td>${opt.outbound_buffer_hrs ?? opt.layover_buffer_hrs ?? '-'}h out / ${opt.return_buffer_hrs ?? '-'}h back</td>
           <td>CA$${Number(opt.effective_cost_cad).toLocaleString()}</td>
           <td>${Number(opt.score).toLocaleString()}</td>
         `;
