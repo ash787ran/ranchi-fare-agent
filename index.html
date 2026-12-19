@@ -415,20 +415,63 @@
       const prefHub = document.getElementById("cHub").value;
       const budget = Number(document.getElementById("cBudget").value) || 5400;
 
-      // Attempt live serverless check on Vercel (falls back smoothly if no SERPAPI_KEY yet)
+      // Attempt live serverless check on Vercel
       let liveMode = "simulated_baseline";
+      let liveItems = [];
+      const badge = document.getElementById("modeBadge");
       try {
         const res = await fetch(`/api/live-search?depart=${depart}&return=${ret}&adults=${adults}&children=${kids}&hub=${prefHub}`);
         if (res.ok) {
           const livePayload = await res.json();
           liveMode = livePayload.mode || "api_ok";
-          const badge = document.getElementById("modeBadge");
+          liveItems = livePayload.live_results || [];
           if (badge) {
-            badge.textContent = liveMode === "serpapi_live" ? "LIVE SerpApi Fares" : `API Connected (${liveMode})`;
+            if (liveMode === "serpapi_live" && liveItems.length > 0) {
+              badge.textContent = "● LIVE FLIGHT DATA (SerpApi)";
+              badge.style.background = "rgba(34, 197, 94, 0.18)";
+              badge.style.color = "#22c55e";
+              badge.style.borderColor = "#22c55e";
+            } else {
+              badge.textContent = `Fallback Baseline (${liveMode})`;
+              badge.style.background = "rgba(245, 158, 11, 0.15)";
+              badge.style.color = "#f59e0b";
+              badge.style.borderColor = "#f59e0b";
+            }
           }
         }
       } catch (e) {
         // Local file preview or offline fallback
+      }
+
+      if (liveMode === "serpapi_live" && liveItems.length > 0) {
+        const liveRanked = liveItems.map(item => {
+          const base = Number(item.base_fare_cad_3pax || 0);
+          const bag = Number(item.bag_addon_cad_3pax || 180);
+          const eff = base + bag;
+          return {
+            ...item,
+            depart_date: depart,
+            return_date: ret,
+            base_fare_cad_3pax: base,
+            bag_addon_cad_3pax: bag,
+            effective_cost_cad: eff,
+            hassle_penalty_cad: 0,
+            score: eff
+          };
+        }).sort((a, b) => a.score - b.score);
+
+        const bestLive = liveRanked[0];
+        const liveVerdict = bestLive.effective_cost_cad <= budget ? "BUY" : (bestLive.effective_cost_cad <= budget * 1.08 ? "HOLD_AND_VERIFY_AGENT" : "WAIT");
+        renderView({
+          updated_at_utc: new Date().toISOString() + " — LIVE Google Flights Data (SerpApi)",
+          verdict: liveVerdict,
+          reason: `LIVE SerpApi result for ${adults} adult(s) + ${kids} child(ren) via ${prefHub}. Cheapest live fare is CA$${bestLive.effective_cost_cad.toLocaleString()} (incl. est. CA$${bestLive.bag_addon_cad_3pax} bag add-on) vs your CA$${budget.toLocaleString()} target.`,
+          target_budget_cad_3pax: budget,
+          recommended_option: bestLive,
+          agent_handoff_brief: `LIVE Target: YYZ <-> ${prefHub} -> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Carrier: ${bestLive.carriers} | Live Benchmark: CA$${bestLive.effective_cost_cad}`,
+          all_ranked_options: liveRanked
+        });
+        return;
       }
 
       const paxScale = (adults + kids * 0.85) / 2.85;
