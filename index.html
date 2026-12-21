@@ -568,5 +568,84 @@ Dates, Passengers, Hub &amp; Budget</div>
 
     init();
   </script>
+
+<script>
+  const SEASON_DATA = [
+    { m: 1, name: "Jan", tier: "normal", label: "Normal", est: "~$5.2k" },
+    { m: 2, name: "Feb", tier: "cheap",  label: "Best",   est: "~$4.6k" },
+    { m: 3, name: "Mar", tier: "cheap",  label: "Best",   est: "~$4.8k" },
+    { m: 4, name: "Apr", tier: "normal", label: "Normal", est: "~$5.1k" },
+    { m: 5, name: "May", tier: "high",   label: "High",   est: "~$5.9k" },
+    { m: 6, name: "Jun", tier: "high",   label: "Peak",   est: "~$6.3k" },
+    { m: 7, name: "Jul", tier: "high",   label: "Peak",   est: "~$6.5k" },
+    { m: 8, name: "Aug", tier: "normal", label: "Normal", est: "~$5.4k" },
+    { m: 9, name: "Sep", tier: "cheap",  label: "Best",   est: "~$4.5k" },
+    { m: 10, name: "Oct", tier: "cheap", label: "Best",   est: "~$4.7k" },
+    { m: 11, name: "Nov", tier: "normal", label: "Normal", est: "~$5.3k" },
+    { m: 12, name: "Dec", tier: "high",  label: "Peak",   est: "~$6.8k" }
+  ];
+
+  function renderSeasonGrid(months) {
+    const grid = document.getElementById("seasonGrid");
+    if (!grid) return;
+    document.getElementById("btn6m").classList.toggle("active", months === 6);
+    document.getElementById("btn12m").classList.toggle("active", months === 12);
+    const now = new Date();
+    const cells = [];
+    for (let i = 1; i <= months; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 10);
+      const info = SEASON_DATA[d.getMonth()];
+      const depStr = d.toISOString().slice(0, 10);
+      const retD = new Date(d.getTime() + 28 * 86400000);
+      const retStr = retD.toISOString().slice(0, 10);
+      cells.push(
+        `<div class="season-cell season-${info.tier}" onclick="pickSeasonMonth('${depStr}','${retStr}')" title="Click to set ${depStr} → ${retStr}">` +
+        `${info.name} ${d.getFullYear()}<small>${info.label} · ${info.est}</small></div>`
+      );
+    }
+    grid.innerHTML = cells.join("");
+  }
+
+  function pickSeasonMonth(dep, ret) {
+    const dates = document.querySelectorAll('input[type="date"]');
+    if (dates.length >= 2) {
+      dates[0].value = dep;
+      dates[1].value = ret;
+    } else if (dates.length === 1) {
+      dates[0].value = dep;
+    }
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      status.style.display = "flex";
+      txt.textContent = `Selected ${dep} → ${ret}. Click "Run AI Check on My Dates" to fetch live SerpApi fares.`;
+    }
+  }
+
+  let _timerInt = null;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.textContent.includes("Run AI Check")) return;
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      const start = Date.now();
+      status.style.display = "flex";
+      txt.textContent = "Searching live SerpApi fares across hubs... (0s)";
+      if (_timerInt) clearInterval(_timerInt);
+      _timerInt = setInterval(() => {
+        const s = Math.floor((Date.now() - start) / 1000);
+        txt.textContent = `Searching live SerpApi fares across hubs... (${s}s — multi-hub can take 8–20s)`;
+        if (s > 30) {
+          txt.textContent = "Taking longer than usual (30s+). Free-tier Vercel/SerpApi may have timed out — try a single hub (BLR) instead of All Hubs.";
+          clearInterval(_timerInt);
+        }
+      }, 1000);
+    }
+  });
+
+  renderSeasonGrid(6);
+</script>
+
 </body>
 </html>
