@@ -74,6 +74,17 @@ def fetch_serpapi_flights(
         return json.loads(resp.read().decode("utf-8"))
 
 
+
+def evaluate_gatekeeper(out_buf: float, ret_buf: float, used_fallback_ts: bool) -> str:
+    if out_buf < 2.5 or ret_buf < 3.0:
+        return "BLOCKED_RISK"
+    if out_buf < OUTBOUND_MIN_BUFFER_HRS or ret_buf < RETURN_MIN_BUFFER_HRS:
+        return "WARN_BUFFER"
+    if used_fallback_ts:
+        return "DATA_DRIFT"
+    return "PASS"
+
+
 def compute_risk_penalty(out_buf: float, ret_buf: float, hub: str) -> float:
     penalty = 0.0
     if out_buf < OUTBOUND_MIN_BUFFER_HRS:
@@ -135,6 +146,7 @@ def join_and_score_itineraries(
                 "effective_cost_cad": effective_cost,
                 "score": score,
                 "outbound_buffer_hrs": out_buf,
+                "gatekeeper_status": evaluate_gatekeeper(out_buf, ret_buf, (out_buf == 4.5 and ret_buf == 5.0)),
                 "return_buffer_hrs": ret_buf,
             })
 

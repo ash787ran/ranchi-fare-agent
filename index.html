@@ -48,7 +48,7 @@
     .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
     .val { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
     .verdict-BUY { color: var(--buy); }
-    .verdict-HOLD_AND_VERIFY_AGENT { color: var(--hold); }
+    .verdict-HOLD { color: var(--hold); }
     .verdict-WAIT { color: var(--wait); }
     .controls {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -361,7 +361,7 @@
 
       const vEl = document.getElementById("verdict");
       vEl.textContent = data.verdict;
-      vEl.className = "val verdict-" + data.verdict;
+      vEl.className = "val verdict-" + (data.verdict.startsWith("HOLD") ? "HOLD" : data.verdict);
 
       const rec = data.recommended_option;
       document.getElementById("topPick").textContent = rec.hub + " (" + rec.option_id + ")";
@@ -462,7 +462,7 @@
         }).sort((a, b) => a.score - b.score);
 
         const bestLive = liveRanked[0];
-        const liveVerdict = bestLive.effective_cost_cad <= budget ? "BUY" : (bestLive.effective_cost_cad <= budget * 1.08 ? "HOLD_AND_VERIFY_AGENT" : "WAIT");
+        const liveVerdict = bestLive.effective_cost_cad <= budget ? "BUY" : (bestLive.effective_cost_cad <= budget * 1.08 ? "HOLD & VERIFY" : "WAIT");
         renderView({
           updated_at_utc: new Date().toISOString() + " — LIVE Google Flights Data (SerpApi)",
           verdict: liveVerdict,
@@ -493,7 +493,7 @@
       }).sort((a, b) => a.score - b.score);
 
       const best = ranked[0];
-      const verdict = best.effective_cost_cad <= budget ? "BUY" : (best.effective_cost_cad <= budget * 1.08 ? "HOLD_AND_VERIFY_AGENT" : "WAIT");
+      const verdict = best.effective_cost_cad <= budget ? "BUY" : (best.effective_cost_cad <= budget * 1.08 ? "HOLD & VERIFY" : "WAIT");
       renderView({
         updated_at_utc: new Date().toISOString() + " (custom simulation)",
         verdict,
