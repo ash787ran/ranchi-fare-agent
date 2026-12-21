@@ -364,6 +364,75 @@
     .d-val { font-weight: 800; font-size: 0.96rem; font-variant-numeric: tabular-nums; }
     .d-brief { font-family: var(--mono); font-size: 0.8rem; line-height: 1.45; white-space: pre-wrap; }
     .d-foot { padding: 14px 18px; border-top: 1.5px solid var(--ink); }
+  
+    /* Mode toggle inside Command Bar */
+    .cmd-wrap {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px 16px 14px;
+      box-shadow: 4px 4px 0 rgba(17, 19, 21, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed var(--rule);
+    }
+    .mode-seg {
+      display: inline-flex;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--ink);
+      border: none;
+      padding: 5px 12px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--ink);
+      color: var(--yellow);
+    }
+    .mode-hint {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .cmd-wrap .cmd-bar {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+    .hidden-field { display: none !important; }
+    .scan-banner {
+      display: none;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #FFF9DB;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--ink);
+    }
+    .scan-banner.show { display: block; }
+
   </style>
 </head>
 <body>
@@ -371,7 +440,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0227</span>
+        <span id="uiVer">UI v2026.12.21-0229</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -404,23 +473,35 @@
       </div>
     </section>
 
-    <form class="cmd-bar" id="searchForm">
-      <div class="field"><label for="fDepart">Depart</label><input id="fDepart" type="date" value="2027-03-10" required /></div>
-      <div class="field"><label for="fReturn">Return</label><input id="fReturn" type="date" value="2027-04-07" required /></div>
-      <div class="field"><label for="fAdults">Adults</label><input id="fAdults" type="number" min="1" max="6" value="2" required /></div>
-      <div class="field"><label for="fChildren">Children</label><input id="fChildren" type="number" min="0" max="6" value="1" required /></div>
-      <div class="field">
-        <label for="fHub">Hub</label>
-        <select id="fHub">
-          <option value="ALL">All Hubs (DEL/CCU/BLR)</option>
-          <option value="CCU">Kolkata (CCU)</option>
-          <option value="DEL">Delhi (DEL)</option>
-          <option value="BLR">Bengaluru (BLR)</option>
-        </select>
+    <div class="cmd-wrap">
+      <div class="mode-bar">
+        <div class="mode-seg" role="tablist" aria-label="Search Date Mode">
+          <button type="button" class="mode-btn active" id="modeExactBtn" data-mode="exact">Exact Dates</button>
+          <button type="button" class="mode-btn" id="modeFlexBtn" data-mode="flex">Month + Holidays (AI Scan)</button>
+        </div>
+        <span class="mode-hint" id="modeHint">Direct live check on your chosen dates</span>
       </div>
-      <div class="field"><label for="fBudget">Target (CAD)</label><input id="fBudget" type="number" min="500" step="50" value="5400" required /></div>
-      <button type="submit" class="btn-run" id="runBtn">Run Live Check</button>
-    </form>
+      <form class="cmd-bar" id="searchForm">
+        <div class="field" id="wrapDepart"><label for="fDepart">Depart</label><input id="fDepart" type="date" value="2027-03-10" required /></div>
+        <div class="field" id="wrapReturn"><label for="fReturn">Return</label><input id="fReturn" type="date" value="2027-04-07" required /></div>
+        <div class="field hidden-field" id="wrapMonth"><label for="fMonth">Travel Month</label><input id="fMonth" type="month" value="2027-03" /></div>
+        <div class="field hidden-field" id="wrapDays"><label for="fDays">No. of Days / Holidays</label><input id="fDays" type="number" min="7" max="90" value="28" /></div>
+        <div class="field"><label for="fAdults">Adults</label><input id="fAdults" type="number" min="1" max="6" value="2" required /></div>
+        <div class="field"><label for="fChildren">Children</label><input id="fChildren" type="number" min="0" max="6" value="1" required /></div>
+        <div class="field">
+          <label for="fHub">Hub</label>
+          <select id="fHub">
+            <option value="ALL">All Hubs (DEL/CCU/BLR)</option>
+            <option value="CCU">Kolkata (CCU)</option>
+            <option value="DEL">Delhi (DEL)</option>
+            <option value="BLR">Bengaluru (BLR)</option>
+          </select>
+        </div>
+        <div class="field"><label for="fBudget">Target (CAD)</label><input id="fBudget" type="number" min="500" step="50" value="5400" required /></div>
+        <button type="submit" class="btn-run" id="runBtn">Run Live Check</button>
+      </form>
+      <div class="scan-banner" id="scanBanner"></div>
+    </div>
 
     <section class="strip-card">
       <div class="strip-head">
@@ -577,6 +658,7 @@
         const btn = e.target.closest(".m-chip");
         if (!btn) return;
         $("fDepart").value = btn.dataset.dep;
+        if ($("fMonth") && btn.dataset.dep) $("fMonth").value = btn.dataset.dep.slice(0, 7);
         $("fReturn").value = btn.dataset.ret;
         renderMonths();
         $("windowTag").textContent = `${$("fDepart").value} → ${$("fReturn").value}`;
@@ -603,12 +685,75 @@
         }
       });
 
+      
+      let dateMode = "exact";
+      function setDateMode(mode) {
+        dateMode = mode;
+        const isFlex = mode === "flex";
+        $("modeExactBtn").classList.toggle("active", !isFlex);
+        $("modeFlexBtn").classList.toggle("active", isFlex);
+        $("wrapDepart").classList.toggle("hidden-field", isFlex);
+        $("wrapReturn").classList.toggle("hidden-field", isFlex);
+        $("wrapMonth").classList.toggle("hidden-field", !isFlex);
+        $("wrapDays").classList.toggle("hidden-field", !isFlex);
+        $("fDepart").required = !isFlex;
+        $("fReturn").required = !isFlex;
+        $("modeHint").textContent = isFlex
+          ? "Probes 4 weekly windows (~4 credits), picks cheapest dates, then runs full split-hub check"
+          : "Direct live check on your chosen dates";
+        $("runBtn").textContent = isFlex ? "Scan Month & Check" : "Run Live Check";
+      }
+      $("modeExactBtn").addEventListener("click", () => setDateMode("exact"));
+      $("modeFlexBtn").addEventListener("click", () => setDateMode("flex"));
+
       $("searchForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const btn = $("runBtn");
         btn.disabled = true;
         btn.textContent = "Checking Live...";
         $("statusPill").textContent = "Fetching live SerpApi 2-leg fares...";
+
+        if (dateMode === "flex") {
+          const monthVal = $("fMonth").value || "2027-03";
+          const daysVal = Math.max(7, Math.min(90, Number($("fDays").value) || 28));
+          btn.textContent = "1/2 Scanning Month...";
+          $("statusPill").textContent = `Stage 1: Probing 4 live windows in ${monthVal} (${daysVal}d)...`;
+          $("scanBanner").classList.add("show");
+          $("scanBanner").textContent = `Probing 4 weekly windows in ${monthVal} for ${daysVal} days via SerpApi...`;
+          try {
+            const scanQs = new URLSearchParams({
+              month: monthVal,
+              days: String(daysVal),
+              adults: $("fAdults").value,
+              children: $("fChildren").value,
+              hub: $("fHub").value
+            });
+            const scanRes = await fetch(`/api/scan-month?${scanQs.toString()}`);
+            const scanData = await scanRes.json();
+            if (scanData.ok && scanData.best) {
+              $("fDepart").value = scanData.best.depart;
+              $("fReturn").value = scanData.best.return;
+              const summary = (scanData.candidates || [])
+                .map((c) => `${c.depart.slice(5)}: ${c.price_cad ? "CA$" + c.price_cad.toLocaleString() : "N/A"}`)
+                .join("  |  ");
+              $("scanBanner").textContent =
+                `Stage 1 Pick (${scanData.probe_hub} intl): ${scanData.best.depart} → ${scanData.best.return} ` +
+                `(CA$${scanData.best.price_cad.toLocaleString()}, saves CA$${(scanData.savings_vs_max_cad || 0).toLocaleString()} vs peak week) · Probed: ${summary}`;
+            } else {
+              $("scanBanner").textContent = `Stage 1 scan could not find priced flights (${scanData.error || "no data"}).`;
+              btn.disabled = false;
+              btn.textContent = "Scan Month & Check";
+              return;
+            }
+          } catch (scanErr) {
+            $("scanBanner").textContent = "Stage 1 month scan failed — check connection.";
+            btn.disabled = false;
+            btn.textContent = "Scan Month & Check";
+            return;
+          }
+          btn.textContent = "2/2 Checking Split-Hubs...";
+          $("statusPill").textContent = `Stage 2: Running full split-hub check for ${$("fDepart").value} → ${$("fReturn").value}...`;
+        }
 
         const params = new URLSearchParams({
           depart: $("fDepart").value,
@@ -643,7 +788,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0227${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0229${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
@@ -660,7 +805,7 @@
           $("statusPill").textContent = "Live check failed — showing last loaded routes";
         } finally {
           btn.disabled = false;
-          btn.textContent = "Run Live Check";
+          btn.textContent = dateMode === "flex" ? "Scan Month & Check" : "Run Live Check";
         }
       });
 
