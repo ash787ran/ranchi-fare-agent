@@ -11,12 +11,12 @@
     :root {
       --ceramic: #F3EFE6;
       --paper: #FAF8F3;
-      --glass: rgba(255, 255, 255, 0.78);
-      --glass-muted: rgba(235, 229, 217, 0.55);
-      --line: rgba(11, 18, 32, 0.12);
-      --line-strong: rgba(11, 18, 32, 0.24);
+      --glass: rgba(255, 255, 255, 0.80);
+      --glass-muted: rgba(235, 229, 217, 0.58);
+      --line: rgba(11, 18, 32, 0.13);
+      --line-strong: rgba(11, 18, 32, 0.25);
       --ink: #0B1220;
-      --muted: #525B6B;
+      --muted: #4B5565;
       --copper: #D9480F;
       --copper-soft: rgba(217, 72, 15, 0.10);
       --jade: #0F766E;
@@ -44,10 +44,10 @@
         var(--ceramic);
       color: var(--ink);
       font-family: var(--sans);
+      font-size: 16px;
       min-height: 100vh;
     }
 
-    /* Subtle topographic grid lines */
     .topo {
       position: fixed;
       inset: 0;
@@ -91,7 +91,37 @@
       box-shadow: 0 18px 42px rgba(11, 18, 32, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Oversized Hero Header + 72px Animated Emblem */
+    /* Circle OS Scan Overlay */
+    .circle-os {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(243, 239, 230, 0.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .circle-os.active { display: flex; }
+    .os-core {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 30px 36px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 24px 60px rgba(11, 18, 32, 0.15);
+    }
+    .os-ring-svg { width: 136px; height: 136px; display: block; }
+    .os-cw { transform-box: fill-box; transform-origin: center; animation: orbitSpin 2.6s linear infinite; }
+    .os-ccw { transform-box: fill-box; transform-origin: center; animation: orbitSpin 4.2s linear infinite reverse; }
+    .os-label { font-family: var(--mono); font-size: 0.96rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); }
+    .os-sub { font-family: var(--mono); font-size: 0.84rem; color: var(--copper); font-weight: 600; }
+
+    /* Oversized Brand Header + 72px Animated Emblem */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -107,25 +137,12 @@
       text-decoration: none;
       color: var(--ink);
     }
-    .logo-svg {
-      width: 72px;
-      height: 72px;
-      display: block;
-      flex: 0 0 auto;
-    }
-    .orbit-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: orbitSpin 12s linear infinite;
-    }
-    .beacon-dot {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: pulseBeacon 2.2s ease-in-out infinite;
-    }
+    .logo-svg { width: 72px; height: 72px; display: block; flex: 0 0 auto; }
+    .orbit-ring { transform-box: fill-box; transform-origin: center; animation: orbitSpin 12s linear infinite; }
+    .beacon-dot { transform-box: fill-box; transform-origin: center; animation: pulseBeacon 2.2s ease-in-out infinite; }
     .logo-title {
       font-family: var(--display);
-      font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.05;
@@ -133,20 +150,20 @@
     }
     .logo-title span { color: var(--copper); }
     .logo-sub {
-      margin-top: 4px;
+      margin-top: 5px;
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.80rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       color: var(--muted);
       text-transform: uppercase;
     }
     .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     .ver-pill {
       font-family: var(--mono);
-      font-size: 0.82rem;
+      font-size: 0.80rem;
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--paper);
@@ -156,7 +173,7 @@
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--jade);
       padding: 7px 14px;
@@ -172,24 +189,31 @@
       animation: pulseBeacon 2s ease-in-out infinite;
     }
 
-    /* Why This Engine — Ceramic Atlas Cards */
-    .why-wrap { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
-    .why-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    /* Why This Tool Only — Logic & Constraint Matrix */
+    .why-wrap { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .why-head { display: flex; flex-direction: column; gap: 8px; }
+    .why-top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .atlas-tag {
       font-family: var(--mono);
       font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       color: var(--copper);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
       background: var(--copper-soft);
       border: 1px solid rgba(217, 72, 15, 0.28);
     }
-    .why-sub { font-size: 0.98rem; color: var(--muted); }
+    .why-logic-lead {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.48;
+      margin: 0;
+    }
     .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .why-node {
-      padding: 15px;
+      padding: 16px;
       border-radius: 16px;
       background: var(--paper);
       border: 1px solid var(--line);
@@ -200,7 +224,7 @@
     }
     .why-node:hover { transform: translateY(-2px); border-color: var(--copper); }
     .viz-bar {
-      height: 62px;
+      height: 64px;
       border-radius: 12px;
       background: var(--ceramic);
       border: 1px solid var(--line);
@@ -209,10 +233,20 @@
       justify-content: center;
       overflow: hidden;
     }
-    .viz-svg { width: 100%; height: 62px; display: block; }
+    .viz-svg { width: 100%; height: 64px; display: block; }
     .flow-dash { animation: dashFlow 1.2s linear infinite; }
-    .why-node b { font-size: 0.9rem; font-weight: 700; color: var(--ink); }
-    .why-node span { font-size: 0.92rem; color: var(--muted); line-height: 1.45; }
+    .why-node b { font-size: 0.98rem; font-weight: 700; color: var(--ink); }
+    .why-node span { font-size: 0.88rem; color: var(--muted); line-height: 1.48; }
+    .rule-formula {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 9px;
+    }
 
     /* Command Deck */
     .cmd-bar { overflow: hidden; }
@@ -236,9 +270,9 @@
     }
     .mode-btn {
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 8px;
       border: none;
       background: transparent;
@@ -246,10 +280,7 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .mode-btn.active {
-      background: var(--ink);
-      color: #FFFFFF;
-    }
+    .mode-btn.active { background: var(--ink); color: #FFFFFF; }
     .fields-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr)) auto;
@@ -262,7 +293,7 @@
       font-family: var(--mono);
       font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -274,26 +305,24 @@
       background: #FFFFFF;
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 0.86rem;
+      font-size: 0.96rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .field input:focus, .field select:focus {
       border-color: var(--copper);
       box-shadow: 0 0 0 3px var(--copper-soft);
     }
     .btn-launch {
-      padding: 11px 19px;
+      padding: 12px 20px;
       border-radius: 11px;
       border: none;
       background: var(--copper);
       color: #FFFFFF;
       font-family: var(--mono);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
       box-shadow: 0 10px 22px rgba(217, 72, 15, 0.25);
@@ -302,12 +331,12 @@
     .btn-launch:hover { transform: translateY(-1px); background: #C23E0C; }
     .scan-banner {
       margin: 0 20px 18px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       background: var(--jade-soft);
       border: 1px solid rgba(15, 118, 110, 0.28);
       font-family: var(--mono);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--jade);
       display: none;
@@ -324,8 +353,8 @@
       gap: 8px;
       margin-bottom: 12px;
       font-family: var(--mono);
-      font-size: 0.82rem;
-      letter-spacing: 0.08em;
+      font-size: 0.80rem;
+      letter-spacing: 0.06em;
       color: var(--muted);
     }
     .legend { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -341,7 +370,7 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       background: var(--paper);
       color: var(--ink);
       transition: all 0.2s ease;
@@ -356,16 +385,16 @@
       box-shadow: 0 10px 20px rgba(11, 18, 32, 0.08);
       transform: translateY(-2px);
     }
-    .m-name { font-family: var(--mono); font-size: 0.92rem; font-weight: 700; }
+    .m-name { font-family: var(--mono); font-size: 0.88rem; font-weight: 700; }
     .m-sig-g { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--jade); }
     .m-sig-a { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--ochre); }
     .m-sig-r { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--crimson); }
-    .m-avg { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; }
+    .m-avg { font-family: var(--mono); font-size: 0.88rem; font-weight: 600; }
 
     /* Flight Pass Cards */
     .pass-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(265px, 0.8fr);
+      grid-template-columns: minmax(0, 1.45fr) minmax(275px, 0.8fr);
       align-items: stretch;
       overflow: hidden;
     }
@@ -393,15 +422,15 @@
       align-items: center;
       gap: 8px;
       font-family: var(--mono);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
     .phase-chip {
       font-family: var(--mono);
-      font-size: 0.80rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      letter-spacing: 0.1em;
-      padding: 4px 12px;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
       border-radius: 999px;
       color: var(--copper);
       background: var(--copper-soft);
@@ -416,7 +445,7 @@
     .route-h1 {
       margin: 0;
       font-family: var(--display);
-      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-size: clamp(1.85rem, 3.4vw, 2.6rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       display: flex;
@@ -425,7 +454,7 @@
     }
     .route-arrow {
       font-family: var(--mono);
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       color: var(--copper);
       animation: glide 2.2s ease-in-out infinite;
     }
@@ -440,13 +469,13 @@
       background: var(--paper);
       border: 1px solid var(--line);
     }
-    .node-code { font-family: var(--mono); font-size: 0.9rem; font-weight: 700; }
-    .node-sub { font-size: 0.86rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .node-code { font-family: var(--mono); font-size: 0.96rem; font-weight: 700; }
+    .node-sub { font-size: 0.84rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .track-mid svg { width: 92px; height: 14px; display: block; }
 
     .ai-note {
-      font-size: 0.88rem;
-      line-height: 1.48;
+      font-size: 0.96rem;
+      line-height: 1.5;
       padding: 12px 15px;
       border-radius: 12px;
       background: var(--copper-soft);
@@ -457,25 +486,26 @@
       background: var(--jade-soft);
       border-color: rgba(15, 118, 110, 0.22);
     }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 0.82rem; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 0.80rem; }
     .meta-tag {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       background: #FFFFFF;
       border: 1px solid var(--line);
       color: var(--ink);
+      font-weight: 600;
     }
 
     .opt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .opt-tile {
-      padding: 12px 13px;
+      padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--line);
       background: var(--paper);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
       transition: all 0.2s ease;
     }
     .opt-tile:hover { transform: translateY(-2px); border-color: var(--line-strong); }
@@ -484,16 +514,16 @@
       border: 2px solid var(--copper);
       box-shadow: 0 8px 18px rgba(217, 72, 15, 0.12);
     }
-    .opt-cad { font-family: var(--mono); font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .opt-sub { font-size: 0.86rem; color: var(--muted); }
+    .opt-cad { font-family: var(--mono); font-size: 1.08rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .opt-sub { font-size: 0.84rem; color: var(--muted); }
 
     .side-top { display: flex; justify-content: space-between; align-items: center; }
-    .side-lbl { font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+    .side-lbl { font-family: var(--mono); font-size: 0.80rem; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
     .v-pill {
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
       background: var(--jade-soft);
       color: var(--jade);
@@ -503,7 +533,7 @@
     .v-pill.wait { background: var(--crimson-soft); color: var(--crimson); border-color: rgba(190, 18, 60, 0.35); }
     .side-price {
       font-family: var(--mono);
-      font-size: clamp(1.85rem, 3vw, 2.45rem);
+      font-size: clamp(1.95rem, 3.2vw, 2.55rem);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
@@ -514,19 +544,19 @@
       background: #FFFFFF;
       border: 1px solid var(--line);
       font-family: var(--mono);
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.80rem;
+      font-weight: 700;
       color: var(--ink);
     }
     .btn-ghost {
       width: 100%;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid var(--ink);
       background: var(--ink);
       color: #FFFFFF;
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -547,7 +577,7 @@
     }
     .modal-bg.open { display: flex; }
     .modal-card {
-      max-width: 700px;
+      max-width: 720px;
       width: 100%;
       max-height: 82vh;
       overflow: auto;
@@ -564,7 +594,7 @@
       padding: 14px;
       border-radius: 12px;
       font-family: var(--mono);
-      font-size: 0.86rem;
+      font-size: 0.80rem;
       overflow: auto;
       white-space: pre-wrap;
     }
@@ -584,11 +614,26 @@
       .logo-svg { width: 58px; height: 58px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .orbit-ring, .beacon-dot, .flow-dash, .live-dot, .route-arrow { animation: none !important; }
+      .orbit-ring, .beacon-dot, .flow-dash, .live-dot, .route-arrow, .os-cw, .os-ccw { animation: none !important; }
     }
   </style>
 </head>
 <body>
+  <!-- Circle OS Overlay While Scanning / Checking -->
+  <div class="circle-os" id="circleOs" aria-live="polite" aria-hidden="true">
+    <div class="os-core">
+      <svg class="os-ring-svg" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(11,18,32,0.12)" stroke-width="3" />
+        <circle class="os-cw" cx="70" cy="70" r="60" fill="none" stroke="#D9480F" stroke-width="3.5" stroke-dasharray="42 28" stroke-linecap="round" />
+        <circle class="os-ccw" cx="70" cy="70" r="44" fill="none" stroke="#0F766E" stroke-width="3" stroke-dasharray="26 22" stroke-linecap="round" />
+        <circle cx="70" cy="70" r="24" fill="#FAF8F3" stroke="#0B1220" stroke-width="1.5" />
+        <text x="70" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0B1220">OS</text>
+      </svg>
+      <div class="os-label" id="osStatusText">CIRCLE OS · SCANNING</div>
+      <div class="os-sub" id="osDetailText">Evaluating split-hub math &amp; guardrails...</div>
+    </div>
+  </div>
+
   <div class="topo"></div>
 
   <div class="shell">
@@ -610,65 +655,71 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0446</span>
+        <span class="ver-pill">UI v2026.12.21-0445</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
 
-    <!-- Why This Engine -->
-    <section class="surface why-wrap" aria-label="System advantages">
+    <!-- WHY THIS TOOL ONLY · NOT EXPEDIA OR GOOGLE FLIGHTS (Logic-Driven) -->
+    <section class="surface why-wrap" aria-label="Why this tool only and not Expedia or Google Flights">
       <div class="why-head">
-        <span class="atlas-tag">WHY THIS TOOL ONLY &middot; NOT EXPEDIA OR GOOGLE FLIGHTS</span>
-        <span class="why-sub" style="font-size:0.96rem; font-weight:600; color:var(--ink);">Expedia &amp; Google Flights show raw single-ticket lists—this engine is built specifically for multi-pax Canada &rarr; India split-hubs, checked bag math, &ge;4h transfer buffers &amp; &ge;CA$150 shift rules.</span>
+        <div class="why-top-row">
+          <span class="atlas-tag">WHY THIS TOOL ONLY &middot; NOT EXPEDIA OR GOOGLE FLIGHTS</span>
+          <span class="ver-pill">DETERMINISTIC SPLIT-HUB LOGIC</span>
+        </div>
+        <p class="why-logic-lead">
+          Expedia and Google Flights optimize single-PNR or raw fare lists—they do not pair international India gateways with optional domestic legs under a <b>&ge;4h split-PNR buffer</b>, scale <b>checked-bag CAD math</b> across <code>adults + children</code>, or enforce a <b>&ge;CA$150 shift threshold</b> with <b>DATA_DRIFT</b> checks.
+        </p>
       </div>
-      <div style="border:1px solid var(--line); border-radius:14px; overflow:hidden; background:#FAF8F3;">
-        <img src="assets/why-this-tool.png" alt="Why this split-hub fare engine beats Expedia and Google Flights" style="width:100%; max-height:175px; object-fit:cover; display:block;" />
-      </div>
+
       <div class="why-grid">
         <div class="why-node">
           <div class="viz-bar">
-            <svg class="viz-svg" viewBox="0 0 260 62">
-              <circle cx="38" cy="31" r="16" fill="#FFFFFF" stroke="#0B1220" stroke-width="1.5" />
-              <text x="38" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0B1220">YYZ</text>
-              <line class="flow-dash" x1="58" y1="31" x2="110" y2="31" stroke="#D9480F" stroke-width="2" stroke-dasharray="4 4" />
-              <circle cx="130" cy="31" r="16" fill="#FFFFFF" stroke="#D9480F" stroke-width="1.8" />
-              <text x="130" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#D9480F">HUB</text>
-              <line class="flow-dash" x1="150" y1="31" x2="202" y2="31" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 4" />
-              <circle cx="222" cy="31" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
-              <text x="222" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">OPT</text>
+            <svg class="viz-svg" viewBox="0 0 260 64">
+              <circle cx="38" cy="32" r="16" fill="#FFFFFF" stroke="#0B1220" stroke-width="1.5" />
+              <text x="38" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#0B1220">YYZ</text>
+              <line class="flow-dash" x1="58" y1="32" x2="110" y2="32" stroke="#D9480F" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="130" cy="32" r="16" fill="#FFFFFF" stroke="#D9480F" stroke-width="1.8" />
+              <text x="130" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#D9480F">HUB</text>
+              <line class="flow-dash" x1="150" y1="32" x2="202" y2="32" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="222" cy="32" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+              <text x="222" y="36" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0F766E">CITY</text>
             </svg>
           </div>
-          <b>1. Modular Split-Hub Topology</b>
-          <span>Query India gateways only, or add any optional final city code to attach domestic legs and checked baggage in CAD upfront.</span>
+          <b>Decoupled Leg &amp; Bag Logic</b>
+          <span>Keeps international gateway pricing independent of optional domestic legs; adds domestic fare only when a final city is specified.</span>
+          <div class="rule-formula">if (dest): total = intl + dom else: total = intl</div>
         </div>
 
         <div class="why-node">
           <div class="viz-bar">
-            <svg class="viz-svg" viewBox="0 0 260 62">
-              <rect x="28" y="26" width="26" height="22" rx="5" fill="rgba(15,118,110,0.22)" stroke="#0F766E" stroke-width="1.2" />
-              <rect x="66" y="16" width="26" height="32" rx="5" fill="rgba(15,118,110,0.35)" stroke="#0F766E" stroke-width="1.2" />
-              <rect x="104" y="22" width="26" height="26" rx="5" fill="rgba(180,83,9,0.22)" stroke="#B45309" stroke-width="1.2" />
-              <rect x="142" y="20" width="26" height="28" rx="5" fill="rgba(180,83,9,0.30)" stroke="#B45309" stroke-width="1.2" />
-              <rect x="180" y="12" width="26" height="36" rx="5" fill="rgba(190,18,60,0.22)" stroke="#BE123C" stroke-width="1.2" />
-              <rect x="216" y="9" width="20" height="39" rx="5" fill="rgba(190,18,60,0.34)" stroke="#BE123C" stroke-width="1.2" />
+            <svg class="viz-svg" viewBox="0 0 260 64">
+              <rect x="28" y="26" width="26" height="24" rx="5" fill="rgba(15,118,110,0.22)" stroke="#0F766E" stroke-width="1.3" />
+              <rect x="66" y="16" width="26" height="34" rx="5" fill="rgba(15,118,110,0.35)" stroke="#0F766E" stroke-width="1.3" />
+              <rect x="104" y="22" width="26" height="28" rx="5" fill="rgba(180,83,9,0.22)" stroke="#B45309" stroke-width="1.3" />
+              <rect x="142" y="20" width="26" height="30" rx="5" fill="rgba(180,83,9,0.30)" stroke="#B45309" stroke-width="1.3" />
+              <rect x="180" y="12" width="26" height="38" rx="5" fill="rgba(190,18,60,0.22)" stroke="#BE123C" stroke-width="1.3" />
+              <rect x="216" y="9" width="20" height="41" rx="5" fill="rgba(190,18,60,0.34)" stroke="#BE123C" stroke-width="1.3" />
             </svg>
           </div>
-          <b>2. Spectral Month Windows</b>
-          <span>Mineral jade (best), ochre (normal), and crimson (peak) signals surface typical CAD fare ranges across 6 months before you scan.</span>
+          <b>4-Week Window &amp; Shift Gate</b>
+          <span>Probes 4 weekly windows per month and requires at least CA$150 in savings before recommending a date or hub shift.</span>
+          <div class="rule-formula">shift_ok := delta_cad &ge; 150</div>
         </div>
 
         <div class="why-node">
           <div class="viz-bar">
-            <svg class="viz-svg" viewBox="0 0 260 62">
-              <path d="M24 42 L80 24 L136 34 L192 16 L236 26" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" />
+            <svg class="viz-svg" viewBox="0 0 260 64">
+              <path d="M24 44 L80 24 L136 34 L192 16 L236 26" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" />
               <circle cx="80" cy="24" r="4.2" fill="#D9480F" />
               <circle cx="192" cy="16" r="4.8" fill="#0F766E" />
-              <text x="192" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">&ge;4H &middot; &ge;CA$150</text>
-              <text x="72" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#525B6B">DATA_DRIFT</text>
+              <text x="192" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0F766E">BUFFER &ge;4H</text>
+              <text x="72" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#4B5565">DATA_DRIFT</text>
             </svg>
           </div>
-          <b>3. Guardrail Telemetry</b>
-          <span>4-week scans check &ge;4h split-PNR buffers, &ge;CA$150 date-shift savings, and DATA_DRIFT signals automatically.</span>
+          <b>Split-PNR Buffer &amp; Drift Guard</b>
+          <span>Checks layover cushion against a &ge;4h split-PNR threshold and flags DATA_DRIFT when live quotes diverge from baseline estimates.</span>
+          <div class="rule-formula">pnr_safe := buffer_hr &ge; 4.0</div>
         </div>
       </div>
     </section>
@@ -680,7 +731,7 @@
           <button type="button" class="mode-btn active" id="modeExactBtn" onclick="setMode('exact')">Exact Dates</button>
           <button type="button" class="mode-btn" id="modeMonthBtn" onclick="setMode('month')">Month + Holidays (AI Scan)</button>
         </div>
-        <span class="ver-pill">Leave Final City blank for India gateways only</span>
+        <span class="ver-pill">Blank Final City = Gateway-Only &middot; Populated = Split-Hub</span>
       </div>
 
       <div class="fields-grid">
@@ -777,7 +828,7 @@
         </div>
 
         <div class="ai-note" id="intlAiText">
-          <b>AI International Verdict:</b> KLM into BLR leads on long-haul CAD fare with checked baggage included.
+          <b>Logic Verdict:</b> KLM into BLR leads on long-haul CAD fare with checked baggage included.
         </div>
 
         <div class="meta-row">
@@ -802,12 +853,12 @@
       </aside>
     </section>
 
-    <!-- BOTTOM PASS: DOMESTIC ANALYSIS -->
+    <!-- BOTTOM PASS: DOMESTIC ANALYSIS (Only when Final City entered) -->
     <section class="surface pass-card" id="domPass" style="display:none;">
       <div class="pass-main">
         <div class="pass-top">
           <span class="phase-chip dom">DOMESTIC ANALYSIS &middot; LEG 2 &amp; BUFFERS</span>
-          <span id="domBufferTop">Buffer Target: &ge;4h Split-PNR</span>
+          <span id="domBufferTop">Buffer Gate: &ge;4h Split-PNR</span>
         </div>
 
         <h2 class="route-h1"><span id="domOriginTitle">BLR</span> <span class="route-arrow">&xrarr;</span> <span id="domDestTitle"></span></h2>
@@ -829,7 +880,7 @@
         </div>
 
         <div class="ai-note dom" id="domAiText">
-          <b>AI Domestic &amp; Buffer Verdict:</b> Checking domestic connecting leg and layover buffer safety.
+          <b>Buffer &amp; Drift Logic:</b> Checking domestic leg cost, &ge;4h split-PNR buffer &amp; DATA_DRIFT flag.
         </div>
 
         <div class="meta-row">
@@ -886,6 +937,15 @@
       DEL: { city: "Delhi Gateway",     intlCarrier: "Air Canada", intlBase: 5020, domCarrier: "IndiGo", domBase: 480, buffers: "5.2h out / 4.2h ret" },
       CCU: { city: "Kolkata Gateway",   intlCarrier: "Lufthansa",  intlBase: 5060, domCarrier: "IndiGo", domBase: 520, buffers: "6.0h out / 4.8h ret" }
     };
+
+    function setCircleOs(show, label = "CIRCLE OS · SCANNING", detail = "") {
+      const el = $("circleOs");
+      if (!el) return;
+      el.classList.toggle("active", Boolean(show));
+      el.setAttribute("aria-hidden", show ? "false" : "true");
+      if (label && $("osStatusText")) $("osStatusText").textContent = label;
+      if (detail && $("osDetailText")) $("osDetailText").textContent = detail;
+    }
 
     function getDestCode() {
       return (($("destInput") && $("destInput").value) || "").trim().toUpperCase();
@@ -994,7 +1054,7 @@
       const children = Math.max(0, Number($("childrenInput").value || 0));
       const pax = adults + children;
 
-      $("windowTag").textContent = `${meta.depart || $("departInput").value} → ${meta.return || $("returnInput").value}`;
+      $("windowTag").textContent = `${meta.depart || $("departInput").value} \u2192 ${meta.return || $("returnInput").value}`;
 
       $("intlHubTitle").textContent = top.hub;
       $("intlDestCode").textContent = top.hub;
@@ -1002,9 +1062,9 @@
       $("intlPrice").textContent = cad(top.intlCost);
       $("intlPaxTag").textContent = `PAX: ${adults} ADT + ${children} CHD`;
       $("intlShiftTag").textContent = shiftGain >= 150
-        ? `Shift gain ${cad(shiftGain)} (≥CA$150 rule met)`
-        : `Shift rule: look for ≥CA$150 savings`;
-      $("intlAiText").innerHTML = `<b>AI International Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> is <b>${cad(top.intlCost)}</b> for ${pax} ${pax === 1 ? "traveler" : "travelers"} (checked baggage included).`;
+        ? `Shift gain ${cad(shiftGain)} (\u2265CA$150 rule met)`
+        : `Shift rule: \u2265CA$150 required`;
+      $("intlAiText").innerHTML = `<b>Logic Verdict:</b> <b>${top.intlCarrier}</b> via <b>${top.hub}</b> yields <b>${cad(top.intlCost)}</b> for ${pax} ${pax === 1 ? "pax" : "pax"} (bags incl.); ${diff <= 0 ? `within ${cad(target)} budget` : `${cad(diff)} over ${cad(target)} budget`}.`;
       $("intlSpreadBox").textContent = hasDest
         ? (nextRow ? `LEADS NEXT HUB BY ${cad(Math.max(0, nextRow.intlCost - top.intlCost))}` : "SELECTED GATEWAY")
         : (diff <= 0 ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET` : `${cad(diff)} OVER ${cad(target)} TARGET`);
@@ -1030,7 +1090,7 @@
         $("domDestCode").textContent = dest;
         $("domLegTag").textContent = `DOM LEG: ${cad(top.domCost)}`;
         $("domBufTag").textContent = `BUFFERS: ${top.buffers}`;
-        $("domAiText").innerHTML = `<b>AI Domestic &amp; Buffer Verdict:</b> <b>${top.domCarrier}</b> (${top.hub} &rarr; ${dest}) adds <b>${cad(top.domCost)}</b> &middot; Buffers <b>${top.buffers}</b> (&ge;4h split-PNR check &amp; DATA_DRIFT guard).`;
+        $("domAiText").innerHTML = `<b>Buffer &amp; Drift Logic:</b> <b>${top.domCarrier}</b> (${top.hub} &rarr; ${dest}) adds <b>${cad(top.domCost)}</b> &middot; Buffers <b>${top.buffers}</b> (&ge;4h split-PNR gate &amp; DATA_DRIFT check active).`;
 
         $("domOptionsGrid").innerHTML = rows.map((r) => `
           <div class="opt-tile ${r.hub === activeHub ? "active" : ""}" onclick="activeHub='${r.hub}'; renderAll(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${overrideTotal || "null"}, ${scanSavings});">
@@ -1043,7 +1103,7 @@
         $("combVerdictBadge").textContent = iv;
         $("combVerdictBadge").className = "v-pill " + (iv === "WAIT" ? "wait" : (iv === "WATCH" ? "watch" : ""));
         $("combPrice").textContent = cad(top.total);
-        $("combPaxSub").textContent = `INTL + DOMESTIC · ${pax} PAX`;
+        $("combPaxSub").textContent = `INTL + DOMESTIC \u00B7 ${pax} PAX`;
         $("combTargetBox").textContent = diff <= 0
           ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET`
           : `${cad(diff)} OVER ${cad(target)} TARGET`;
@@ -1055,6 +1115,11 @@
     async function runSearch() {
       const btn = $("runBtn");
       btn.disabled = true;
+      setCircleOs(
+        true,
+        mode === "month" ? "CIRCLE OS · MONTH SCAN" : "CIRCLE OS · LIVE CHECK",
+        mode === "month" ? "Probing 4 weekly windows & CAD averages..." : "Evaluating international & domestic legs..."
+      );
       try {
         if (mode === "month") {
           const ym = $("monthInput").value;
@@ -1072,7 +1137,7 @@
               const paxNow = Math.max(1, Number($("adultsInput").value || 1) + Number($("childrenInput").value || 0));
               const savings = Math.round((Number(data.savings_vs_max_cad || 0)) * (paxNow / 3));
               const scaledBest = Math.round(bestCad * (paxNow / 3));
-              $("scanBanner").textContent = `Best ${dur}-day window: ${data.best.depart} → ${data.best.return} (~${cad(scaledBest)} for ${paxNow} pax)${savings ? ` · Saves ${cad(savings)}` : ""}.`;
+              $("scanBanner").textContent = `Best ${dur}-day window: ${data.best.depart} \u2192 ${data.best.return} (~${cad(scaledBest)} for ${paxNow} pax)${savings ? ` \u00B7 Saves ${cad(savings)}` : ""}.`;
               activeHub = "";
               renderAll({ depart: data.best.depart, return: data.best.return }, null, bestCad, savings);
               return;
@@ -1105,6 +1170,7 @@
         $("apiStatus").textContent = "Live Engine Ready";
         renderAll({ depart: $("departInput").value, return: $("returnInput").value }, null);
       } finally {
+        setCircleOs(false);
         btn.disabled = false;
       }
     }
