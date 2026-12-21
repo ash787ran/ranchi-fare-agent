@@ -498,7 +498,7 @@ Dates, Passengers, Hub &amp; Budget</div>
         renderView({
           updated_at_utc: new Date().toISOString() + " — LIVE Google Flights Data (SerpApi)",
           verdict: liveVerdict,
-          reason: (livePayload.ai_pick && livePayload.ai_pick.reason) ? `[${livePayload.ai_pick.verdict}] ${livePayload.ai_pick.reason} (Gate: ${bestLive.gatekeeper_status || "UNKNOWN"})` : `LIVE SerpApi result via ${hub}: CA$${eff.toLocaleString()} all-in.`,
+          reason: (livePayload.ai_pick && livePayload.ai_pick.reason) ? `[${livePayload.ai_pick.verdict}] ${livePayload.ai_pick.reason} (Gate: ${bestLive.gatekeeper_status || "UNKNOWN"})` : `LIVE SerpApi result via ${bestLive.hub}: CA$${bestLive.effective_cost_cad.toLocaleString()} all-in.`,
           target_budget_cad_3pax: budget,
           recommended_option: bestLive,
           agent_handoff_brief: `LIVE Target: YYZ <-> ${prefHub} -> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Carrier: ${bestLive.carriers} | Live Benchmark: CA$${bestLive.effective_cost_cad}`,
@@ -631,11 +631,12 @@ Dates, Passengers, Hub &amp; Budget</div>
     if (status && txt) {
       const start = Date.now();
       status.style.display = "flex";
-      txt.textContent = "Searching live SerpApi fares across hubs... (0s)";
+      const selHub = (document.querySelector("select") && document.querySelector("select").value) || "BLR";
+      txt.textContent = `Searching live SerpApi fares (${selHub})... (0s)`;
       if (_timerInt) clearInterval(_timerInt);
       _timerInt = setInterval(() => {
         const s = Math.floor((Date.now() - start) / 1000);
-        txt.textContent = `Searching live SerpApi fares across hubs... (${s}s — multi-hub can take 8–20s)`;
+        txt.textContent = `Searching live SerpApi fares (${selHub})... (${s}s)`;
         if (s > 30) {
           txt.textContent = "Taking longer than usual (30s+). Free-tier Vercel/SerpApi may have timed out — try a single hub (BLR) instead of All Hubs.";
           clearInterval(_timerInt);
@@ -672,6 +673,15 @@ Dates, Passengers, Hub &amp; Budget</div>
             if (status && txt) {
               status.style.display = "flex";
               txt.textContent = `Live check finished (${payload && payload.mode ? payload.mode : "done"}).`;
+              const sp = status.querySelector(".spinner");
+              if (sp) sp.style.display = "none";
+              if (payload && payload.ai_pick && payload.ai_pick.reason) {
+                const reasonEl = document.getElementById("aiReason") || document.getElementById("decisionReason") || Array.from(document.querySelectorAll("*")).find(el => el.children.length === 0 && /Effective 3-pax cost|Custom check for/i.test(el.textContent));
+                if (reasonEl) {
+                  const gate = (payload.live_results && payload.live_results[0] && payload.live_results[0].gatekeeper_status) || "UNKNOWN";
+                  reasonEl.textContent = `[${payload.ai_pick.verdict}] ${payload.ai_pick.reason} (Gate: ${gate})`;
+                }
+              }
             }
           }).catch(() => {});
         }
