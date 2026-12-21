@@ -4,532 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YYZ → IXR AI Fare Agent</title>
-  <style id="ranchi-2027-core">
-  :root {
-    --paper: #F4F1EA;
-    --surface: #FFFFFF;
-    --surface-tint: #EAE5DA;
-    --ink: #111315;
-    --muted: #525864;
-    --rule: #CFC8B8;
-    --yellow: #FFCC00;
-    --red: #C8102E;
-    --green: #0F766E;
-    --amber: #B45309;
-    --radius-lg: 14px;
-    --radius-md: 8px;
-    --shadow-hard: 5px 5px 0 #111315;
-    --shadow-soft: 0 12px 32px rgba(17, 19, 21, 0.08);
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-
-  *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    margin: 0;
-    padding: 0 16px 64px;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--sans);
-    line-height: 1.48;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* Constrain original app content to match hero width */
-  body > .container,
-  body > main,
-  body > header,
-  body > section,
-  body > .season-bar,
-  body > #searchStatus,
-  body > .card,
-  body > .panel {
-    max-width: 1180px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  h1, h2, h3, h4 {
-    color: var(--ink);
-    letter-spacing: -0.025em;
-    margin-top: 0;
-  }
-
-  /* Sticky floating glass pill */
-  #stickyFareBar {
-    position: sticky;
-    top: 10px;
-    z-index: 900;
-    max-width: 1180px;
-    margin: 12px auto 16px;
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.84);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    box-shadow: var(--shadow-soft);
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  #stickyFareBar .sf-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  #stickyFareBar .sf-pill {
-    background: var(--ink);
-    color: var(--yellow);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-weight: 800;
-  }
-  #stickyFareBar .sf-btn {
-    background: var(--yellow);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    padding: 5px 14px;
-    font-family: var(--mono);
-    font-size: 0.73rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
-  }
-  #stickyFareBar .sf-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-
-  /* Perforated Boarding-Pass Hero */
-  .bp-wrap { max-width: 1180px; margin: 0 auto 22px; }
-  .bp-ticket {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(265px, 0.85fr);
-    background: var(--surface);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-hard);
-    overflow: hidden;
-    margin-bottom: 12px;
-  }
-  @media (max-width: 840px) { .bp-ticket { grid-template-columns: 1fr; } }
-
-  .bp-main-stub { padding: 24px 26px; border-right: 2px dashed var(--ink); }
-  @media (max-width: 840px) {
-    .bp-main-stub { border-right: none; border-bottom: 2px dashed var(--ink); }
-  }
-  .bp-eyebrow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    margin-bottom: 12px;
-  }
-  .bp-live-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: var(--ink);
-    color: var(--yellow);
-    padding: 4px 10px;
-    border-radius: 4px;
-  }
-  .bp-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--red);
-    animation: bpPulse 1.4s ease-in-out infinite;
-  }
-  @keyframes bpPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.3; transform: scale(0.75); }
-  }
-  @media (prefers-reduced-motion: reduce) { .bp-live-dot { animation: none; } }
-
-  .bp-route-line {
-    margin: 0 0 10px;
-    font-size: clamp(1.75rem, 3.5vw, 2.65rem);
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .bp-route-arrow {
-    display: inline-block;
-    background: var(--yellow);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 4px;
-    padding: 0 7px;
-    margin: 0 3px;
-  }
-  .bp-subline { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; max-width: 66ch; }
-  .bp-meta-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .bp-pill {
-    background: var(--paper);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 4px;
-    padding: 4px 9px;
-  }
-
-  .bp-price-stub {
-    padding: 24px 22px;
-    background: var(--surface-tint);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .bp-verdict-row { display: flex; justify-content: space-between; align-items: center; }
-  .bp-stamp {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 4px 11px;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    transform: rotate(-2deg);
-    background: var(--yellow);
-    color: var(--ink);
-  }
-  .bp-ticket[data-verdict="WAIT"] .bp-stamp { background: var(--red); color: #FFFFFF; }
-  .bp-ticket[data-verdict="BUY"] .bp-stamp { background: var(--green); color: #FFFFFF; }
-
-  .bp-fare-big {
-    font-size: clamp(1.9rem, 3vw, 2.45rem);
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .bp-fare-sub { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
-  .bp-delta {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    font-weight: 800;
-    padding: 6px 10px;
-    border: 1.5px solid var(--ink);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .bp-why-not-ota {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-  }
-  .bp-edge {
-    background: var(--surface);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-left: 4px solid var(--ink);
-    border-radius: var(--radius-md);
-    padding: 10px 12px;
-  }
-  .bp-edge[data-accent="yellow"] { border-left-color: var(--yellow); }
-  .bp-edge[data-accent="teal"] { border-left-color: var(--green); }
-  .bp-edge[data-accent="amber"] { border-left-color: var(--amber); }
-  .bp-edge[data-accent="red"] { border-left-color: var(--red); }
-  .bp-edge-k {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 3px;
-  }
-  .bp-edge-v { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
-
-  /* Native styling for the app's existing cards, tabs, season bar, form, table & brief */
-  .card, .panel, .season-bar, .box {
-    background: var(--surface);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: var(--radius-md);
-    padding: 16px 18px;
-    margin-bottom: 16px;
-    box-shadow: 3px 3px 0 rgba(17, 19, 21, 0.08);
-  }
-
-  .sub, .muted, label, small {
-    color: var(--muted);
-  }
-  label {
-    display: block;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 4px;
-  }
-
-  input, select, textarea {
-    width: 100%;
-    background: var(--paper);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-family: var(--sans);
-    font-size: 0.9rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-  }
-
-  button, .btn, .tab, .season-btn {
-    background: var(--surface);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-family: var(--sans);
-    font-weight: 700;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
-  }
-  button:hover, .btn:hover, .tab:hover, .season-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-  .tab.active, .season-btn.active, button[onclick*="runCustomAnalysis"], .btn-primary {
-    background: var(--yellow);
-    color: var(--ink);
-    font-weight: 800;
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-
-  .season-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .season-grid > * {
-    background: var(--paper);
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: transform 0.12s ease, background-color 0.12s ease;
-  }
-  .season-grid > *:hover {
-    background: #FFF9DB;
-    transform: translateY(-1px);
-  }
-
-  #uiBuildBadge {
-    background: var(--ink) !important;
-    color: var(--yellow) !important;
-    border: 1.5px solid var(--ink) !important;
-    font-family: var(--mono) !important;
-    font-size: 0.72rem !important;
-    font-weight: 800 !important;
-    padding: 3px 9px !important;
-    border-radius: 4px !important;
-  }
-
-  .badge, #modeBadge {
-    display: inline-block;
-    background: var(--surface-tint);
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-  }
-
-  #searchStatus {
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    margin-bottom: 14px;
-    background: #FFF9DB;
-    color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 6px;
-    font-family: var(--mono);
-    font-size: 0.8rem;
-    font-weight: 700;
-  }
-
-  /* Responsive grid for form inputs & summary cards */
-  .grid, .row, .cards, .kpi-grid, .controls-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-  }
-
-  /* Clean high-contrast tables */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--surface);
-    border: 1.5px solid var(--ink);
-    border-radius: 8px;
-    overflow: hidden;
-    font-variant-numeric: tabular-nums;
-  }
-  thead th, th {
-    background: var(--ink);
-    color: var(--paper);
-    text-align: left;
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 10px 12px;
-  }
-  tbody td, td {
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink);
-    font-size: 0.88rem;
-  }
-  tbody tr { cursor: pointer; transition: background-color 0.14s ease; }
-  tbody tr:first-child { background: #FFF9DB; font-weight: 700; }
-  tbody tr:hover { background: #FFF4B8; }
-
-  pre, code {
-    background: var(--paper);
-    color: var(--ink);
-    border: 1px solid var(--ink);
-    border-radius: 6px;
-    padding: 10px 12px;
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  /* Slide-over Glass Drawer Popup */
-  #fareDrawerBackdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(17, 19, 21, 0.38);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    z-index: 1200;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-  #fareDrawerBackdrop.open { opacity: 1; pointer-events: auto; }
-
-  #fareDrawer {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    bottom: 12px;
-    width: min(440px, calc(100vw - 24px));
-    background: var(--surface);
-    color: var(--ink);
-    border: 2px solid var(--ink);
-    border-radius: 16px;
-    box-shadow: 0 24px 60px rgba(17, 19, 21, 0.25);
-    z-index: 1250;
-    transform: translateX(112%);
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  #fareDrawer.open { transform: translateX(0); }
-
-  .fd-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 18px;
-    border-bottom: 1.5px solid var(--ink);
-    background: var(--surface-tint);
-  }
-  .fd-title { font-weight: 900; font-size: 1rem; color: var(--ink); }
-  .fd-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    border: 1.5px solid var(--ink);
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 800;
-    padding: 0;
-    cursor: pointer;
-  }
-  .fd-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-  .fd-card {
-    background: var(--paper);
-    border: 1.5px solid var(--ink);
-    border-radius: 8px;
-    padding: 12px 14px;
-    color: var(--ink);
-  }
-  .fd-label {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .fd-val { font-weight: 800; font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .fd-foot { padding: 14px 18px; border-top: 1.5px solid var(--ink); }
-  .fd-copy {
-    width: 100%;
-    background: var(--ink);
-    color: var(--yellow);
-    border: 1.5px solid var(--ink);
-    border-radius: 8px;
-    padding: 11px 14px;
-    font-family: var(--mono);
-    font-weight: 800;
-    cursor: pointer;
-  }
-</style>
-</head>
-<body>
-<div id="stickyFareBar">
-  <div class="sf-group">
-    <span class="sf-pill" id="sfRoute">YYZ &rarr; IXR</span>
-    <span id="sfFare">All-in: --</span>
-    <span id="sfVerdict">Verdict: --</span>
+  <style i<body>
+<!-- RANCHI_2027_SHELL_START -->
+<section id="bpHeroShell">
+  <div id="bpHeroTicket" class="bp-ticket" data-verdict="READY">
+    <div class="bp-main">
+      <div class="bp-eyebrow">
+        <span class="bp-live-tag"><span class="bp-live-dot"></span> Boarding Pass &middot; YYZ &rarr; IXR</span>
+        <span>Split-Hub Decision Sheet</span>
+      </div>
+      <h1 class="bp-route">YYZ <span class="bp-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-arrow">&rarr;</span> IXR</h1>
+      <p class="bp-sub">Pairs international hubs with domestic IXR legs, computes all-in 3-pax checked-baggage CAD, scores transfer buffers, and flags <strong>DATA_DRIFT</strong>. Click any table row to inspect full route details.</p>
+      <div class="bp-pills">
+        <span class="bp-pill" id="bpPickPill">PICK: --</span>
+        <span class="bp-pill" id="bpGatePill">GATE: LIVE</span>
+        <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
+      </div>
+    </div>
+    <div class="bp-stub">
+      <div class="bp-verdict-row">
+        <span class="bp-eyebrow" style="margin:0;">Verdict</span>
+        <span id="bpVerdictStamp" class="bp-stamp">READY</span>
+      </div>
+      <div>
+        <div class="bp-fare" id="bpFareAmount">--</div>
+        <div class="bp-fare-sub">ALL-IN ESTIMATE &middot; BAGS INCL.</div>
+      </div>
+      <div class="bp-delta" id="bpTargetDelta">TARGET BUDGET: CA$5,400</div>
+      <button type="button" class="bp-drawer-btn" id="bpOpenDrawer">View Brief &amp; Breakdown</button>
+    </div>
   </div>
-  <div class="sf-group">
-    <button type="button" class="sf-btn" id="sfOpenDrawer">View Brief &amp; Breakdown</button>
-  </div>
-</div>
+</section>
 
 <div id="fareDrawerBackdrop"></div>
 <aside id="fareDrawer" aria-hidden="true">
@@ -538,165 +43,19 @@
     <button type="button" class="fd-close" id="fdClose" aria-label="Close">&times;</button>
   </div>
   <div class="fd-body">
-    <div class="fd-card">
-      <div class="fd-label">Selected Option</div>
-      <div class="fd-val" id="fdOption">Click any row in the comparison table</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Carriers &amp; Structure</div>
-      <div class="fd-val" id="fdCarriers">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Transfer Buffers</div>
-      <div class="fd-val" id="fdBuffers">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Effective Cost (Bags Incl.)</div>
-      <div class="fd-val" id="fdCost">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Agent Handoff Brief</div>
-      <div id="fdBrief" style="font-family:var(--mono);font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
-    </div>
+    <div class="fd-card"><div class="fd-label">Selected Option</div><div class="fd-val" id="fdOption">--</div></div>
+    <div class="fd-card"><div class="fd-label">Carriers &amp; Structure</div><div class="fd-val" id="fdCarriers">--</div></div>
+    <div class="fd-card"><div class="fd-label">Transfer Buffers</div><div class="fd-val" id="fdBuffers">--</div></div>
+    <div class="fd-card"><div class="fd-label">Effective Cost (Bags Incl.)</div><div class="fd-val" id="fdCost">--</div></div>
+    <div class="fd-card"><div class="fd-label">Agent Handoff Brief</div><div id="fdBrief" style="font-family:var(--mono);font-size:0.8rem;white-space:pre-wrap;">--</div></div>
   </div>
-  <div class="fd-foot">
-    <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
-  </div>
+  <div class="fd-foot"><button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button></div>
 </aside>
-
-<div class="bp-wrap" id="bpHeroContainer">
-  <section id="bpHeroTicket" class="bp-ticket" data-verdict="READY" data-gate="LIVE">
-    <div class="bp-main-stub">
-      <div class="bp-eyebrow">
-        <span class="bp-live-tag"><span class="bp-live-dot"></span> Boarding Pass &middot; YYZ &rarr; IXR</span>
-        <span>Split-Hub Decision Sheet</span>
-      </div>
-      <h1 class="bp-route-line">
-        YYZ <span class="bp-route-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-route-arrow">&rarr;</span> IXR
-      </h1>
-      <p class="bp-subline">
-        Pairs international hubs with domestic IXR legs, computes all-in family checked-baggage CAD, scores transfer buffers, and flags <strong>DATA_DRIFT</strong>. Click any table row to inspect full route details.
-      </p>
-      <div class="bp-meta-strip">
-        <span class="bp-pill" id="bpPickPill">PICK: --</span>
-        <span class="bp-pill" id="bpGatePill">GATE: LIVE</span>
-        <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
-      </div>
-    </div>
-    <div class="bp-price-stub">
-      <div class="bp-verdict-row">
-        <span class="bp-eyebrow" style="margin:0;">Verdict</span>
-        <span id="bpVerdictStamp" class="bp-stamp">READY</span>
-      </div>
-      <div>
-        <div class="bp-fare-big" id="bpFareAmount">--</div>
-        <div class="bp-fare-sub">ALL-IN ESTIMATE &middot; BAGS INCL.</div>
-      </div>
-      <div class="bp-delta" id="bpTargetDelta">TARGET BUDGET: CA$5,400</div>
-    </div>
-  </section>
-
-  <div class="bp-why-not-ota" aria-label="Key advantages">
-    <div class="bp-edge" data-accent="yellow">
-      <div class="bp-edge-k">01 &middot; Split Hubs</div>
-      <div class="bp-edge-v">Pairs YYZ&rarr;DEL/CCU/BLR + IXR legs hidden from single-PNR searches.</div>
-    </div>
-    <div class="bp-edge" data-accent="teal">
-      <div class="bp-edge-k">02 &middot; All-In Math</div>
-      <div class="bp-edge-v">Checked baggage for 3 pax included upfront in CAD.</div>
-    </div>
-    <div class="bp-edge" data-accent="amber">
-      <div class="bp-edge-k">03 &middot; Buffer &amp; Drift</div>
-      <div class="bp-edge-v">Scores layover risk and flags live DATA_DRIFT automatically.</div>
-    </div>
-    <div class="bp-edge" data-accent="red">
-      <div class="bp-edge-k">04 &middot; 1-Click Brief</div>
-      <div class="bp-edge-v">Click any row to open the consolidator / VFR / NDC drawer.</div>
-    </div>
-  </div>
-</div>
-<div class="sf-group">
-    <button type="button" class="sf-btn" id="sfOpenDrawer">View Brief &amp; Breakdown</button>
-  </div>
-</div>
-
-<button type="button" class="fd-close" id="fdClose" aria-label="Close">&times;</button>
-  </div>
-  <div class="fd-body">
-    <div class="fd-card">
-      <div class="fd-label">Selected Option</div>
-      <div class="fd-val" id="fdOption">Click any row in the comparison table</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Carriers &amp; Structure</div>
-      <div class="fd-val" id="fdCarriers">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Transfer Buffers</div>
-      <div class="fd-val" id="fdBuffers">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Effective Cost (Bags Incl.)</div>
-      <div class="fd-val" id="fdCost">--</div>
-    </div>
-    <div class="fd-card">
-      <div class="fd-label">Agent Handoff Brief</div>
-      <div id="fdBrief" style="font-family:ui-monospace,monospace;font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
-    </div>
-  </div>
-  <div class="fd-foot">
-    <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
-  </div>
-</aside>
-<h1 class="bp-route-line">
-        YYZ <span class="bp-route-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-route-arrow">&rarr;</span> IXR
-      </h1>
-      <p class="bp-subline">
-        Google Flights and Expedia show raw fares and leave layover risk and family bag totals to you. This sheet pairs international hubs with domestic IXR legs, factors checked baggage, scores transfer buffers, and flags <strong>DATA_DRIFT</strong>.
-      </p>
-      <div class="bp-meta-strip">
-        <span class="bp-pill" id="bpPickPill">PICK: CCU &middot; CCU-I1D1</span>
-        <span class="bp-pill" id="bpGatePill">GATE: LIVE</span>
-        <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
-      </div>
-    </div>
-</div>
-    <div class="bp-price-stub">
-      <div class="bp-verdict-row">
-        <span class="bp-eyebrow" style="margin:0;">Verdict</span>
-        <span id="bpVerdictStamp" class="bp-stamp">READY</span>
-      </div>
-      <div>
-        <div class="bp-fare-big" id="bpFareAmount">CA$5,847</div>
-        <div class="bp-fare-sub">ALL-IN ESTIMATE &middot; BAGS INCL.</div>
-      </div>
-      <div class="bp-delta" id="bpTargetDelta">TARGET BUDGET: CA$5,400</div>
-    </div>
-  </section>
-
-  <div class="bp-why-not-ota" aria-label="Why this goes beyond standard travel sites">
-    <div class="bp-edge" data-accent="yellow">
-      <div class="bp-edge-k">Beyond OTAs &middot; 01</div>
-      <div class="bp-edge-v">Pairs YYZ&rarr;DEL/CCU/BLR + IXR legs that single-PNR search hides.</div>
-    </div>
-    <div class="bp-edge" data-accent="teal">
-      <div class="bp-edge-k">Beyond OTAs &middot; 02</div>
-      <div class="bp-edge-v">All-in CAD bag math upfront so checkout fees don&rsquo;t surprise you.</div>
-    </div>
-    <div class="bp-edge" data-accent="amber">
-      <div class="bp-edge-k">Beyond OTAs &middot; 03</div>
-      <div class="bp-edge-v">Outbound/return buffer scoring + DATA_DRIFT baseline guard.</div>
-    </div>
-    <div class="bp-edge" data-accent="red">
-      <div class="bp-edge-k">Beyond OTAs &middot; 04</div>
-      <div class="bp-edge-v">Ready-to-send brief for consolidator, VFR &amp; NDC quoting.</div>
-    </div>
-  </div>
-</div>
+<!-- RANCHI_2027_SHELL_END -->
 <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0201</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0205</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1248,7 +607,243 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0201 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0205 · API ${payload.build_version}`;
+            }
+            if (status && txt) {
+              status.style.display = "flex";
+              txt.textContent = `Live check finished (${payload && payload.mode ? payload.mode : "done"}).`;
+              const sp = status.querySelector(".spinner");
+              if (sp) sp.style.display = "none";
+              if (payload && payload.ai_pick && payload.ai_pick.reason) {
+                const reasonEl = document.getElementById("aiReason") || document.getElementById("decisionReason") || Array.from(document.querySelectorAll("*")).find(el => el.children.length === 0 && /Effective 3-pax cost|Custom check for/i.test(el.textContent));
+                if (reasonEl) {
+                  const gate = (payload.live_results && payload.live_results[0] && payload.live_results[0].gatekeeper_status) || "UNKNOWN";
+                  reasonEl.textContent = `[${payload.ai_pick.verdict}] ${payload.ai_pick.reason} (Gate: ${gate})`;
+                }
+              }
+            }
+          }).catch(() => {});
+        }
+        return resp;
+      } catch (err) {
+        if (typeof _timerInt !== "undefined" && _timerInt) {
+          clearInterval(_timerInt);
+          _timerInt = null;
+        }
+        const status = document.getElementById("searchStatus");
+        const txt = document.getElementById("searchStatusText");
+        if (status && txt) {
+          status.style.display = "flex";
+          txt.textContent = "Request failed or timed out — try a single hub (BLR) or retry.";
+        }
+        throw err;
+      }
+    };
+  })();
+
+</script>
+
+
+<script id="ranchi-fare-2027-js">
+(function () {
+  var backdrop = document.getElementById("fareDrawerBackdrop");
+  var drawer = document.getElementById("fareDrawer");
+  var closeBtn = document.getElementById("fdClose");
+  var openBtn = document.getElementById("bpOpenDrawer");
+  var copyBtn = document.getElementById("fdCopyBtn");
+
+  function openDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+  function closeDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (backdrop) backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+
+  function getBriefText() {
+    var nodes = Array.from(document.querySelectorAll("div, pre, textarea, p"));
+    var hit = nodes.find(function (el) {
+      if (el.closest && el.closest("#fareDrawer")) return false;
+      var t = (el.textContent || "").trim();
+      return (t.includes("Target: YYZ") || t.includes("LIVE Target: YYZ")) && el.children.length <= 2;
+    });
+    return hit ? hit.textContent.trim() : "Run a check to generate the consolidator handoff brief.";
+  }
+
+  function syncHero() {
+    var ticket = document.getElementById("bpHeroTicket");
+    var budgetEl = document.querySelector('input[id*="budget" i], input[name*="budget" i]');
+    var budget = budgetEl && Number(budgetEl.value) >= 100 ? Math.round(Number(budgetEl.value)) : 5400;
+
+    var text = document.body ? document.body.innerText : "";
+    var verdictMatch = text.match(/Agent Verdict\s+(HOLD & VERIFY|BUY|HOLD|WAIT)/i);
+    var verdict = verdictMatch ? verdictMatch[1].toUpperCase() : "READY";
+    var gateMatch = text.match(/\(Gate:\s*([A-Z_]+)\)/);
+    var gate = gateMatch ? gateMatch[1] : "LIVE";
+    var hubMatch = text.match(/Top Pick\s+([A-Z]{3})\s*\(([^)]+)\)/i);
+    var fareMatch = text.match(/Effective Cost \(Bags Incl\.\)\s*CA\$([0-9,]+)/i);
+
+    if (ticket) ticket.setAttribute("data-verdict", verdict);
+    var stampEl = document.getElementById("bpVerdictStamp");
+    if (stampEl) stampEl.textContent = verdict;
+    var gateEl = document.getElementById("bpGatePill");
+    if (gateEl) gateEl.textContent = "GATE: " + gate;
+    var pickEl = document.getElementById("bpPickPill");
+    if (pickEl && hubMatch) pickEl.textContent = "PICK: " + hubMatch[1] + " · " + hubMatch[2];
+
+    var fareEl = document.getElementById("bpFareAmount");
+    var deltaEl = document.getElementById("bpTargetDelta");
+    if (fareMatch) {
+      var fareNum = Number(fareMatch[1].replace(/,/g, ""));
+      if (fareEl) fareEl.textContent = "CA$" + fareNum.toLocaleString();
+      if (deltaEl) {
+        var diff = fareNum - budget;
+        deltaEl.textContent = diff <= 0
+          ? ("CA$" + Math.abs(diff).toLocaleString() + " UNDER CA$" + budget.toLocaleString() + " TARGET")
+          : ("+CA$" + diff.toLocaleString() + " OVER CA$" + budget.toLocaleString() + " TARGET");
+      }
+    }
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      syncHero();
+      var pick = document.getElementById("bpPickPill");
+      var fare = document.getElementById("bpFareAmount");
+      document.getElementById("fdTitle").textContent = "Agent Brief & Top Pick";
+      document.getElementById("fdOption").textContent = pick ? pick.textContent : "Top Hub Route";
+      document.getElementById("fdCarriers").textContent = "See comparison table below";
+      document.getElementById("fdBuffers").textContent = "See transfer buffer column";
+      document.getElementById("fdCost").textContent = fare ? fare.textContent : "--";
+      document.getElementById("fdBrief").textContent = getBriefText();
+      openDrawer();
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var txt = document.getElementById("fdBrief").textContent || "";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () {
+          copyBtn.textContent = "Copied!";
+          setTimeout(function () { copyBtn.textContent = "Copy Brief"; }, 1300);
+        });
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var row = e.target.closest ? e.target.closest("table tbody tr") : null;
+    if (row) {
+      var cells = Array.from(row.querySelectorAll("td")).map(function (c) { return c.textContent.trim(); });
+      if (cells.length >= 7) {
+        document.getElementById("fdTitle").textContent = cells[1] + " (" + cells[2] + ")";
+        document.getElementById("fdOption").textContent = cells[0] + " · " + cells[1] + " via " + cells[2];
+        document.getElementById("fdCarriers").textContent = cells[4] + " (" + cells[3] + ")";
+        document.getElementById("fdBuffers").textContent = cells[5];
+        document.getElementById("fdCost").textContent = cells[6];
+        document.getElementById("fdBrief").textContent = getBriefText();
+        openDrawer();
+      }
+    }
+    setTimeout(syncHero, 300);
+  });
+
+  var origFetch = window.fetch;
+  if (origFetch) {
+    window.fetch = function () {
+      return origFetch.apply(this, arguments).then(function (res) {
+        setTimeout(syncHero, 450);
+        return res;
+      });
+    };
+  }
+
+  document.addEventListener("change", syncHero, true);
+  window.addEventListener("load", function () {
+    syncHero();
+    setTimeout(syncHero, 500);
+  });
+})();
+</script>
+</body>.est}</small></div>`
+      );
+    }
+    grid.innerHTML = cells.join("");
+  }
+
+  function pickSeasonMonth(dep, ret) {
+    const dates = document.querySelectorAll('input[type="date"]');
+    if (dates.length >= 2) {
+      dates[0].value = dep;
+      dates[1].value = ret;
+    } else if (dates.length === 1) {
+      dates[0].value = dep;
+    }
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      status.style.display = "flex";
+      txt.textContent = `Selected ${dep} → ${ret}. Click "Run AI Check on My Dates" to fetch live SerpApi fares.`;
+    }
+  }
+
+  let _timerInt = null;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.textContent.includes("Run AI Check")) return;
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      const start = Date.now();
+      status.style.display = "flex";
+      const selHub = (document.querySelector("select") && document.querySelector("select").value) || "BLR";
+      txt.textContent = `Searching live SerpApi fares (${selHub})... (0s)`;
+      if (_timerInt) clearInterval(_timerInt);
+      _timerInt = setInterval(() => {
+        const s = Math.floor((Date.now() - start) / 1000);
+        txt.textContent = `Searching live SerpApi fares (${selHub})... (${s}s)`;
+        if (s > 30) {
+          txt.textContent = "Taking longer than usual (30s+). Free-tier Vercel/SerpApi may have timed out — try a single hub (BLR) instead of All Hubs.";
+          clearInterval(_timerInt);
+        }
+      }, 1000);
+    }
+  });
+
+  renderSeasonGrid(6);
+</script>
+
+<script>
+
+  (function () {
+    const origFetch = window.fetch;
+    if (!origFetch) return;
+    window.fetch = async function (...args) {
+      try {
+        const resp = await origFetch.apply(this, args);
+        const urlStr = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url) || "";
+        if (urlStr.includes("/api/live-search")) {
+          if (typeof _timerInt !== "undefined" && _timerInt) {
+            clearInterval(_timerInt);
+            _timerInt = null;
+          }
+          const clone = resp.clone();
+          clone.json().then((payload) => {
+            const badge = document.getElementById("uiBuildBadge");
+            const status = document.getElementById("searchStatus");
+            const txt = document.getElementById("searchStatusText");
+            if (badge && payload && payload.build_version) {
+              badge.textContent = `UI v2026.12.21-0205 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
