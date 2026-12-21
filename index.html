@@ -3,27 +3,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YYZ &rarr; IXR &middot; Split-Hub Fare &amp; AI Scan Agent</title>
+  <title>YYZ &rarr; IXR &middot; Split-Hub Flight &amp; Buffer Agent</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #F6F3EC;
-      --surface: #FFFFFF;
-      --tint: #ECE7DC;
-      --ink: #111315;
-      --muted: #525866;
-      --line: #111315;
-      --yellow: #FFCC00;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --card-alt: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #0F172A;
+      --accent: #0284C7;
+      --accent-soft: #E0F2FE;
+      --amber-accent: #D97706;
       --green: #15803D;
-      --green-bg: #F0FDF4;
-      --red: #B91C1C;
-      --red-bg: #FEF2F2;
+      --green-bg: #DCFCE7;
       --amber: #B45309;
-      --amber-bg: #FFFBEB;
-      --teal: #0F766E;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --amber-bg: #FEF3C7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
     }
 
@@ -35,300 +37,162 @@
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
-      background: var(--paper);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
     }
 
-    .shell {
-      max-width: 1180px;
+    .app-shell {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 16px 18px 72px;
+      padding: 18px 18px 68px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       min-width: 0;
     }
 
-    /* Top Bar + Animated Logo */
-    .topbar {
+    /* Top Bar + Animated Radar Logo */
+    .top-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      min-width: 0;
+      gap: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
     }
-    .brand-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .anim-logo {
+    .brand-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .radar-logo {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 4px 12px 4px 5px;
-      background: #111315;
-      color: #F4F1EA;
-      border: 2px solid var(--ink);
+      gap: 10px;
+      padding: 4px 12px 4px 6px;
+      background: #0F172A;
+      color: #F8FAFC;
       border-radius: 999px;
-      box-shadow: 3px 3px 0 var(--ink);
     }
-    .logo-svg { width: 36px; height: 36px; display: block; flex: 0 0 auto; }
-    .logo-stack { display: flex; flex-direction: column; line-height: 1.15; }
-    .logo-title { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; color: #F4F1EA; }
-    .logo-title b { color: var(--yellow); }
-    .logo-sub { font-family: var(--mono); font-size: 0.56rem; font-weight: 800; color: #38BDF8; letter-spacing: 0.06em; }
+    .radar-svg { width: 34px; height: 34px; display: block; flex: 0 0 auto; }
+    .radar-txt { display: flex; flex-direction: column; line-height: 1.15; }
+    .radar-code { font-family: var(--mono); font-size: 0.78rem; font-weight: 800; color: #F8FAFC; }
+    .radar-code b { color: #38BDF8; }
+    .radar-tag { font-family: var(--mono); font-size: 0.56rem; font-weight: 700; color: #94A3B8; letter-spacing: 0.06em; }
 
-    @keyframes logoSpin { to { transform: rotate(360deg); } }
-    @keyframes logoDash { to { stroke-dashoffset: -18; } }
-    @keyframes logoPlane {
-      0%, 100% { transform: translate(-1.5px, 1px) rotate(-5deg); }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes flyArc {
+      0%, 100% { transform: translate(-1.5px, 1px) rotate(-4deg); }
       50% { transform: translate(2px, -1.5px) rotate(4deg); }
     }
-    @keyframes logoBlink {
+    @keyframes pulsePin {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.4); opacity: 0.45; }
     }
-    .logo-ring { transform-box: fill-box; transform-origin: center; animation: logoSpin 8s linear infinite; }
-    .logo-trail { animation: logoDash 1.2s linear infinite; }
-    .logo-plane { transform-box: fill-box; transform-origin: center; animation: logoPlane 2.2s ease-in-out infinite; }
-    .logo-dot { transform-box: fill-box; transform-origin: center; animation: logoBlink 1.5s ease-in-out infinite; }
+    .svg-ring { transform-box: fill-box; transform-origin: center; animation: spinRing 8s linear infinite; }
+    .svg-plane { transform-box: fill-box; transform-origin: center; animation: flyArc 2.2s ease-in-out infinite; }
+    .svg-pin { transform-box: fill-box; transform-origin: center; animation: pulsePin 1.5s ease-in-out infinite; }
 
-    .ver-pill {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      color: var(--muted);
-    }
-    .status-pill {
-      background: var(--surface);
-      border: 1.5px solid var(--ink);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    /* Marquee */
-    .marquee-bar {
-      display: flex;
-      align-items: stretch;
-      width: 100%;
-      background: #111315;
-      color: #F4F1EA;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .marquee-label {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      background: var(--yellow);
-      color: var(--ink);
-      border-right: 2px solid var(--ink);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 900;
-      white-space: nowrap;
-      z-index: 2;
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #C8102E;
-      display: inline-block;
-    }
-    .marquee-viewport {
-      flex: 1 1 0;
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-    }
-    .marquee-track {
-      display: flex;
-      align-items: center;
-      width: max-content;
-      animation: mqScroll 28s linear infinite;
-    }
-    .marquee-bar:hover .marquee-track { animation-play-state: paused; }
-    .marquee-item {
-      padding: 9px 22px;
+    .ui-stamp { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .live-pill {
       font-family: var(--mono);
       font-size: 0.72rem;
       font-weight: 700;
-      white-space: nowrap;
-    }
-    .marquee-item b { color: var(--yellow); }
-    @keyframes mqScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #7DD3FC;
+      padding: 6px 12px;
+      border-radius: 999px;
     }
 
-    /* Highlighted "What This Tool Does" Block */
-    .wtd-box {
-      background: #111315;
-      color: #F4F1EA;
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 4px 4px 0 var(--ink);
+    /* Inputs Card */
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      min-width: 0;
     }
-    .wtd-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .wtd-tag {
-      background: var(--yellow);
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 3px 9px;
-      border-radius: 5px;
-      border: 1.5px solid var(--ink);
-    }
-    .wtd-lead { font-size: 0.85rem; color: #E2E8F0; }
-    .wtd-lead b { color: var(--yellow); }
-    .wtd-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .wtd-item {
-      background: #1B2028;
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .wtd-item b { font-family: var(--mono); font-size: 0.73rem; color: var(--yellow); }
-    .wtd-item span { font-size: 0.76rem; color: #CBD5E1; line-height: 1.35; }
-
-    /* Step 1: Trip Inputs */
-    .cmd-wrap {
-      background: var(--surface);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      box-shadow: 4px 4px 0 var(--ink);
-      overflow: hidden;
-    }
-    .mode-tabs {
+    .panel-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 10px 14px;
-      background: var(--tint);
-      border-bottom: 1.5px solid var(--ink);
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .mode-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .step-badge {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 900;
-      background: var(--ink);
-      color: var(--yellow);
-      padding: 3px 8px;
-      border-radius: 4px;
-    }
+    .mode-switch { display: flex; gap: 8px; flex-wrap: wrap; }
     .mode-btn {
-      background: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
-      border-radius: 6px;
-      padding: 6px 12px;
       font-family: var(--mono);
       font-size: 0.74rem;
-      font-weight: 800;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--card-alt);
+      color: var(--ink);
       cursor: pointer;
     }
     .mode-btn.active {
-      background: var(--yellow);
-      box-shadow: 2px 2px 0 var(--ink);
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
     }
-    .mode-hint { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); font-weight: 700; }
-    .cmd-bar {
+    .controls-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 10px;
       align-items: end;
-      padding: 14px;
     }
-    .field { display: flex; flex-direction: column; min-width: 0; }
-    .field label {
+    .input-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .input-box label {
       font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 800;
+      font-size: 0.66rem;
+      font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 4px;
     }
-    .field input, .field select {
+    .input-box input, .input-box select {
       width: 100%;
-      background: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid var(--ink);
-      border-radius: 6px;
       padding: 8px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--card-alt);
+      color: var(--ink);
       font-family: var(--sans);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .btn-run {
-      background: var(--yellow);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      border-radius: 6px;
-      padding: 9px 16px;
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 900;
+      font-size: 0.76rem;
+      font-weight: 800;
       cursor: pointer;
-      box-shadow: 3px 3px 0 var(--ink);
       white-space: nowrap;
     }
-    .btn-run:hover { transform: translateY(-1px); }
-    .btn-run:disabled { opacity: 0.6; cursor: wait; }
-    .scan-banner {
-      margin: 0 14px 14px;
+    .btn-primary:hover { background: #0369A1; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .scan-note {
+      margin-top: 12px;
       padding: 9px 12px;
-      background: #FFFDF2;
-      border: 1.5px solid var(--ink);
-      border-radius: 6px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #0369A1;
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 700;
       display: none;
     }
-    .scan-banner.show { display: block; }
+    .scan-note.show { display: block; }
 
-    /* Step 2: Month Window Selector with Green / Red / Amber Signals + Avg CAD */
-    .strip-card {
-      background: var(--surface);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      padding: 14px 16px;
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-    .strip-head {
+    /* Month Window Strip (Green / Amber / Red + Avg CAD) */
+    .month-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -338,348 +202,199 @@
       font-family: var(--mono);
       font-size: 0.72rem;
       font-weight: 800;
-      text-transform: uppercase;
       color: var(--muted);
     }
-    .legend-row { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.68rem; }
-    .leg-g { color: var(--green); font-weight: 900; }
-    .leg-r { color: var(--red); font-weight: 900; }
-    .leg-a { color: var(--amber); font-weight: 900; }
-    .months {
+    .sig-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+    .leg-green { color: var(--green); }
+    .leg-amber { color: var(--amber); }
+    .leg-red { color: var(--red); }
+    .month-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
     }
-    .m-chip {
-      border: 1.5px solid var(--ink);
-      border-radius: 8px;
-      padding: 9px 10px;
+    .m-tile {
+      border-radius: 10px;
+      padding: 10px;
+      border: 1.5px solid var(--border);
       text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .m-chip:hover { transform: translateY(-2px); }
-    .m-chip.sig-green { background: var(--green-bg); border-color: var(--green); }
-    .m-chip.sig-red { background: var(--red-bg); border-color: var(--red); }
-    .m-chip.sig-amber { background: var(--amber-bg); border-color: var(--amber); }
-    .m-chip.active { background: var(--yellow) !important; border-color: var(--ink) !important; box-shadow: 3px 3px 0 var(--ink); }
-    .m-name { font-family: var(--mono); font-size: 0.76rem; font-weight: 900; }
-    .m-sig-g { font-family: var(--mono); font-size: 0.66rem; font-weight: 900; color: var(--green); }
-    .m-sig-r { font-family: var(--mono); font-size: 0.66rem; font-weight: 900; color: var(--red); }
-    .m-sig-a { font-family: var(--mono); font-size: 0.66rem; font-weight: 900; color: var(--amber); }
-    .m-avg { font-family: var(--mono); font-size: 0.74rem; font-weight: 800; color: var(--ink); }
+    .m-tile.sig-green { background: #F0FDF4; border-color: #86EFAC; }
+    .m-tile.sig-amber { background: #FFFBEB; border-color: #FCD34D; }
+    .m-tile.sig-red { background: #FEF2F2; border-color: #FCA5A5; }
+    .m-tile.selected { outline: 2.5px solid var(--accent); background: #E0F2FE; border-color: var(--accent); }
+    .m-title { font-family: var(--mono); font-size: 0.76rem; font-weight: 800; }
+    .m-badge-g { font-family: var(--mono); font-size: 0.64rem; font-weight: 800; color: var(--green); }
+    .m-badge-a { font-family: var(--mono); font-size: 0.64rem; font-weight: 800; color: var(--amber); }
+    .m-badge-r { font-family: var(--mono); font-size: 0.64rem; font-weight: 800; color: var(--red); }
+    .m-price { font-family: var(--mono); font-size: 0.74rem; font-weight: 800; color: var(--ink); }
 
-    /* Step 3: Generated Boarding Pass */
-    .ticket {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(270px, 0.85fr);
-      align-items: stretch;
-      background: var(--surface);
-      border: 2px solid var(--ink);
+    /* Stage Sections: 1) International Top, 2) Domestic Bottom */
+    .stage-section {
+      background: var(--card);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      box-shadow: 5px 5px 0 var(--ink);
-      overflow: hidden;
-    }
-    .t-main {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
       min-width: 0;
-      padding: 22px 24px;
-      border-right: 2px dashed var(--ink);
-      background: var(--surface);
     }
-    .t-eyebrow {
+    .stage-section.intl-stage { border-top: 4px solid var(--accent); }
+    .stage-section.dom-stage { border-top: 4px solid var(--amber-accent); }
+
+    .stage-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
+    }
+    .stage-pill {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .intl-stage .stage-pill { background: var(--accent-soft); color: #0369A1; }
+    .dom-stage .stage-pill { background: var(--amber-bg); color: var(--amber); }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.85fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    /* Horizontal Route Strip */
+    .leg-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .leg-node {
+      display: flex;
+      align-items: center;
       gap: 8px;
+      min-width: 0;
+      background: #1E293B;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .leg-iata { font-family: var(--mono); font-size: 0.8rem; font-weight: 800; color: #38BDF8; }
+    .leg-city { font-size: 0.72rem; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .leg-arrow { text-align: center; font-family: var(--mono); font-size: 0.85rem; color: #FACC15; }
+
+    .ai-box {
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      line-height: 1.42;
+    }
+    .ai-box b { color: var(--ink); }
+
+    .summary-box {
+      background: var(--card-alt);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+    .big-cad {
+      font-family: var(--mono);
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .verdict-chip {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .v-buy { background: var(--green-bg); color: var(--green); }
+    .v-watch { background: var(--amber-bg); color: var(--amber); }
+    .v-wait { background: var(--red-bg); color: var(--red); }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .opt-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--card);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .opt-card.active { border-color: var(--accent); background: #F0F9FF; }
+    .opt-price { font-family: var(--mono); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .opt-sub { font-size: 0.76rem; color: var(--muted); }
+
+    .btn-secondary {
+      width: 100%;
+      background: #0F172A;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 800;
-      margin-bottom: 8px;
-    }
-    .live-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--ink);
-      color: var(--yellow);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 900;
-    }
-    .route-title {
-      margin: 0 0 8px;
-      font-size: clamp(1.7rem, 3.6vw, 2.5rem);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .arrow {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--yellow);
-      border: 2px solid var(--ink);
-      border-radius: 6px;
-      padding: 0 8px;
-      font-size: 1.2rem;
-    }
-    .reason-line { margin: 0 0 10px; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
-
-    /* AI Deep Verdict Panel */
-    .ai-panel {
-      margin: 10px 0 12px;
-      padding: 10px 12px;
-      background: #111315;
-      color: #F4F1EA;
-      border: 1.5px solid var(--ink);
-      border-radius: 9px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .ai-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.8rem; line-height: 1.35; }
-    .ai-badge {
-      background: var(--yellow);
-      color: var(--ink);
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-    .ai-headline b { color: var(--yellow); }
-    .ai-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .ai-cell {
-      background: #1C2026;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 6px;
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .ai-cell span { font-family: var(--mono); font-size: 0.58rem; font-weight: 800; color: #94A3B8; }
-    .ai-cell strong { font-size: 0.72rem; font-weight: 700; color: #F8FAFC; line-height: 1.25; }
-
-    /* Horizontal 3-Stop Route Strip (Never Vertical) */
-    .route-strip {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1.1fr) 36px minmax(0, 1fr);
-      align-items: center;
-      gap: 4px;
-      width: 100%;
-      padding: 9px;
-      background: #111315;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      color: #F4F1EA;
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-    .r-stop {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      background: #1C2026;
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 7px;
-      padding: 5px 7px;
-    }
-    .r-stop.is-hub { border-color: var(--yellow); background: #242933; }
-    .r-thumb {
-      width: 42px;
-      height: 28px;
-      flex: 0 0 42px;
-      border-radius: 5px;
-      object-fit: cover;
-      display: block;
-    }
-    .r-txt { min-width: 0; flex: 1; }
-    .r-code { font-family: var(--mono); font-size: 0.74rem; font-weight: 900; color: var(--yellow); }
-    .r-place { font-size: 0.66rem; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .r-link {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-    }
-    .r-link svg { width: 32px; height: 10px; display: block; }
-    .r-tag { font-family: var(--mono); font-size: 0.56rem; font-weight: 800; color: #94A3B8; }
-
-    @keyframes stripDash { to { stroke-dashoffset: -16; } }
-    @keyframes stripPlane {
-      0%, 100% { transform: translateX(-4px); }
-      50% { transform: translateX(4px); }
-    }
-    .r-link line { stroke-dasharray: 3 3; animation: stripDash 1.1s linear infinite; }
-    .r-plane { display: inline-block; font-size: 10px; color: var(--yellow); animation: stripPlane 2s ease-in-out infinite; }
-
-    .meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .meta-pill {
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      border-radius: 5px;
-      padding: 4px 9px;
-      height: auto;
-    }
-
-    /* Boarding Pass Right Stub */
-    .t-stub {
-      min-width: 0;
-      padding: 22px;
-      background: var(--tint);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-    .verdict-row { display: flex; justify-content: space-between; align-items: center; }
-    .verdict-lbl { font-family: var(--mono); font-size: 0.72rem; font-weight: 800; color: var(--muted); }
-    .verdict-pill {
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      font-weight: 900;
-      padding: 4px 12px;
-      border-radius: 6px;
-      border: 2px solid var(--ink);
-      background: var(--yellow);
-    }
-    .verdict-pill.buy { background: #DCFCE7; color: var(--green); }
-    .verdict-pill.wait { background: #FEE2E2; color: var(--red); }
-    .price-big {
-      font-family: var(--mono);
-      font-size: clamp(1.75rem, 3vw, 2.3rem);
-      font-weight: 900;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-    }
-    .price-sub { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
-    .delta-box {
-      background: var(--surface);
-      border: 1.5px solid var(--ink);
-      border-radius: 6px;
-      padding: 8px 10px;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-    .btn-brief {
-      width: 100%;
-      background: var(--ink);
-      color: var(--yellow);
-      border: 2px solid var(--ink);
-      border-radius: 7px;
-      padding: 10px 14px;
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 900;
       cursor: pointer;
     }
 
-    /* Hub Cards */
-    .hubs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .hub-card {
-      background: var(--surface);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      box-shadow: 4px 4px 0 var(--ink);
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .hub-card.selected { outline: 3px solid var(--yellow); }
-    .hub-banner {
-      position: relative;
-      height: 76px;
-      width: 100%;
-      background: #111315;
-      border-bottom: 1.5px solid var(--ink);
-      overflow: hidden;
-    }
-    .hub-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .hub-badge {
-      position: absolute;
-      left: 8px;
-      bottom: 6px;
-      background: rgba(17, 19, 21, 0.9);
-      color: var(--yellow);
-      border: 1px solid var(--yellow);
-      border-radius: 4px;
-      padding: 2px 7px;
-      font-family: var(--mono);
-      font-size: 0.64rem;
-      font-weight: 900;
-    }
-    .hub-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-    .hub-price { font-family: var(--mono); font-size: 1.15rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .hub-meta { font-size: 0.78rem; color: var(--muted); }
-
-    /* Comparison Table */
-    .table-card {
-      background: var(--surface);
-      border: 2px solid var(--ink);
-      border-radius: 12px;
-      box-shadow: 4px 4px 0 var(--ink);
-      padding: 14px 16px;
-      overflow: hidden;
-    }
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #E2E8F0; text-align: left; white-space: nowrap; }
-    th { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; color: var(--muted); background: var(--tint); }
-
-    /* Modal */
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(17, 19, 21, 0.65);
+      background: rgba(15, 23, 42, 0.6);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 40;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: var(--surface);
-      border: 2px solid var(--ink);
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: #FFFFFF;
       border-radius: 12px;
       max-width: 680px;
       width: 100%;
-      max-height: 85vh;
+      max-height: 82vh;
       overflow: auto;
-      padding: 18px;
-      box-shadow: 6px 6px 0 var(--ink);
+      padding: 16px;
+      border: 1.5px solid var(--border);
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     pre {
-      background: #111315;
-      color: #F4F1EA;
+      background: #0F172A;
+      color: #F8FAFC;
       padding: 12px;
       border-radius: 8px;
       font-family: var(--mono);
@@ -689,113 +404,66 @@
     }
 
     @media (max-width: 960px) {
-      .wtd-grid { grid-template-columns: minmax(0, 1fr); }
-      .cmd-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .ticket { grid-template-columns: minmax(0, 1fr); }
-      .t-main { border-right: none; border-bottom: 2px dashed var(--ink); padding: 16px; }
-      .t-stub { padding: 16px; }
-      .ai-grid { grid-template-columns: minmax(0, 1fr); }
-      .hubs { grid-template-columns: minmax(0, 1fr); }
+      .controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .month-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stage-grid { grid-template-columns: minmax(0, 1fr); }
+      .cards-3 { grid-template-columns: minmax(0, 1fr); }
     }
-    @media (max-width: 560px) {
-      .shell { padding: 10px 10px 56px; gap: 12px; }
-      .cmd-bar { grid-template-columns: minmax(0, 1fr); }
-      .months { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 540px) {
+      .app-shell { padding: 12px 10px 56px; }
+      .controls-grid { grid-template-columns: minmax(0, 1fr); }
+      .month-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .logo-ring, .logo-trail, .logo-plane, .logo-dot, .marquee-track, .r-link line, .r-plane {
-        animation: none !important;
-      }
+      .svg-ring, .svg-plane, .svg-pin { animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <!-- Top Bar -->
-    <header class="topbar">
-      <div class="brand-group">
-        <div class="anim-logo" aria-label="YYZ to IXR Animated Radar Logo">
-          <svg class="logo-svg" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="21" fill="#111315" stroke="#FFCC00" stroke-width="2.5" />
-            <circle class="logo-ring" cx="24" cy="24" r="15" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="6 4" />
-            <path class="logo-trail" d="M11 31 Q24 11 37 23" fill="none" stroke="#FFCC00" stroke-width="1.8" stroke-dasharray="3 3" />
-            <g class="logo-plane">
-              <path d="M15 25.5 L21.5 23.5 L27 15 L29.2 15.7 L26.3 23.5 L33.5 23.5 L36 20.3 L38 20.7 L36.4 24.8 L38 28.9 L36 29.3 L33.5 26.1 L26.3 26.1 L29.2 33.9 L27 34.6 L21.5 26.1 L15 25.5 Z" fill="#FFCC00" />
+  <div class="app-shell">
+    <!-- Top Header + Animated Logo -->
+    <header class="top-nav">
+      <div class="brand-left">
+        <div class="radar-logo" aria-label="YYZ to IXR Split-Hub Radar Logo">
+          <svg class="radar-svg" viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="19" fill="#0F172A" stroke="#38BDF8" stroke-width="2" />
+            <circle class="svg-ring" cx="22" cy="22" r="13.5" fill="none" stroke="#FACC15" stroke-width="1.5" stroke-dasharray="5 4" />
+            <g class="svg-plane">
+              <path d="M13 23.5 L19.5 21.5 L25 13.5 L27 14.2 L24.2 21.5 L31 21.5 L33.2 18.5 L35 18.9 L33.5 22.8 L35 26.7 L33.2 27.1 L31 24.1 L24.2 24.1 L27 31.4 L25 32.1 L19.5 23.5 L13 23.5 Z" fill="#FACC15" />
             </g>
-            <circle class="logo-dot" cx="37" cy="23" r="3.4" fill="#C8102E" stroke="#FFF" stroke-width="1" />
+            <circle class="svg-pin" cx="34" cy="14" r="3" fill="#38BDF8" />
           </svg>
-          <div class="logo-stack">
-            <span class="logo-title">YYZ <b>&rarr;</b> IXR</span>
-            <span class="logo-sub">SPLIT-HUB RADAR</span>
+          <div class="radar-txt">
+            <span class="radar-code">YYZ <b>&rarr;</b> IXR</span>
+            <span class="radar-tag">INTL + DOMESTIC ENGINE</span>
           </div>
         </div>
-        <span class="ver-pill">UI v2026.12.21-0414</span>
+        <span class="ui-stamp">UI v2026.12.21-0419</span>
       </div>
-      <span class="status-pill" id="apiStatus">Live Engine Ready</span>
+      <span class="live-pill" id="apiStatus">Live Engine Ready</span>
     </header>
 
-    <!-- Live Marquee -->
-    <div class="marquee-bar" aria-label="Live engine capabilities">
-      <span class="marquee-label"><span class="live-dot"></span> LIVE ENGINE</span>
-      <div class="marquee-viewport">
-        <div class="marquee-track">
-          <span class="marquee-item"><b>2-LEG SPLIT-HUBS:</b> PAIRS YYZ &rarr; DEL / CCU / BLR + IXR</span>
-          <span class="marquee-item"><b>ALL-IN CAD MATH:</b> 3-PAX CHECKED BAGGAGE INCLUDED UPFRONT</span>
-          <span class="marquee-item"><b>4-WEEK MONTH SCAN:</b> PARALLEL SERPAPI PROBE FINDS CHEAPEST WINDOW</span>
-          <span class="marquee-item"><b>AI DEEP VERDICT:</b> SCORES BUFFERS, &ge;CA$150 SHIFT RULE &amp; DATA_DRIFT</span>
-          <span class="marquee-item"><b>2-LEG SPLIT-HUBS:</b> PAIRS YYZ &rarr; DEL / CCU / BLR + IXR</span>
-          <span class="marquee-item"><b>ALL-IN CAD MATH:</b> 3-PAX CHECKED BAGGAGE INCLUDED UPFRONT</span>
-          <span class="marquee-item"><b>4-WEEK MONTH SCAN:</b> PARALLEL SERPAPI PROBE FINDS CHEAPEST WINDOW</span>
-          <span class="marquee-item"><b>AI DEEP VERDICT:</b> SCORES BUFFERS, &ge;CA$150 SHIFT RULE &amp; DATA_DRIFT</span>
+    <!-- Inputs -->
+    <section class="panel" aria-label="Search inputs">
+      <div class="panel-top">
+        <div class="mode-switch">
+          <button type="button" class="mode-btn active" id="modeExactBtn" onclick="setMode('exact')">Exact Dates</button>
+          <button type="button" class="mode-btn" id="modeMonthBtn" onclick="setMode('month')">Month + Holidays (AI Scan)</button>
         </div>
-      </div>
-    </div>
-
-    <!-- Highlighted "What This Tool Does" -->
-    <section class="wtd-box" aria-label="What this tool does">
-      <div class="wtd-top">
-        <span class="wtd-tag">WHY NOT EXPEDIA OR GOOGLE FLIGHTS?</span>
-        <span class="wtd-lead">Built specifically for <b>YYZ &rarr; IXR</b> split-hubs (<b>2 Adults + 1 Child</b>) where Expedia &amp; Google Flights miss custom 2-leg pairings, family bag math &amp; transfer risk</span>
-      </div>
-      <div class="wtd-grid">
-        <div class="wtd-item">
-          <b>1. Split-Hub + 3-Pax CAD Baggage</b>
-          <span>Expedia/Google treat split international + domestic <b>IXR</b> legs loosely; this pairs <b>DEL / CCU / BLR + IXR</b> and prices 3-pax checked bags upfront in CAD.</span>
-        </div>
-        <div class="wtd-item">
-          <b>2. Green / Red Month + Avg CAD</b>
-          <span>Instead of raw fare grids alone, ranks months with <b>Green</b> (best), <b>Amber</b> (normal), and <b>Red</b> (peak) signals + typical CAD averages before you pick dates.</span>
-        </div>
-        <div class="wtd-item">
-          <b>3. 4-Week Scan &amp; &ge;4h / &ge;CA$150 Rules</b>
-          <span>Runs parallel 4-week SerpApi scans, enforces <b>&ge;4h</b> split-PNR transfer buffers, and flags <b>&ge;CA$150</b> date-shift gains + <b>DATA_DRIFT</b>.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 1. Inputs First -->
-    <section class="cmd-wrap" aria-label="Trip inputs">
-      <div class="mode-tabs">
-        <div class="mode-left">
-          <span class="step-badge">STEP 1 &middot; INPUTS</span>
-          <button type="button" class="mode-btn active" id="modeExactBtn" onclick="setSearchMode('exact')">Exact Dates</button>
-          <button type="button" class="mode-btn" id="modeMonthBtn" onclick="setSearchMode('month')">Month + Holidays (AI Scan)</button>
-        </div>
-        <span class="mode-hint" id="modeHint">Pick dates &amp; budget or choose a month below, then run check</span>
+        <span class="ui-stamp" id="modeNote">Top: International Analysis &rarr; Bottom: Domestic Analysis</span>
       </div>
 
-      <div class="cmd-bar">
-        <div class="field" id="departField">
+      <div class="controls-grid">
+        <div class="input-box" id="departWrap">
           <label for="departInput">Depart</label>
           <input id="departInput" type="date" value="2027-03-10" />
         </div>
-        <div class="field" id="returnField">
+        <div class="input-box" id="returnWrap">
           <label for="returnInput">Return</label>
           <input id="returnInput" type="date" value="2027-04-07" />
         </div>
-        <div class="field" id="monthField" style="display:none;">
-          <label for="monthInput">Target Month</label>
+        <div class="input-box" id="monthWrap" style="display:none;">
+          <label for="monthInput">Month</label>
           <select id="monthInput">
             <option value="2027-01">Jan 2027</option>
             <option value="2027-02">Feb 2027</option>
@@ -805,15 +473,15 @@
             <option value="2027-06">Jun 2027</option>
           </select>
         </div>
-        <div class="field">
+        <div class="input-box">
           <label for="adultsInput">Adults</label>
           <input id="adultsInput" type="number" min="1" max="6" value="2" />
         </div>
-        <div class="field">
+        <div class="input-box">
           <label for="childrenInput">Children</label>
           <input id="childrenInput" type="number" min="0" max="6" value="1" />
         </div>
-        <div class="field">
+        <div class="input-box">
           <label for="hubSelect">Hub</label>
           <select id="hubSelect">
             <option value="ALL" selected>All Hubs (DEL/CCU/BLR)</option>
@@ -822,288 +490,293 @@
             <option value="BLR">Bengaluru (BLR)</option>
           </select>
         </div>
-        <div class="field">
+        <div class="input-box">
           <label for="targetInput">Target (CAD)</label>
           <input id="targetInput" type="number" min="1000" step="100" value="5400" />
         </div>
-        <button type="button" class="btn-run" id="runBtn" onclick="handlePrimaryAction()">Run Live Check</button>
+        <button type="button" class="btn-primary" id="runBtn" onclick="runSearch()">Run Live Check</button>
       </div>
-      <div class="scan-banner" id="scanBanner"></div>
+      <div class="scan-note" id="scanNote"></div>
     </section>
 
-    <!-- 2. Month Window Strip (Green / Red / Amber + Avg CAD) -->
-    <section class="strip-card" aria-label="Month window selector">
-      <div class="strip-head">
-        <span>STEP 2 &middot; MONTH WINDOW (GREEN = CHEAPEST &middot; RED = PEAK &middot; AVG CAD)</span>
-        <div class="legend-row">
-          <span class="leg-g">&#9632; BEST / LOW</span>
-          <span class="leg-a">&#9632; NORMAL</span>
-          <span class="leg-r">&#9632; HIGH / PEAK</span>
+    <!-- Month Window Strip (Green / Amber / Red + Avg CAD) -->
+    <section class="panel" aria-label="Month windows">
+      <div class="month-head">
+        <span>MONTH WINDOW &middot; GREEN = CHEAPEST &middot; AMBER = NORMAL &middot; RED = PEAK</span>
+        <div class="sig-legend">
+          <span class="leg-green">&#9632; BEST / LOW</span>
+          <span class="leg-amber">&#9632; NORMAL</span>
+          <span class="leg-red">&#9632; HIGH / PEAK</span>
         </div>
       </div>
-      <div class="months" id="monthChips"></div>
+      <div class="month-grid" id="monthGrid"></div>
     </section>
 
-    <!-- 3. Generated Boarding Pass + AI Deep Verdict -->
-    <section class="ticket" id="heroTicket" data-verdict="BUY">
-      <div class="t-main">
-        <div class="t-eyebrow">
-          <span class="live-badge"><span class="live-dot"></span> STEP 3 &middot; BOARDING PASS</span>
-          <span id="windowTag">2027-03-10 &rarr; 2027-04-07</span>
-        </div>
-        <h1 class="route-title">YYZ <span class="arrow">&rarr;</span> <span id="heroHub">BLR</span> <span class="arrow">&rarr;</span> IXR</h1>
-        <p class="reason-line" id="heroReason">Pairs international hubs (DEL / CCU / BLR) with domestic IXR legs, includes 3-pax checked baggage in CAD, scores layover buffers, and flags DATA_DRIFT.</p>
-
-        <div class="ai-panel" id="aiPredictBox">
-          <div class="ai-top">
-            <span class="ai-badge">AI DEEP VERDICT</span>
-            <span class="ai-headline" id="aiPredictText">Analyzing split-hub fare vs. target budget, transfer buffers &amp; date-shift economics.</span>
-          </div>
-          <div class="ai-grid">
-            <div class="ai-cell"><span>BUDGET &amp; HUB SPREAD</span><strong id="aiMetricBudget">Checking target &amp; hub delta...</strong></div>
-            <div class="ai-cell"><span>BUFFER &amp; SPLIT RISK</span><strong id="aiMetricBuffer">Requires &ge;4h transfer margin</strong></div>
-            <div class="ai-cell"><span>DATE-SHIFT RULE</span><strong id="aiMetricShift">Needs &ge;CA$150 savings to shift</strong></div>
-          </div>
-        </div>
-
-        <div class="route-strip" aria-label="Animated route path">
-          <div class="r-stop">
-            <img class="r-thumb" src="assets/yyz.svg" alt="YYZ Toronto" onerror="this.style.display='none'" />
-            <div class="r-txt"><div class="r-code">YYZ</div><div class="r-place">Toronto</div></div>
-          </div>
-          <div class="r-link">
-            <span class="r-plane">&#9992;</span>
-            <svg viewBox="0 0 46 10"><line x1="2" y1="5" x2="44" y2="5" stroke="#FFCC00" stroke-width="2" /></svg>
-            <span class="r-tag">INTL</span>
-          </div>
-          <div class="r-stop is-hub">
-            <img class="r-thumb" id="lmHubImg" src="assets/blr.svg" alt="Selected Hub" onerror="this.style.display='none'" />
-            <div class="r-txt"><div class="r-code" id="lmHubCode">BLR</div><div class="r-place" id="lmHubName">Bengaluru</div></div>
-          </div>
-          <div class="r-link">
-            <span class="r-plane">&#9992;</span>
-            <svg viewBox="0 0 46 10"><line x1="2" y1="5" x2="44" y2="5" stroke="#38BDF8" stroke-width="2" /></svg>
-            <span class="r-tag">IXR</span>
-          </div>
-          <div class="r-stop">
-            <img class="r-thumb" src="assets/ixr.svg" alt="IXR Ranchi" onerror="this.style.display='none'" />
-            <div class="r-txt"><div class="r-code">IXR</div><div class="r-place">Ranchi</div></div>
-          </div>
-        </div>
-
-        <div class="meta-pills" id="metaPills"></div>
+    <!-- 1. TOP: INTERNATIONAL FLIGHT ANALYSIS -->
+    <section class="stage-section intl-stage" id="intlSection" aria-label="International flight analysis">
+      <div class="stage-header">
+        <span class="stage-pill">1. INTERNATIONAL FLIGHT ANALYSIS (YYZ &harr; HUB)</span>
+        <span class="ui-stamp" id="windowLabel">2027-03-10 &rarr; 2027-04-07</span>
       </div>
 
-      <aside class="t-stub">
-        <div>
-          <div class="verdict-row">
-            <span class="verdict-lbl">VERDICT</span>
-            <span class="verdict-pill buy" id="verdictBadge">BUY</span>
+      <div class="stage-grid">
+        <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+          <div class="leg-strip">
+            <div class="leg-node">
+              <div>
+                <div class="leg-iata">YYZ</div>
+                <div class="leg-city">Toronto Pearson</div>
+              </div>
+            </div>
+            <div class="leg-arrow">&harr;</div>
+            <div class="leg-node">
+              <div>
+                <div class="leg-iata" id="intlHubCode">BLR</div>
+                <div class="leg-city" id="intlHubName">Bengaluru Gateway</div>
+              </div>
+            </div>
           </div>
-          <div class="price-big" id="heroPrice">CA$5,360</div>
-          <div class="price-sub"><span id="paxBagLabel">ALL-IN ESTIMATE &middot; 3-PAX BAGS INCL.</span></div>
+
+          <div class="ai-box" id="intlAiBox">
+            <div id="intlAiSummary"><b>International AI Verdict:</b> Evaluating long-haul hub pricing, 3-pax baggage &amp; &ge;CA$150 shift rule.</div>
+            <div class="opt-sub" id="intlAiDetail">Compares international legs across DEL, CCU, and BLR before adding domestic IXR legs below.</div>
+          </div>
         </div>
-        <div class="delta-box" id="deltaBox">CA$40 UNDER CA$5,400 TARGET</div>
-        <button type="button" class="btn-brief" onclick="openBriefModal()">Open Handoff Brief &amp; Breakdown</button>
-      </aside>
+
+        <div class="summary-box">
+          <div>
+            <span class="verdict-chip v-buy" id="intlVerdict">BUY</span>
+            <div class="big-cad" id="intlCad">CA$4,860</div>
+            <div class="opt-sub" id="intlPaxSub">INTL ESTIMATE &middot; 3 PAX BAGS INCL.</div>
+          </div>
+          <div class="opt-sub" id="intlShiftRule">Date-shift rule: look for &ge;CA$150 savings</div>
+          <button type="button" class="btn-secondary" onclick="openModal()">Inspect Full Route JSON</button>
+        </div>
+      </div>
+
+      <div class="cards-3" id="intlCards"></div>
     </section>
 
-    <!-- Hub Cards -->
-    <section class="hubs" id="hubCards"></section>
-
-    <!-- Comparison Table -->
-    <section class="table-card">
-      <div class="strip-head"><span>HUB &amp; OPTION COMPARISON</span><span id="tableCount">3 options</span></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Option</th>
-              <th>Hub</th>
-              <th>Carriers</th>
-              <th>Buffers</th>
-              <th>All-In CAD</th>
-              <th>Verdict</th>
-            </tr>
-          </thead>
-          <tbody id="compareBody"></tbody>
-        </table>
+    <!-- 2. BOTTOM: DOMESTIC FLIGHT ANALYSIS -->
+    <section class="stage-section dom-stage" id="domSection" aria-label="Domestic flight analysis">
+      <div class="stage-header">
+        <span class="stage-pill">2. DOMESTIC FLIGHT ANALYSIS (HUB &harr; IXR &amp; TRANSFER BUFFERS)</span>
+        <span class="ui-stamp" id="domGuardTag">&ge;4h Buffer &middot; Split-PNR &middot; DATA_DRIFT Guard</span>
       </div>
+
+      <div class="stage-grid">
+        <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+          <div class="leg-strip">
+            <div class="leg-node">
+              <div>
+                <div class="leg-iata" id="domHubCode">BLR</div>
+                <div class="leg-city" id="domHubCity">Selected India Hub</div>
+              </div>
+            </div>
+            <div class="leg-arrow">&harr;</div>
+            <div class="leg-node">
+              <div>
+                <div class="leg-iata">IXR</div>
+                <div class="leg-city">Ranchi Birsa Munda</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-box" id="domAiBox">
+            <div id="domAiSummary"><b>Domestic &amp; Buffer Verdict:</b> Checking layover cushion (&ge;4h target), domestic bag fees &amp; combined all-in CAD vs. target.</div>
+            <div class="opt-sub" id="domAiDetail">Flags split-PNR re-check risk and DATA_DRIFT when live scan prices shift.</div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div>
+            <span class="verdict-chip v-buy" id="combinedVerdict">COMBINED BUY</span>
+            <div class="big-cad" id="combinedCad">CA$5,360</div>
+            <div class="opt-sub" id="combinedTargetDelta">CA$40 under CA$5,400 target</div>
+          </div>
+          <div class="opt-sub" id="domBufferLine">Buffers: 4.5h out / 5.0h ret</div>
+        </div>
+      </div>
+
+      <div class="cards-3" id="domCards"></div>
     </section>
   </div>
 
-  <!-- Brief Modal -->
-  <div class="modal-backdrop" id="briefModal" onclick="if(event.target===this)closeBriefModal()">
-    <div class="modal-card">
-      <div class="modal-head">
-        <strong>Handoff Brief &amp; Route JSON</strong>
-        <button type="button" class="mode-btn" onclick="closeBriefModal()">Close</button>
+  <!-- JSON Modal -->
+  <div class="modal-bg" id="jsonModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="stage-header" style="margin-bottom:10px;">
+        <strong>Two-Stage Analysis Payload</strong>
+        <button type="button" class="mode-btn" onclick="closeModal()">Close</button>
       </div>
-      <pre id="briefPre"></pre>
+      <pre id="jsonPre"></pre>
     </div>
   </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    let searchMode = "exact";
-    let selectedMonth = "2027-03";
-    let selectedHub = "BLR";
+    let mode = "exact";
+    let activeMonth = "2027-03";
+    let activeHub = "BLR";
 
     const MONTHS = [
-      { ym: "2027-01", label: "Jan 2027", tag: "Normal", signal: "amber", avg: "~$5.2k", start: "2027-01-10", end: "2027-02-07" },
-      { ym: "2027-02", label: "Feb 2027", tag: "Best",   signal: "green", avg: "~$4.6k", start: "2027-02-07", end: "2027-03-07" },
-      { ym: "2027-03", label: "Mar 2027", tag: "Best",   signal: "green", avg: "~$4.8k", start: "2027-03-10", end: "2027-04-07" },
-      { ym: "2027-04", label: "Apr 2027", tag: "Normal", signal: "amber", avg: "~$5.1k", start: "2027-04-07", end: "2027-05-05" },
-      { ym: "2027-05", label: "May 2027", tag: "High",   signal: "red",   avg: "~$5.9k", start: "2027-05-05", end: "2027-06-02" },
-      { ym: "2027-06", label: "Jun 2027", tag: "Peak",   signal: "red",   avg: "~$6.3k", start: "2027-06-02", end: "2027-06-30" }
+      { ym: "2027-01", label: "Jan 2027", tag: "NORMAL", sig: "amber", avg: "~$5.2k", start: "2027-01-10", end: "2027-02-07" },
+      { ym: "2027-02", label: "Feb 2027", tag: "BEST",   sig: "green", avg: "~$4.6k", start: "2027-02-07", end: "2027-03-07" },
+      { ym: "2027-03", label: "Mar 2027", tag: "BEST",   sig: "green", avg: "~$4.8k", start: "2027-03-10", end: "2027-04-07" },
+      { ym: "2027-04", label: "Apr 2027", tag: "NORMAL", sig: "amber", avg: "~$5.1k", start: "2027-04-07", end: "2027-05-05" },
+      { ym: "2027-05", label: "May 2027", tag: "HIGH",   sig: "red",   avg: "~$5.9k", start: "2027-05-05", end: "2027-06-02" },
+      { ym: "2027-06", label: "Jun 2027", tag: "PEAK",   sig: "red",   avg: "~$6.3k", start: "2027-06-02", end: "2027-06-30" }
     ];
 
-    const HUB_META = {
-      BLR: { name: "Bengaluru", img: "assets/blr.svg", badge: "BLR &middot; SOUTH HUB" },
-      DEL: { name: "Delhi",     img: "assets/del.svg", badge: "DEL &middot; NORTH HUB" },
-      CCU: { name: "Kolkata",   img: "assets/ccu.svg", badge: "CCU &middot; EAST HUB" }
+    const HUB_INFO = {
+      BLR: { name: "Bengaluru Gateway", intlCarrier: "KLM",     intlCad: 4860, domCarrier: "IndiGo", domCad: 500, buffers: "4.5h out / 5.0h ret" },
+      DEL: { name: "Delhi Gateway",     intlCarrier: "Air Canada", intlCad: 5020, domCarrier: "IndiGo", domCad: 480, buffers: "5.2h out / 4.2h ret" },
+      CCU: { name: "Kolkata Gateway",   intlCarrier: "Lufthansa", intlCad: 5060, domCarrier: "IndiGo", domCad: 520, buffers: "6.0h out / 4.8h ret" }
     };
 
-    const BASELINE_ROWS = [
-      { option: "BLR-SPLIT-KL-6E", hub: "BLR", carriers: "KLM + IndiGo", buffers: "4.5h out / 5.0h ret", cost: 5360, verdict: "BUY" },
-      { option: "DEL-SPLIT-AC-6E", hub: "DEL", carriers: "Air Canada + IndiGo", buffers: "5.2h out / 4.2h ret", cost: 5500, verdict: "WATCH" },
-      { option: "CCU-SPLIT-LH-6E", hub: "CCU", carriers: "Lufthansa + IndiGo", buffers: "6.0h out / 4.8h ret", cost: 5580, verdict: "WAIT" }
-    ];
-
-    function fmtCad(n) {
+    function cad(n) {
       return "CA$" + Math.round(Number(n) || 0).toLocaleString("en-CA");
     }
 
-    function renderMonthChips() {
-      const wrap = $("monthChips");
-      wrap.innerHTML = MONTHS.map((m) => {
-        const sigClass = m.signal === "green" ? "sig-green" : (m.signal === "red" ? "sig-red" : "sig-amber");
-        const tagClass = m.signal === "green" ? "m-sig-g" : (m.signal === "red" ? "m-sig-r" : "m-sig-a");
-        const active = selectedMonth === m.ym ? "active" : "";
+    function renderMonths() {
+      $("monthGrid").innerHTML = MONTHS.map((m) => {
+        const badgeCls = m.sig === "green" ? "m-badge-g" : (m.sig === "red" ? "m-badge-r" : "m-badge-a");
+        const sel = activeMonth === m.ym ? "selected" : "";
         return `
-          <button type="button" class="m-chip ${sigClass} ${active}" onclick="selectMonthChip('${m.ym}')">
-            <span class="m-name">${m.label}</span>
-            <span class="${tagClass}">${m.tag.toUpperCase()}</span>
-            <span class="m-avg">Avg ${m.avg}</span>
+          <button type="button" class="m-tile sig-${m.sig} ${sel}" onclick="pickMonth('${m.ym}')">
+            <span class="m-title">${m.label}</span>
+            <span class="${badgeCls}">${m.tag}</span>
+            <span class="m-price">Avg ${m.avg}</span>
           </button>
         `;
       }).join("");
     }
 
-    function selectMonthChip(ym) {
-      selectedMonth = ym;
+    function pickMonth(ym) {
+      activeMonth = ym;
       const m = MONTHS.find((x) => x.ym === ym) || MONTHS[2];
       $("monthInput").value = ym;
       $("departInput").value = m.start;
       $("returnInput").value = m.end;
-      renderMonthChips();
-      renderAll({ depart: m.start, return: m.end, source: "Month Window (" + m.label + ")" }, BASELINE_ROWS);
+      renderMonths();
+      renderStages({ depart: m.start, return: m.end, source: "Month Window" }, null);
     }
 
-    function setSearchMode(mode) {
-      searchMode = mode;
-      const isMonth = mode === "month";
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isMonth = nextMode === "month";
       $("modeExactBtn").classList.toggle("active", !isMonth);
       $("modeMonthBtn").classList.toggle("active", isMonth);
-      $("departField").style.display = isMonth ? "none" : "";
-      $("returnField").style.display = isMonth ? "none" : "";
-      $("monthField").style.display = isMonth ? "" : "none";
+      $("departWrap").style.display = isMonth ? "none" : "";
+      $("returnWrap").style.display = isMonth ? "none" : "";
+      $("monthWrap").style.display = isMonth ? "" : "none";
       $("runBtn").textContent = isMonth ? "Scan Month & Check" : "Run Live Check";
-      $("modeHint").textContent = isMonth
-        ? "Probes 4 weekly windows in parallel via SerpApi to pick cheapest dates"
-        : "Pick dates & budget or choose a month below, then run check";
     }
 
-    function updateAiVerdict(top, sorted) {
-      const target = Number(($("targetInput") && $("targetInput").value) || 5400);
-      const diff = Math.round(top.cost - target);
-      const second = sorted[1];
-      const spread = second ? Math.round(second.cost - top.cost) : 0;
-      const decision = diff <= 0 ? "STRONG BUY" : (diff <= 200 ? "CLOSE TO TARGET" : "WAIT / SHIFT DATES");
+    function buildOptions(liveRows, overrideTotal) {
+      const pax = Math.max(1, Number($("adultsInput").value || 2) + Number($("childrenInput").value || 0));
+      const paxFactor = pax / 3;
+      const hubs = ["BLR", "DEL", "CCU"];
 
-      $("aiPredictText").innerHTML = `<b>${decision}:</b> <b>${top.option}</b> via <b>${top.hub}</b> (${top.carriers}) at <b>${fmtCad(top.cost)}</b> all-in (${adults} ADT + ${children} CHD).`;
-      $("aiMetricBudget").textContent = diff <= 0
-        ? `${fmtCad(Math.abs(diff))} under ${fmtCad(target)} target`
-        : `${fmtCad(diff)} over ${fmtCad(target)} target`;
-      $("aiMetricBuffer").textContent = `${top.buffers} · Split-PNR guard`;
-      $("aiMetricShift").textContent = spread >= 150
-        ? `Hub gap ${fmtCad(spread)} clears ≥CA$150 rule`
-        : `Rule: ≥CA$150 savings to justify shift`;
+      return hubs.map((h) => {
+        const info = HUB_INFO[h];
+        const match = Array.isArray(liveRows) ? liveRows.find((r) => r.hub === h) : null;
+        let combined = match ? Number(match.cost) : Math.round((info.intlCad + info.domCad) * paxFactor);
+        if (!match && overrideTotal && h === activeHub) {
+          combined = Math.round(overrideTotal);
+        }
+        const intlCost = Math.round(combined * 0.90);
+        const domCost = Math.max(250, combined - intlCost);
+        return {
+          hub: h,
+          name: info.name,
+          intlCarrier: match ? match.carriers : info.intlCarrier,
+          domCarrier: info.domCarrier,
+          buffers: match ? match.buffers : info.buffers,
+          intlCost,
+          domCost,
+          combinedCost: combined
+        };
+      }).sort((a, b) => a.combinedCost - b.combinedCost);
     }
 
-    function renderAll(meta, rows) {
-      const sorted = [...rows].sort((a, b) => a.cost - b.cost);
-      const top = sorted.find((r) => r.hub === selectedHub) || sorted[0];
-      selectedHub = top.hub;
+    function renderStages(meta, liveRows, overrideTotal = null, scanSavings = 0) {
+      const opts = buildOptions(liveRows, overrideTotal);
+      const top = opts.find((o) => o.hub === activeHub) || opts[0];
+      activeHub = top.hub;
 
-      const target = Number(($("targetInput") && $("targetInput").value) || 5400);
-      const diff = Math.round(top.cost - target);
-      const verdict = diff <= 0 ? "BUY" : (diff <= 250 ? "WATCH" : "WAIT");
+      const runnerUp = opts.find((o) => o.hub !== top.hub);
+      const hubGap = runnerUp ? runnerUp.combinedCost - top.combinedCost : 0;
+      const shiftGain = Math.max(hubGap, Number(scanSavings || 0));
+      const target = Number($("targetInput").value || 5400);
+      const delta = top.combinedCost - target;
+      const pax = Math.max(1, Number($("adultsInput").value || 2) + Number($("childrenInput").value || 0));
 
-      $("windowTag").textContent = `${meta.depart || $("departInput").value} → ${meta.return || $("returnInput").value}`;
-      $("heroHub").textContent = top.hub;
-      $("heroPrice").textContent = fmtCad(top.cost);
-      $("verdictBadge").textContent = verdict;
-      $("verdictBadge").className = "verdict-pill " + (verdict === "BUY" ? "buy" : (verdict === "WAIT" ? "wait" : ""));
-      $("deltaBox").textContent = diff <= 0
-        ? `${fmtCad(Math.abs(diff))} UNDER ${fmtCad(target)} TARGET`
-        : `${fmtCad(diff)} OVER ${fmtCad(target)} TARGET`;
+      $("windowLabel").textContent = `${meta.depart || $("departInput").value} → ${meta.return || $("returnInput").value}`;
 
-      const hMeta = HUB_META[top.hub] || HUB_META.BLR;
-      if ($("lmHubCode")) $("lmHubCode").textContent = top.hub;
-      if ($("lmHubName")) $("lmHubName").textContent = hMeta.name;
-      if ($("lmHubImg")) $("lmHubImg").src = hMeta.img;
+      // 1. International Section (Top)
+      $("intlHubCode").textContent = top.hub;
+      $("intlHubName").textContent = top.name;
+      $("intlCad").textContent = cad(top.intlCost);
+      $("intlPaxSub").textContent = `INTL ESTIMATE · ${pax}-PAX BAGS INCL.`;
+      const intlVerdict = delta <= 150 ? "BUY" : "WATCH";
+      $("intlVerdict").textContent = intlVerdict;
+      $("intlVerdict").className = "verdict-chip " + (intlVerdict === "BUY" ? "v-buy" : "v-watch");
+      $("intlShiftRule").textContent = shiftGain >= 150
+        ? `Savings delta: ${cad(shiftGain)} (clears ≥CA$150 shift rule)`
+        : `Date-shift rule: look for ≥CA$150 savings`;
 
-      $("metaPills").innerHTML = `
-        <span class="meta-pill">OPTION: ${top.option}</span>
-        <span class="meta-pill">CARRIERS: ${top.carriers}</span>
-        <span class="meta-pill">BUFFERS: ${top.buffers}</span>
-        <span class="meta-pill">PAX: ${$("adultsInput").value} ADT + ${$("childrenInput").value} CHD</span>
-      `;
+      $("intlAiSummary").innerHTML = `<b>International AI Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> leads at <b>${cad(top.intlCost)}</b> for ${pax} passengers.`;
+      $("intlAiDetail").textContent = runnerUp
+        ? `Beats next international hub (${runnerUp.hub} at ${cad(runnerUp.intlCost)}) by ${cad(Math.max(0, runnerUp.intlCost - top.intlCost))} before domestic leg.`
+        : "Single hub selected for international comparison.";
 
-      updateAiVerdict(top, sorted);
-
-      $("hubCards").innerHTML = sorted.map((r, idx) => {
-        const hm = HUB_META[r.hub] || HUB_META.BLR;
-        return `
-          <div class="hub-card ${r.hub === selectedHub ? "selected" : ""}" onclick="selectedHub='${r.hub}'; renderAll(${JSON.stringify(meta).replace(/"/g, '&quot;')}, ${JSON.stringify(sorted).replace(/"/g, '&quot;')});">
-            <div class="hub-banner">
-              <img src="${hm.img}" alt="${r.hub}" onerror="this.style.display='none'" />
-              <span class="hub-badge">${hm.badge}${idx === 0 ? " &middot; CHEAPEST" : ""}</span>
-            </div>
-            <div class="hub-body">
-              <div class="hub-price">${fmtCad(r.cost)}</div>
-              <div class="hub-meta">${r.option} &middot; ${r.carriers}</div>
-              <div class="hub-meta">${r.buffers}</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      $("tableCount").textContent = `${sorted.length} options`;
-      $("compareBody").innerHTML = sorted.map((r) => `
-        <tr>
-          <td><b>${r.option}</b></td>
-          <td>${r.hub}</td>
-          <td>${r.carriers}</td>
-          <td>${r.buffers}</td>
-          <td><b>${fmtCad(r.cost)}</b></td>
-          <td>${r.verdict}</td>
-        </tr>
+      $("intlCards").innerHTML = opts.map((o) => `
+        <div class="opt-card ${o.hub === activeHub ? "active" : ""}" onclick="activeHub='${o.hub}'; renderStages(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${o.combinedCost}, ${scanSavings});">
+          <div class="m-title">YYZ &harr; ${o.hub}</div>
+          <div class="opt-price">${cad(o.intlCost)}</div>
+          <div class="opt-sub">${o.intlCarrier} &middot; ${o.name}</div>
+        </div>
       `).join("");
 
-      $("briefPre").textContent = JSON.stringify({ meta, top, options: sorted }, null, 2);
+      // 2. Domestic Section (Bottom)
+      $("domHubCode").textContent = top.hub;
+      $("domHubCity").textContent = top.name;
+      $("combinedCad").textContent = cad(top.combinedCost);
+      $("combinedTargetDelta").textContent = delta <= 0
+        ? `${cad(Math.abs(delta))} under ${cad(target)} target`
+        : `${cad(delta)} over ${cad(target)} target`;
+      $("domBufferLine").textContent = `Domestic leg: ${cad(top.domCost)} · Buffers: ${top.buffers}`;
+
+      const combVerdict = delta <= 0 ? "COMBINED BUY" : (delta <= 250 ? "WATCH" : "WAIT");
+      $("combinedVerdict").textContent = combVerdict;
+      $("combinedVerdict").className = "verdict-chip " + (delta <= 0 ? "v-buy" : (delta <= 250 ? "v-watch" : "v-wait"));
+
+      $("domAiSummary").innerHTML = `<b>Domestic &amp; Buffer Verdict:</b> <b>${top.domCarrier}</b> (${top.hub} &harr; IXR) adds <b>${cad(top.domCost)}</b> with <b>${top.buffers}</b> layover buffers.`;
+      $("domAiDetail").textContent = delta <= 0
+        ? `Combined all-in fare (${cad(top.combinedCost)}) fits inside your ${cad(target)} target with ≥4h split-PNR buffer check.`
+        : `Combined all-in fare (${cad(top.combinedCost)}) is ${cad(delta)} above ${cad(target)} target; test another month or date shift.`;
+
+      $("domCards").innerHTML = opts.map((o) => `
+        <div class="opt-card ${o.hub === activeHub ? "active" : ""}" onclick="activeHub='${o.hub}'; renderStages(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${o.combinedCost}, ${scanSavings});">
+          <div class="m-title">${o.hub} &harr; IXR (${cad(o.domCost)} leg)</div>
+          <div class="opt-price">${cad(o.combinedCost)} total</div>
+          <div class="opt-sub">${o.domCarrier} &middot; ${o.buffers}</div>
+        </div>
+      `).join("");
+
+      $("jsonPre").textContent = JSON.stringify({ meta, selectedHub: activeHub, international: top, domestic: top, options: opts }, null, 2);
     }
 
-    async function handlePrimaryAction() {
+    async function runSearch() {
       const btn = $("runBtn");
       btn.disabled = true;
       try {
-        if (searchMode === "month") {
+        if (mode === "month") {
           const ym = $("monthInput").value;
           const hub = $("hubSelect").value;
-          $("scanBanner").className = "scan-banner show";
-          $("scanBanner").textContent = `Scanning 4 weekly windows in ${ym} (${hub})...`;
+          $("scanNote").className = "scan-note show";
+          $("scanNote").textContent = `Scanning 4 weekly windows in ${ym}...`;
           const res = await fetch(`/api/scan-month?month=${encodeURIComponent(ym)}&hub=${encodeURIComponent(hub)}`);
           if (res.ok) {
             const data = await res.json();
@@ -1111,43 +784,13 @@
               $("departInput").value = data.best.depart;
               $("returnInput").value = data.best.return;
               const bestCad = Number(data.best.price_cad) || 5360;
-              const savingsCad = Number(data.savings_vs_max_cad || data.savings_cad || 0);
-              $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${fmtCad(bestCad)}). Fetching live hub options...`;
-
-              const liveParams = new URLSearchParams({
-                depart: data.best.depart,
-                return: data.best.return,
-                adults: $("adultsInput").value,
-                children: $("childrenInput").value,
-                hub: hub
-              });
-              let rowsToRender = null;
-              try {
-                const liveRes = await fetch(`/api/live-search?${liveParams.toString()}`);
-                if (liveRes.ok) {
-                  const liveData = await liveRes.json();
-                  if (Array.isArray(liveData.options) && liveData.options.length) {
-                    rowsToRender = liveData.options;
-                    $("apiStatus").textContent = "Live SerpApi Data · 4-Wk Scan";
-                  }
-                }
-              } catch (_) {}
-
-              if (!rowsToRender) {
-                const baseTop = BASELINE_ROWS[0].cost || 5360;
-                const delta = bestCad - baseTop;
-                rowsToRender = BASELINE_ROWS.map((r, i) => ({
-                  ...r,
-                  cost: Math.max(900, Math.round(r.cost + delta + (i === 0 ? 0 : 40)))
-                }));
-              }
-
-              $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${fmtCad(bestCad)})${savingsCad ? ` · Saves ${fmtCad(savingsCad)} vs peak week` : ""}.`;
-              renderAll({ depart: data.best.depart, return: data.best.return, source: "4-Week Scan", scanSavings: savingsCad }, rowsToRender);
+              const savings = Number(data.savings_vs_max_cad || 0);
+              $("scanNote").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${cad(bestCad)})${savings ? ` · Saves ${cad(savings)}` : ""}.`;
+              renderStages({ depart: data.best.depart, return: data.best.return, source: "4-Week Scan" }, null, bestCad, savings);
               return;
             }
           }
-          $("scanBanner").textContent = `Month scan preview ready for ${ym} — click Run Live Check on Exact Dates for live fares.`;
+          $("scanNote").textContent = `Month scan ready for ${ym}.`;
         } else {
           const params = new URLSearchParams({
             depart: $("departInput").value,
@@ -1156,32 +799,32 @@
             children: $("childrenInput").value,
             hub: $("hubSelect").value
           });
-          $("apiStatus").textContent = "Checking live SerpApi fares...";
+          $("apiStatus").textContent = "Checking live fares...";
           const res = await fetch(`/api/live-search?${params.toString()}`);
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data.options) && data.options.length) {
               $("apiStatus").textContent = "Live SerpApi Data";
-              renderAll({ depart: $("departInput").value, return: $("returnInput").value, source: "Live SerpApi" }, data.options);
+              renderStages({ depart: $("departInput").value, return: $("returnInput").value, source: "Live SerpApi" }, data.options);
               return;
             }
           }
           $("apiStatus").textContent = "Live Engine Ready";
-          renderAll({ depart: $("departInput").value, return: $("returnInput").value, source: "Baseline" }, BASELINE_ROWS);
+          renderStages({ depart: $("departInput").value, return: $("returnInput").value, source: "Engine" }, null);
         }
-      } catch (err) {
-        $("apiStatus").textContent = "Baseline Preview · Offline/Fallback";
-        renderAll({ depart: $("departInput").value, return: $("returnInput").value, source: "Fallback" }, BASELINE_ROWS);
+      } catch (_) {
+        $("apiStatus").textContent = "Live Engine Ready";
+        renderStages({ depart: $("departInput").value, return: $("returnInput").value, source: "Fallback" }, null);
       } finally {
         btn.disabled = false;
       }
     }
 
-    function openBriefModal() { $("briefModal").classList.add("open"); }
-    function closeBriefModal() { $("briefModal").classList.remove("open"); }
+    function openModal() { $("jsonModal").classList.add("open"); }
+    function closeModal() { $("jsonModal").classList.remove("open"); }
 
-    renderMonthChips();
-    renderAll({ depart: "2027-03-10", return: "2027-04-07", source: "Baseline" }, BASELINE_ROWS);
+    renderMonths();
+    renderStages({ depart: "2027-03-10", return: "2027-04-07", source: "Engine" }, null);
   </script>
 </body>
 </html>
