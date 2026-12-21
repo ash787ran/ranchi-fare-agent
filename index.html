@@ -505,97 +505,234 @@
 }
 
 </style>
-<style id="bp-ticker-2027-style">
-  @layer components {
-    .bp-ticker-wrap {
-      max-width: 1200px;
-      margin: 0 auto 18px;
-      padding: 0 20px;
-    }
+<style id="modern-2027-ui">
+  :root {
+    --m-bg: #F6F7F9;
+    --m-surface: rgba(255, 255, 255, 0.88);
+    --m-ink: #0B0D12;
+    --m-muted: #5A6270;
+    --m-border: rgba(11, 13, 18, 0.12);
+    --m-accent: #111315;
+    --m-signal: #FFCC00;
+    --m-radius: 14px;
+  }
 
-    .bp-ticker-bar {
-      display: flex;
-      align-items: center;
-      background: var(--ink);
-      color: var(--paper);
-      border: 2px solid var(--ink);
-      border-radius: 8px;
-      box-shadow: 4px 4px 0 var(--yellow);
-      overflow: hidden;
-    }
+  html { scroll-behavior: smooth; }
+  body { background: var(--m-bg) !important; color: var(--m-ink) !important; }
 
-    .bp-ticker-badge {
-      flex: 0 0 auto;
-      background: var(--yellow);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 9px 14px;
-      border-right: 2px solid var(--ink);
-      white-space: nowrap;
-    }
+  /* Sticky frosted command header */
+  #stickyFareBar {
+    position: sticky;
+    top: 10px;
+    z-index: 900;
+    max-width: 1200px;
+    margin: 10px auto 14px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid var(--m-border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(11, 13, 18, 0.08);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  #stickyFareBar .sf-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #stickyFareBar .sf-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--m-ink);
+    color: var(--m-signal);
+    font-weight: 800;
+  }
+  #stickyFareBar .sf-btn {
+    border: none;
+    background: var(--m-signal);
+    color: var(--m-ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(11, 13, 18, 0.14);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  #stickyFareBar .sf-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(11, 13, 18, 0.18);
+  }
 
-    .bp-ticker-viewport {
-      overflow: hidden;
-      flex: 1 1 auto;
-      padding: 8px 0;
-    }
+  /* Interactive clickable table rows + hover lift */
+  table tbody tr {
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  table tbody tr:hover {
+    background: #FFFDF0 !important;
+    transform: scale(1.003);
+  }
 
-    .bp-ticker-track {
-      display: inline-flex;
-      gap: 28px;
-      white-space: nowrap;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--paper);
-      animation: bpMarquee2027 28s linear infinite;
-    }
-
-    .bp-ticker-bar:hover .bp-ticker-track {
-      animation-play-state: paused;
-    }
-
-    .bp-ticker-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .bp-ticker-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--yellow);
-      display: inline-block;
-    }
-
-    @keyframes bpMarquee2027 {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .bp-ticker-track { animation: none; }
-    }
-
-    /* Crisp hub & form accents without breaking readability */
-    .bp-wrap + * input,
-    .bp-wrap + * select {
-      background: #FFFFFF !important;
-      color: #111315 !important;
-      border: 1.5px solid #111315 !important;
-      border-radius: 5px !important;
-      font-weight: 700 !important;
-    }
+  /* Slide-over Glass Drawer Popup */
+  #fareDrawerBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 13, 18, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #fareDrawerBackdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #fareDrawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: min(440px, calc(100vw - 24px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--m-border);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(11, 13, 18, 0.24);
+    z-index: 1250;
+    transform: translateX(110%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--m-ink);
+  }
+  #fareDrawer.open {
+    transform: translateX(0);
+  }
+  .fd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--m-border);
+  }
+  .fd-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .fd-close {
+    border: 1px solid var(--m-border);
+    background: #F4F5F7;
+    color: var(--m-ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .fd-body {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 0.92rem;
+  }
+  .fd-card {
+    background: #F6F7F9;
+    border: 1px solid var(--m-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .fd-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--m-muted);
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+  .fd-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--m-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .fd-foot {
+    padding: 16px 20px;
+    border-top: 1px solid var(--m-border);
+    display: flex;
+    gap: 10px;
+  }
+  .fd-copy {
+    flex: 1;
+    border: none;
+    background: var(--m-ink);
+    color: var(--m-signal);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
   }
 </style>
 </head>
 <body>
+<div id="stickyFareBar">
+  <div class="sf-group">
+    <span class="sf-pill" id="sfRoute">YYZ &rarr; IXR</span>
+    <span id="sfFare">All-in: --</span>
+    <span id="sfVerdict">Verdict: --</span>
+  </div>
+  <div class="sf-group">
+    <button type="button" class="sf-btn" id="sfOpenDrawer">View Brief &amp; Breakdown</button>
+  </div>
+</div>
+
+<div id="fareDrawerBackdrop"></div>
+<aside id="fareDrawer" aria-hidden="true">
+  <div class="fd-head">
+    <div class="fd-title" id="fdTitle">Route Breakdown</div>
+    <button type="button" class="fd-close" id="fdClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="fd-body">
+    <div class="fd-card">
+      <div class="fd-label">Selected Option</div>
+      <div class="fd-val" id="fdOption">Click any row in the comparison table</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Carriers &amp; Structure</div>
+      <div class="fd-val" id="fdCarriers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Transfer Buffers</div>
+      <div class="fd-val" id="fdBuffers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Effective Cost (Bags Incl.)</div>
+      <div class="fd-val" id="fdCost">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Agent Handoff Brief</div>
+      <div id="fdBrief" style="font-family:ui-monospace,monospace;font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
+    </div>
+  </div>
+  <div class="fd-foot">
+    <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
+  </div>
+</aside>
 <div class="bp-wrap" id="bpHeroContainer">
   <section id="bpHeroTicket" class="bp-ticket" data-verdict="READY" data-gate="LIVE">
     <div class="bp-main-stub">
@@ -615,22 +752,6 @@
         <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
       </div>
     </div>
-<div class="bp-ticker-wrap" id="bpTickerContainer">
-  <div class="bp-ticker-bar" role="region" aria-label="2027 Route Telemetry Ticker">
-    <div class="bp-ticker-badge">2027 LIVE FEED</div>
-    <div class="bp-ticker-viewport">
-      <div class="bp-ticker-track" id="bpTickerTrack">
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ROUTE: YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>PARTY: 2 ADULTS + 1 CHILD (ALL-IN BAGS)</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>BUFFER GUARD: OUTBOUND &amp; RETURN LAYOVER SCORING</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>DRIFT GATE: LIVE VS BASELINE VERIFICATION</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ROUTE: YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>PARTY: 2 ADULTS + 1 CHILD (ALL-IN BAGS)</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>BUFFER GUARD: OUTBOUND &amp; RETURN LAYOVER SCORING</span>
-        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>DRIFT GATE: LIVE VS BASELINE VERIFICATION</span>
-      </div>
-    </div>
-  </div>
 </div>
     <div class="bp-price-stub">
       <div class="bp-verdict-row">
@@ -667,7 +788,7 @@
 <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0152</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0155</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1219,7 +1340,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0152 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0155 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1513,37 +1634,90 @@ Dates, Passengers, Hub &amp; Budget</div>
   setInterval(renderBoardingPassSync, 2000);
 })();
 </script>
-<script id="bp-ticker-sync">
+<script id="modern-2027-js">
 (function () {
-  function updateTicker() {
-    var track = document.getElementById("bpTickerTrack");
-    var pickEl = document.getElementById("bpPickPill");
-    var fareEl = document.getElementById("bpFareAmount");
-    var deltaEl = document.getElementById("bpTargetDelta");
-    var stampEl = document.getElementById("bpVerdictStamp");
-    if (!track) return;
+  var backdrop = document.getElementById("fareDrawerBackdrop");
+  var drawer = document.getElementById("fareDrawer");
+  var closeBtn = document.getElementById("fdClose");
+  var openBtn = document.getElementById("sfOpenDrawer");
+  var copyBtn = document.getElementById("fdCopyBtn");
 
-    var pick = pickEl ? pickEl.textContent : "PICK: CCU · CCU-I1D1";
-    var fare = fareEl ? fareEl.textContent : "CA$5,847";
-    var verdict = stampEl ? stampEl.textContent : "READY";
-    var delta = deltaEl ? deltaEl.textContent : "TARGET BUDGET: CA$5,400";
+  function openDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+  function closeDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (backdrop) backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
 
-    var chunk = [
-      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>' + pick + '</span>',
-      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ALL-IN: ' + fare + '</span>',
-      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>VERDICT: ' + verdict + '</span>',
-      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>' + delta + '</span>'
-    ].join("");
-
-    var full = chunk + chunk;
-    if (track.innerHTML !== full) {
-      track.innerHTML = full;
-    }
+  function getBriefText() {
+    var nodes = Array.from(document.querySelectorAll("div, pre, textarea, p"));
+    var hit = nodes.find(function (el) {
+      var t = (el.textContent || "").trim();
+      return (t.includes("Target: YYZ") || t.includes("LIVE Target: YYZ")) && el.children.length <= 2;
+    });
+    return hit ? hit.textContent.trim() : "Run a live check to generate the handoff brief.";
   }
 
-  window.addEventListener("load", updateTicker);
-  setTimeout(updateTicker, 350);
-  setInterval(updateTicker, 2000);
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      var brief = getBriefText();
+      var pick = document.getElementById("bpPickPill");
+      var fare = document.getElementById("bpFareAmount");
+      document.getElementById("fdTitle").textContent = "Agent Brief & Top Pick";
+      document.getElementById("fdOption").textContent = pick ? pick.textContent : "Top Hub Route";
+      document.getElementById("fdCost").textContent = fare ? fare.textContent : "--";
+      document.getElementById("fdBrief").textContent = brief;
+      openDrawer();
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var txt = document.getElementById("fdBrief").textContent || "";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () {
+          copyBtn.textContent = "Copied!";
+          setTimeout(function () { copyBtn.textContent = "Copy Brief"; }, 1400);
+        });
+      }
+    });
+  }
+
+  // Click any table row to inspect it in the slide-over drawer
+  document.addEventListener("click", function (e) {
+    var row = e.target.closest ? e.target.closest("table tbody tr") : null;
+    if (!row) return;
+    var cells = Array.from(row.querySelectorAll("td")).map(function (c) { return c.textContent.trim(); });
+    if (cells.length < 7) return;
+    document.getElementById("fdTitle").textContent = cells[1] + " (" + cells[2] + ")";
+    document.getElementById("fdOption").textContent = cells[0] + " · " + cells[1] + " via " + cells[2];
+    document.getElementById("fdCarriers").textContent = cells[4] + " (" + cells[3] + ")";
+    document.getElementById("fdBuffers").textContent = cells[5];
+    document.getElementById("fdCost").textContent = cells[6];
+    document.getElementById("fdBrief").textContent = getBriefText();
+    openDrawer();
+  });
+
+  function syncBar() {
+    var f = document.getElementById("bpFareAmount");
+    var v = document.getElementById("bpVerdictStamp");
+    var sfFare = document.getElementById("sfFare");
+    var sfVerdict = document.getElementById("sfVerdict");
+    if (sfFare && f) sfFare.textContent = "All-in: " + f.textContent;
+    if (sfVerdict && v) sfVerdict.textContent = "Verdict: " + v.textContent;
+  }
+  window.addEventListener("load", syncBar);
+  setTimeout(syncBar, 350);
+  setInterval(syncBar, 2000);
 })();
 </script>
 </body>
