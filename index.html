@@ -112,12 +112,139 @@
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
+<style id="swiss-departure-theme">
+  :root {
+    --paper: #F4F1EA;
+    --ink: #111315;
+    --ink-muted: #52565E;
+    --rule: #D6D0C4;
+    --signal-yellow: #FFCC00;
+    --signal-red: #C8102E;
+    --signal-green: #0F766E;
+    --signal-amber: #B45309;
+    --card-bg: #FFFFFF;
+  }
+
+  html, body {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+    letter-spacing: -0.01em;
+  }
+
+  /* Crisp editorial typography & departure-board tabular numbers */
+  h1, h2, h3, strong {
+    color: var(--ink) !important;
+    letter-spacing: -0.025em;
+  }
+  table, td, th, .price, .badge, input, select {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Flatten generic AI glowing dark cards into sharp boarding-pass sheets */
+  main, section, .card, .panel, [class*="card"], [class*="panel"] {
+    background: var(--card-bg) !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--ink) !important;
+    border-radius: 6px !important;
+    box-shadow: 4px 4px 0 rgba(17, 19, 21, 0.08) !important;
+    background-image: none !important;
+  }
+
+  /* Ensure nested text inside cards stays readable matte ink */
+  p, span, label, small, div, li, td, th {
+    color: inherit;
+  }
+  label, small {
+    color: var(--ink-muted) !important;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+
+  /* Airport Departure Yellow primary CTA button */
+  button, .btn-primary, [onclick*="runCustomAnalysis"] {
+    background: var(--signal-yellow) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 4px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+    box-shadow: 3px 3px 0 var(--ink) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  button:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink) !important;
+  }
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink) !important;
+  }
+
+  /* Inputs & dropdowns */
+  input, select {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--ink) !important;
+    border-radius: 4px !important;
+    font-weight: 600;
+  }
+
+  /* Departure board table */
+  table {
+    border-collapse: collapse !important;
+    width: 100%;
+    background: var(--card-bg) !important;
+  }
+  thead th, th {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    padding: 10px 12px !important;
+    border: none !important;
+  }
+  tbody td, td {
+    color: var(--ink) !important;
+    border-bottom: 1px solid var(--rule) !important;
+    padding: 10px 12px !important;
+  }
+  tbody tr:first-child {
+    background: #FFF9DB !important;
+    font-weight: 700;
+  }
+
+  /* Build badge pill */
+  #uiBuildBadge {
+    background: var(--ink) !important;
+    color: var(--signal-yellow) !important;
+    border: 1.5px solid var(--ink) !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-weight: 700 !important;
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+    border-radius: 3px !important;
+    letter-spacing: 0.03em;
+  }
+
+  /* Live blinking radar dot & active pulse */
+  @keyframes radarBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(0.82); }
+  }
+  .live-blink, [id*="liveBadge"], [id*="statusBadge"] {
+    animation: radarBlink 1.6s ease-in-out infinite;
+  }
+</style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0116</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0123</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -481,7 +608,7 @@ Dates, Passengers, Hub &amp; Budget</div>
         const liveRanked = liveItems.map(item => {
           const base = Number(item.base_fare_cad_3pax || 0);
           const bag = Number(item.bag_addon_cad_3pax || 180);
-          const eff = base + bag;
+          const eff = Math.round(base + bag);
           return {
             ...item,
             depart_date: depart,
@@ -512,7 +639,7 @@ Dates, Passengers, Hub &amp; Budget</div>
       const ranked = snapshotData.all_ranked_options.map(o => {
         const base = Math.round(o.base_fare_cad_3pax * paxScale);
         const bag = Math.round(o.bag_addon_cad_3pax * ((adults + kids) / 3));
-        const eff = base + bag;
+        const eff = Math.round(base + bag);
         const hubBonus = o.hub === prefHub ? -120 : (o.hub === "DEL" ? -60 : 0);
         return {
           ...o,

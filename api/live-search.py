@@ -257,6 +257,7 @@ class handler(BaseHTTPRequestHandler):
 
         body = json.dumps({
             "mode": mode,
+            "build_version": "v2026.12.21-0123",
             "query": {
                 "origin": "YYZ",
                 "destination": "IXR",
@@ -268,7 +269,7 @@ class handler(BaseHTTPRequestHandler):
             },
             "fx_to_cad": fx_rates,
             "ai_pick": generate_ai_pick(results, hub, depart, ret, pax_count),
-            "live_results": results,
+            "live_results": _round_and_dedupe_live(results),
         })
 
         self.send_response(200)
@@ -276,3 +277,30 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body.encode("utf-8"))
+
+
+# --- Post-process: round fares to whole CAD & deduplicate identical options ---
+def _round_and_dedupe_live(results):
+    seen = set()
+    cleaned = []
+    for item in results:
+        if "base_fare_cad_3pax" in item and item["base_fare_cad_3pax"] is not None:
+            item["base_fare_cad_3pax"] = round(float(item["base_fare_cad_3pax"]))
+        if "bag_addon_cad_3pax" in item and item["bag_addon_cad_3pax"] is not None:
+            item["bag_addon_cad_3pax"] = round(float(item["bag_addon_cad_3pax"]))
+        if "effective_cost_cad" in item and item["effective_cost_cad"] is not None:
+            item["effective_cost_cad"] = round(float(item["effective_cost_cad"]))
+        if "score" in item and item["score"] is not None:
+            item["score"] = round(float(item["score"]))
+        key = (
+            item.get("hub"),
+            item.get("carriers"),
+            item.get("effective_cost_cad"),
+            item.get("buffer_out_hours"),
+            item.get("buffer_ret_hours"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(item)
+    return cleaned
