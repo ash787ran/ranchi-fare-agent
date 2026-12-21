@@ -466,7 +466,7 @@
         renderView({
           updated_at_utc: new Date().toISOString() + " — LIVE Google Flights Data (SerpApi)",
           verdict: liveVerdict,
-          reason: `LIVE SerpApi result for ${adults} adult(s) + ${kids} child(ren) via ${prefHub}. Cheapest live fare is CA$${bestLive.effective_cost_cad.toLocaleString()} (incl. est. CA$${bestLive.bag_addon_cad_3pax} bag add-on) vs your CA$${budget.toLocaleString()} target.`,
+          reason: (livePayload.ai_pick && livePayload.ai_pick.reason) ? `[${livePayload.ai_pick.verdict}] ${livePayload.ai_pick.reason} (Gate: ${bestLive.gatekeeper_status || "UNKNOWN"})` : `LIVE SerpApi result via ${hub}: CA$${eff.toLocaleString()} all-in.`,
           target_budget_cad_3pax: budget,
           recommended_option: bestLive,
           agent_handoff_brief: `LIVE Target: YYZ <-> ${prefHub} -> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Carrier: ${bestLive.carriers} | Live Benchmark: CA$${bestLive.effective_cost_cad}`,
