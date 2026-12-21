@@ -3,6 +3,24 @@ import os
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
+from datetime import datetime
+
+
+def parse_buffer_hrs(intl_item: dict, dom_item: dict) -> tuple:
+    try:
+        i_legs = intl_item.get("flights") or []
+        d_legs = dom_item.get("flights") or []
+        i_arr_str = i_legs[-1]["arrival_airport"]["time"]
+        d_dep_str = d_legs[0]["departure_airport"]["time"]
+        i_arr = datetime.strptime(i_arr_str, "%Y-%m-%d %H:%M")
+        d_dep = datetime.strptime(d_dep_str, "%Y-%m-%d %H:%M")
+        diff_hrs = (d_dep - i_arr).total_seconds() / 3600.0
+        if 0.5 <= diff_hrs <= 24.0:
+            return round(diff_hrs, 1), 5.0
+    except Exception:
+        pass
+    return 4.5, 5.0
+
 
 # Typical Indian domestic checked-baggage allowance is 15 kg; international long-haul is often 23 kg per piece.
 # When splitting PNRs, factor extra domestic baggage cost for the party + transfer risk penalty.
@@ -84,15 +102,12 @@ def join_and_score_itineraries(
         d_cad = round(d_raw * inr_to_cad, 2)
         d_legs = d_item.get("flights") or []
         d_carrier = ", ".join(sorted({l.get("airline", "") for l in d_legs if l.get("airline")})) or "IndiGo / Air India"
-        dom_options.append((d_idx, d_cad, d_carrier))
+        dom_options.append((d_idx, d_cad, d_carrier, d_item))
 
     if not dom_options:
-        dom_options.append((1, round(320.0 * (pax_count / 3.0), 2), "Domestic IXR"))
+        dom_options.append((1, round(320.0 * (pax_count / 3.0), 2), "Domestic IXR", {}))
 
     bag_addon = round(DOMESTIC_BAG_PENALTY_PER_PAX_CAD * pax_count, 2)
-    out_buf = 4.5
-    ret_buf = 5.0
-    risk_penalty = compute_risk_penalty(out_buf, ret_buf, hub)
 
     for i_idx, i_item in enumerate(intl_items[:2], 1):
         intl_cad = float(i_item.get("price") or 0)
@@ -101,7 +116,9 @@ def join_and_score_itineraries(
         i_legs = i_item.get("flights") or []
         intl_carrier = ", ".join(sorted({l.get("airline", "") for l in i_legs if l.get("airline")})) or f"Carrier via {hub}"
 
-        for d_idx, dom_cad, dom_carrier in dom_options:
+        for d_idx, dom_cad, dom_carrier, d_item in dom_options:
+            out_buf, ret_buf = parse_buffer_hrs(i_item, d_item)
+            risk_penalty = compute_risk_penalty(out_buf, ret_buf, hub)
             total_base = round(intl_cad + dom_cad, 2)
             effective_cost = round(total_base + bag_addon, 2)
             score = round(effective_cost + risk_penalty, 2)
@@ -138,7 +155,7 @@ class handler(BaseHTTPRequestHandler):
 
         raw_hub = qs.get("hub", ["BLR"])[0].upper()
         hub = "ALL" if raw_hub.startswith("ALL") else raw_hub[:3]
-        hubs_to_query = ["DEL", "CCU", "BLR", "BOM", "HYD"] if hub == "ALL" else [hub]
+        hubs_to_query = ["BLR", "DEL", "CCU"] if hub == "ALL" else [hub]
 
         fx_rates = get_live_fx_to_cad()
         inr_to_cad = float(fx_rates.get("INR", 0.0156))
