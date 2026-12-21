@@ -489,7 +489,7 @@
             <span class="logo-tag">SPLIT-HUB FARE AGENT</span>
           </div>
         </a>
-        <span class="ver-pill">UI v2026.12.21-0425</span>
+        <span class="ver-pill">UI v2026.12.21-0428</span>
       </div>
       <span class="status-pill" id="apiStatus">Live Engine Ready</span>
     </header>
@@ -529,9 +529,13 @@
           <label for="returnInput">Return</label>
           <input id="returnInput" type="date" value="2027-04-07" />
         </div>
+                <div class="field" id="durationWrap" style="display:none;">
+          <label for="durationInput">Duration (Days)</label>
+          <input id="durationInput" type="number" min="5" max="60" value="28" />
+        </div>
         <div class="field" id="monthWrap" style="display:none;">
           <label for="monthInput">Month</label>
-          <select id="monthInput">
+          <select id="monthInput" onchange="pickMonth(this.value)">
             <option value="2027-01">Jan 2027</option>
             <option value="2027-02">Feb 2027</option>
             <option value="2027-03" selected>Mar 2027</option>
@@ -764,6 +768,7 @@
       $("departWrap").style.display = isMonth ? "none" : "";
       $("returnWrap").style.display = isMonth ? "none" : "";
       $("monthWrap").style.display = isMonth ? "" : "none";
+      if ($("durationWrap")) $("durationWrap").style.display = isMonth ? "" : "none";
       $("runBtn").textContent = isMonth ? "Scan Month & Check" : "Run Live Check";
     }
 
@@ -779,8 +784,10 @@
         let total = live
           ? Number(live.cost)
           : Math.round((info.intlBase + (hasDest ? info.domBase : 0)) * scale);
-        if (!live && overrideTotal && h === activeHub) {
-          total = Math.round(overrideTotal);
+        if (!live && overrideTotal) {
+          // Scale the 3-pax scan-month estimate to current passenger count & apply hub offset
+          const hubDelta = (info.intlBase - HUBS.BLR.intlBase);
+          total = Math.max(700, Math.round((overrideTotal * scale) + (hubDelta * scale)));
         }
         const intlCost = hasDest ? Math.round(total * 0.90) : total;
         const domCost = hasDest ? Math.max(220, total - intlCost) : 0;
@@ -824,7 +831,7 @@
       $("intlShiftTag").textContent = shiftGain >= 150
         ? `Shift gain ${cad(shiftGain)} (≥CA$150 rule met)`
         : `Shift rule: look for ≥CA$150 savings`;
-      $("intlAiText").innerHTML = `<b>AI International Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> is <b>${cad(top.intlCost)}</b> for ${pax} travelers (checked baggage included).`;
+      $("intlAiText").innerHTML = `<b>AI International Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> is <b>${cad(top.intlCost)}</b> for ${pax} ${pax === 1 ? "traveler" : "travelers"} (checked baggage included).`;
       $("intlSpreadBox").textContent = hasDest
         ? (nextRow ? `LEADS NEXT HUB BY ${cad(Math.max(0, nextRow.intlCost - top.intlCost))}` : "SELECTED GATEWAY")
         : (diff <= 0 ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET` : `${cad(diff)} OVER ${cad(target)} TARGET`);
@@ -882,15 +889,19 @@
           const hub = $("hubSelect").value;
           $("scanBanner").className = "scan-banner show";
           $("scanBanner").textContent = `Scanning 4 weekly windows in ${ym}...`;
-          const res = await fetch(`/api/scan-month?month=${encodeURIComponent(ym)}&hub=${encodeURIComponent(hub)}`);
+          const dur = Number(($("durationInput") && $("durationInput").value) || 28);
+          const res = await fetch(`/api/scan-month?month=${encodeURIComponent(ym)}&hub=${encodeURIComponent(hub)}&duration=${encodeURIComponent(dur)}`);
           if (res.ok) {
             const data = await res.json();
             if (data && data.best) {
               $("departInput").value = data.best.depart;
               $("returnInput").value = data.best.return;
               const bestCad = Number(data.best.price_cad) || 4860;
-              const savings = Number(data.savings_vs_max_cad || 0);
+              const savings = Math.round((Number(data.savings_vs_max_cad || 0)) * (Math.max(1, Number($("adultsInput").value || 1) + Number($("childrenInput").value || 0)) / 3));
+              const paxNow = Math.max(1, Number($("adultsInput").value || 1) + Number($("childrenInput").value || 0));
+              const scaledBest = Math.round(bestCad * (paxNow / 3));
               $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${cad(bestCad)})${savings ? ` · Saves ${cad(savings)}` : ""}.`;
+              activeHub = "";
               renderAll({ depart: data.best.depart, return: data.best.return }, null, bestCad, savings);
               return;
             }
