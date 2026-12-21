@@ -447,7 +447,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0138</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0141</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -999,7 +999,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0138 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0141 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1163,5 +1163,85 @@ Dates, Passengers, Hub &amp; Budget</div>
     opacity: 1 !important;
   }
 </style>
+<style id="force-high-contrast-sections">
+  .handoff-readable,
+  .handoff-readable * {
+    background: #F4F1EA !important;
+    background-color: #F4F1EA !important;
+    color: #111315 !important;
+    -webkit-text-fill-color: #111315 !important;
+    opacity: 1 !important;
+  }
+  .handoff-readable {
+    border: 1.5px solid #111315 !important;
+    border-radius: 6px !important;
+    padding: 12px 14px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 0.85rem !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+  }
+  .elasticity-readable,
+  .elasticity-readable * {
+    background: #F4F1EA !important;
+    background-color: #F4F1EA !important;
+    color: #111315 !important;
+    -webkit-text-fill-color: #111315 !important;
+    opacity: 1 !important;
+  }
+  .elasticity-readable {
+    border: 1.5px solid #111315 !important;
+    border-radius: 6px !important;
+  }
+</style>
+<script id="force-high-contrast-dom">
+(function() {
+  function applyContrastFixes() {
+    const all = Array.from(document.querySelectorAll("div, pre, textarea, code, p, span, section"));
+
+    // 1. Agent Handoff Brief text block
+    for (const el of all) {
+      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
+      const txt = (el.textContent || "").trim();
+      const isBriefBox =
+        (txt.includes("Target:") && txt.includes("Benchmark Hub:") && txt.includes("Pax:")) ||
+        (txt.includes("LIVE Target:") && txt.includes("Live Benchmark:"));
+      if (isBriefBox && el.children.length <= 2) {
+        el.classList.add("handoff-readable");
+        el.style.setProperty("background", "#F4F1EA", "important");
+        el.style.setProperty("background-color", "#F4F1EA", "important");
+        el.style.setProperty("color", "#111315", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+      }
+    }
+
+    // 2. Date-Shift Elasticity items (-2d, -1d, AI Pick, +1d, +2d)
+    for (const el of all) {
+      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
+      const txt = (el.textContent || "").trim();
+      const isShiftPill =
+        /(\(-2d\)|\(-1d\)|\(AI Pick\)|\+1d\)|\+2d\))/.test(txt) &&
+        /CA\$[0-9,]+/.test(txt) &&
+        el.children.length <= 4;
+      if (isShiftPill) {
+        el.classList.add("elasticity-readable");
+        el.style.setProperty("background", "#F4F1EA", "important");
+        el.style.setProperty("background-color", "#F4F1EA", "important");
+        el.style.setProperty("color", "#111315", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+        el.querySelectorAll("*").forEach(child => {
+          child.style.setProperty("color", "#111315", "important");
+          child.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+          child.style.setProperty("opacity", "1", "important");
+        });
+      }
+    }
+  }
+
+  window.addEventListener("load", applyContrastFixes);
+  setTimeout(applyContrastFixes, 300);
+  setInterval(applyContrastFixes, 1500);
+})();
+</script>
 </body>
 </html>
