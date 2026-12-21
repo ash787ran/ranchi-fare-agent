@@ -730,7 +730,7 @@
             <span class="logo-sub">SPLIT-HUB RADAR</span>
           </div>
         </div>
-        <span class="ver-pill">UI v2026.12.21-0406</span>
+        <span class="ver-pill">UI v2026.12.21-0414</span>
       </div>
       <span class="status-pill" id="apiStatus">Live Engine Ready</span>
     </header>
@@ -901,7 +901,7 @@
             <span class="verdict-pill buy" id="verdictBadge">BUY</span>
           </div>
           <div class="price-big" id="heroPrice">CA$5,360</div>
-          <div class="price-sub">ALL-IN ESTIMATE &middot; 3-PAX BAGS INCL.</div>
+          <div class="price-sub"><span id="paxBagLabel">ALL-IN ESTIMATE &middot; 3-PAX BAGS INCL.</span></div>
         </div>
         <div class="delta-box" id="deltaBox">CA$40 UNDER CA$5,400 TARGET</div>
         <button type="button" class="btn-brief" onclick="openBriefModal()">Open Handoff Brief &amp; Breakdown</button>
@@ -1021,14 +1021,14 @@
       const spread = second ? Math.round(second.cost - top.cost) : 0;
       const decision = diff <= 0 ? "STRONG BUY" : (diff <= 200 ? "CLOSE TO TARGET" : "WAIT / SHIFT DATES");
 
-      $("aiPredictText").innerHTML = `<b>${decision}:</b> <b>${top.option}</b> via <b>${top.hub}</b> (${top.carriers}) at <b>${fmtCad(top.cost)}</b> all-in (2 ADT + 1 CHD).`;
+      $("aiPredictText").innerHTML = `<b>${decision}:</b> <b>${top.option}</b> via <b>${top.hub}</b> (${top.carriers}) at <b>${fmtCad(top.cost)}</b> all-in (${adults} ADT + ${children} CHD).`;
       $("aiMetricBudget").textContent = diff <= 0
         ? `${fmtCad(Math.abs(diff))} under ${fmtCad(target)} target`
         : `${fmtCad(diff)} over ${fmtCad(target)} target`;
       $("aiMetricBuffer").textContent = `${top.buffers} · Split-PNR guard`;
       $("aiMetricShift").textContent = spread >= 150
         ? `Hub gap ${fmtCad(spread)} clears ≥CA$150 rule`
-        : `Rule: &ge;CA$150 savings to justify shift`;
+        : `Rule: ≥CA$150 savings to justify shift`;
     }
 
     function renderAll(meta, rows) {
@@ -1110,8 +1110,40 @@
             if (data && data.best) {
               $("departInput").value = data.best.depart;
               $("returnInput").value = data.best.return;
-              $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${fmtCad(data.best.price_cad)}).`;
-              renderAll({ depart: data.best.depart, return: data.best.return, source: "4-Week Scan" }, BASELINE_ROWS);
+              const bestCad = Number(data.best.price_cad) || 5360;
+              const savingsCad = Number(data.savings_vs_max_cad || data.savings_cad || 0);
+              $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${fmtCad(bestCad)}). Fetching live hub options...`;
+
+              const liveParams = new URLSearchParams({
+                depart: data.best.depart,
+                return: data.best.return,
+                adults: $("adultsInput").value,
+                children: $("childrenInput").value,
+                hub: hub
+              });
+              let rowsToRender = null;
+              try {
+                const liveRes = await fetch(`/api/live-search?${liveParams.toString()}`);
+                if (liveRes.ok) {
+                  const liveData = await liveRes.json();
+                  if (Array.isArray(liveData.options) && liveData.options.length) {
+                    rowsToRender = liveData.options;
+                    $("apiStatus").textContent = "Live SerpApi Data · 4-Wk Scan";
+                  }
+                }
+              } catch (_) {}
+
+              if (!rowsToRender) {
+                const baseTop = BASELINE_ROWS[0].cost || 5360;
+                const delta = bestCad - baseTop;
+                rowsToRender = BASELINE_ROWS.map((r, i) => ({
+                  ...r,
+                  cost: Math.max(900, Math.round(r.cost + delta + (i === 0 ? 0 : 40)))
+                }));
+              }
+
+              $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${fmtCad(bestCad)})${savingsCad ? ` · Saves ${fmtCad(savingsCad)} vs peak week` : ""}.`;
+              renderAll({ depart: data.best.depart, return: data.best.return, source: "4-Week Scan", scanSavings: savingsCad }, rowsToRender);
               return;
             }
           }
