@@ -698,7 +698,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0037</span>
+        <span class="ver-pill">UI v2026.12.21-0041</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1287,5 +1287,47 @@ document.addEventListener('click', (e) => {
 });
 
 </script>
+
+<!-- RULE_CARD_FIX_START -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const allEls = Array.from(document.querySelectorAll("div, section, article"));
+  const target = allEls.find(el =>
+    el.children.length >= 2 &&
+    el.textContent.includes("SPLIT-HUB") &&
+    el.textContent.includes("DATA_DRIFT") &&
+    el.textContent.length < 700
+  );
+  if (!target) return;
+
+  // Replace only that 3-card block with clean Indigo / Teal / Slate cards
+  target.innerHTML = `
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #4F46E5;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#4F46E5;margin-bottom:6px;">1. SPLIT-HUB + CAD BAGS</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">YYZ → Hub + Optional City</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">Upfront family bag math in CAD.<br>Expedia/Google miss custom splits.</div>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #0F766E;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#0F766E;margin-bottom:6px;">2. GREEN / AMBER / RED MONTHS</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Best (~$4.6k) vs Peak (~$6.3k)</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">4-week parallel SerpApi scan.<br>Spot cheap windows fast.</div>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #334155;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#334155;margin-bottom:6px;">3. ≥4H BUFFER &amp; ≥CA$150</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Split-PNR layover protection</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">≥CA$150 date-shift savings.<br>DATA_DRIFT guard included.</div>
+    </div>
+  `;
+  target.style.display = "grid";
+  target.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+  target.style.gap = "14px";
+  target.style.margin = "16px 0";
+  target.style.border = "none";
+  target.style.padding = "0";
+  target.style.background = "transparent";
+});
+</script>
+<!-- RULE_CARD_FIX_END -->
+
 </body>
 </html>
