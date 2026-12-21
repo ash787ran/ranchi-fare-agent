@@ -371,7 +371,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-V2</span>
+        <span id="uiVer">UI v2026.12.21-0220</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -643,13 +643,18 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-V2${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0220${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
+          const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
+          const validVerdicts = ["BUY", "HOLD", "HOLD & VERIFY", "WAIT", "NO_DATA"];
+          const cleanVerdict = validVerdicts.includes(rawVerdict) ? rawVerdict : "";
+          const reasonText = pick.reason || data.reason || "";
+          const gateMatch = reasonText.match(/\(Gate:\s*([A-Z_]+)\)/);
           renderAll({
-            verdict: data.verdict || pick.verdict,
-            gate: data.gate || pick.gate || "LIVE",
-            reason: pick.reason || data.reason
+            verdict: cleanVerdict,
+            gate: data.gate || pick.gate || (gateMatch ? gateMatch[1] : "LIVE"),
+            reason: reasonText
           });
         } catch (err) {
           $("statusPill").textContent = "Live check failed — showing last loaded routes";
