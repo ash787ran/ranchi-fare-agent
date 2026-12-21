@@ -4,318 +4,139 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YYZ → IXR AI Fare Agent</title>
-  <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --panel-2: #152038;
-      --border: #263554;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --buy: #22c55e;
-      --hold: #f59e0b;
-      --wait: #a78bfa;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #132245 0%, var(--bg) 45%);
-      color: var(--text);
-      padding: 24px 16px 48px;
-    }
-    .wrap { max-width: 1080px; margin: 0 auto; }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
-    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .tab {
-      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
-    }
-    .tab.active { background: var(--accent); color: #04101d; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
-    }
-    .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
-    .val { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
-    .verdict-BUY { color: var(--buy); }
-    .verdict-HOLD { color: var(--hold); }
-    .verdict-WAIT { color: var(--wait); }
-    .controls {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px; margin-top: 12px;
-    }
-    input, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.88rem;
-    }
-    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
-    .btn {
-      background: var(--accent); color: #04101d; border: none; border-radius: 8px;
-      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
-    }
-    .btn-ghost {
-      background: transparent; color: var(--accent); border: 1px solid var(--accent);
-      border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
-    }
-    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
-    .day-pill {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center;
-    }
-    .day-pill.best { border-color: var(--buy); background: rgba(34, 197, 94, 0.1); }
-    .day-pill .d { font-size: 0.8rem; color: var(--muted); }
-    .day-pill .p { font-size: 1rem; font-weight: 700; margin-top: 4px; }
-    table {
-      width: 100%; border-collapse: collapse; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 18px;
-    }
-    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
-    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    tr:last-child td { border-bottom: none; }
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
-      background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 600;
-    }
-    .brief-box {
-      background: #090f1d; border: 1px dashed var(--accent); border-radius: 10px;
-      padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.83rem; line-height: 1.5; margin: 10px 0;
-    }
-    svg { width: 100%; height: 90px; display: block; margin-top: 8px; }
-    .hidden { display: none; }
-  </style>
-
-<style>
-  .season-bar { margin: 14px 0 18px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); }
-  .season-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; flex-wrap: wrap; gap: 8px; }
-  .season-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  @media (max-width: 720px) { .season-grid { grid-template-columns: repeat(3, 1fr); } }
-  .season-cell { padding: 8px 6px; border-radius: 8px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 600; border: 1px solid transparent; transition: transform 0.12s; }
-  .season-cell:hover { transform: translateY(-2px); }
-  .season-cheap { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
-  .season-normal { background: rgba(245,158,11,0.2); border-color: #f59e0b; color: #fcd34d; }
-  .season-high { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
-  .season-cell small { display: block; font-weight: 400; font-size: 10px; opacity: 0.9; margin-top: 2px; }
-  .season-btn { padding: 3px 9px; font-size: 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: inherit; cursor: pointer; }
-  .season-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-  #searchStatus { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.45); font-size: 13px; align-items: center; gap: 10px; }
-  .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.25); border-top-color: #60a5fa; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-</style>
-
-<style id="swiss-departure-theme">
+  <style id="ranchi-2027-core">
   :root {
     --paper: #F4F1EA;
+    --surface: #FFFFFF;
+    --surface-tint: #EAE5DA;
     --ink: #111315;
-    --ink-muted: #4B5058;
-    --rule: #D6D0C4;
-    --signal-yellow: #FFCC00;
-    --card-bg: #FFFFFF;
-  }
-
-  html, body {
-    background: var(--paper) !important;
-    color: var(--ink) !important;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
-    letter-spacing: -0.01em;
-  }
-
-  h1, h2, h3, strong {
-    color: var(--ink) !important;
-    letter-spacing: -0.025em;
-  }
-  table, td, th, .price, .badge, input, select {
-    font-variant-numeric: tabular-nums;
-  }
-
-  main, section, .card, .panel, [class*="card"]:not(.hero-edge-card), [class*="panel"] {
-    background: var(--card-bg) !important;
-    color: var(--ink) !important;
-    border: 1.5px solid var(--ink) !important;
-    border-radius: 6px !important;
-    box-shadow: 4px 4px 0 rgba(17, 19, 21, 0.08) !important;
-    background-image: none !important;
-  }
-
-  label, small {
-    color: var(--ink-muted) !important;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    font-weight: 700;
-  }
-
-  button, .btn-primary, [onclick*="runCustomAnalysis"] {
-    background: var(--signal-yellow) !important;
-    color: var(--ink) !important;
-    border: 2px solid var(--ink) !important;
-    border-radius: 4px !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.01em;
-    box-shadow: 3px 3px 0 var(--ink) !important;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
-  }
-  button:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 4px 4px 0 var(--ink) !important;
-  }
-  button:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--ink) !important;
-  }
-
-  input, select {
-    background: var(--paper) !important;
-    color: var(--ink) !important;
-    border: 1.5px solid var(--ink) !important;
-    border-radius: 4px !important;
-    font-weight: 600;
-  }
-
-  table {
-    border-collapse: collapse !important;
-    width: 100%;
-    background: var(--card-bg) !important;
-  }
-  thead th, th {
-    background: var(--ink) !important;
-    color: var(--paper) !important;
-    text-transform: uppercase;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    padding: 10px 12px !important;
-    border: none !important;
-  }
-  tbody td, td {
-    color: var(--ink) !important;
-    border-bottom: 1px solid var(--rule) !important;
-    padding: 10px 12px !important;
-  }
-  tbody tr:first-child {
-    background: #FFF9DB !important;
-    font-weight: 700;
-  }
-
-  #uiBuildBadge {
-    background: var(--ink) !important;
-    color: var(--signal-yellow) !important;
-    border: 1.5px solid var(--ink) !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
-    font-weight: 700 !important;
-    font-size: 0.72rem !important;
-    padding: 3px 8px !important;
-    border-radius: 3px !important;
-    letter-spacing: 0.03em;
-  }
-
-  @keyframes radarBlink {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.25; transform: scale(0.82); }
-  }
-  .live-blink, [id*="liveBadge"], [id*="statusBadge"] {
-    animation: radarBlink 1.6s ease-in-out infinite;
-  }
-</style>
-<style id="bp-boarding-pass-style">
-@layer reset, tokens, layout, components, states;
-
-@layer reset {
-  *, *::before, *::after {
-    box-sizing: border-box;
-  }
-}
-
-@layer tokens {
-  :root {
-    --paper: #F4F1EA;
-    --paper-card: #FFFFFF;
-    --paper-tint: #ECE7DC;
-    --ink: #111315;
-    --ink-soft: #4A4F57;
-    --rule: #C9C2B4;
+    --muted: #525864;
+    --rule: #CFC8B8;
     --yellow: #FFCC00;
     --red: #C8102E;
     --green: #0F766E;
     --amber: #B45309;
+    --radius-lg: 14px;
+    --radius-md: 8px;
     --shadow-hard: 5px 5px 0 #111315;
-    --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --shadow-soft: 0 12px 32px rgba(17, 19, 21, 0.08);
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
-}
 
-@layer layout {
-  html, body {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
     margin: 0;
-    padding: 0;
-    background: var(--paper) !important;
-    color: var(--ink) !important;
-    font-family: var(--font-display) !important;
-    line-height: 1.45;
-  }
-
-  .bp-wrap {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 18px 20px 48px;
-  }
-}
-
-@layer components {
-  .bp-ticket {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
-    background: var(--paper-card);
+    padding: 0 16px 64px;
+    background: var(--paper);
     color: var(--ink);
-    border: 2px solid var(--ink);
-    border-radius: 12px;
-    box-shadow: var(--shadow-hard);
-    overflow: hidden;
-    margin-bottom: 18px;
+    font-family: var(--sans);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
   }
 
-  @media (max-width: 860px) {
-    .bp-ticket {
-      grid-template-columns: 1fr;
-    }
+  /* Constrain original app content to match hero width */
+  body > .container,
+  body > main,
+  body > header,
+  body > section,
+  body > .season-bar,
+  body > #searchStatus,
+  body > .card,
+  body > .panel {
+    max-width: 1180px;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  .bp-main-stub {
-    padding: 24px 26px;
-    border-right: 2px dashed var(--ink);
-    position: relative;
+  h1, h2, h3, h4 {
+    color: var(--ink);
+    letter-spacing: -0.025em;
+    margin-top: 0;
   }
 
-  @media (max-width: 860px) {
-    .bp-main-stub {
-      border-right: none;
-      border-bottom: 2px dashed var(--ink);
-    }
-  }
-
-  .bp-eyebrow {
+  /* Sticky floating glass pill */
+  #stickyFareBar {
+    position: sticky;
+    top: 10px;
+    z-index: 900;
+    max-width: 1180px;
+    margin: 12px auto 16px;
+    padding: 8px 14px;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: var(--shadow-soft);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  #stickyFareBar .sf-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  #stickyFareBar .sf-pill {
+    background: var(--ink);
+    color: var(--yellow);
+    padding: 4px 10px;
+    border-radius: 999px;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-soft);
-    margin-bottom: 12px;
+  }
+  #stickyFareBar .sf-btn {
+    background: var(--yellow);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  #stickyFareBar .sf-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 0 var(--ink);
   }
 
+  /* Perforated Boarding-Pass Hero */
+  .bp-wrap { max-width: 1180px; margin: 0 auto 22px; }
+  .bp-ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(265px, 0.85fr);
+    background: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 840px) { .bp-ticket { grid-template-columns: 1fr; } }
+
+  .bp-main-stub { padding: 24px 26px; border-right: 2px dashed var(--ink); }
+  @media (max-width: 840px) {
+    .bp-main-stub { border-right: none; border-bottom: 2px dashed var(--ink); }
+  }
+  .bp-eyebrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
   .bp-live-tag {
     display: inline-flex;
     align-items: center;
@@ -325,61 +146,47 @@
     padding: 4px 10px;
     border-radius: 4px;
   }
-
   .bp-live-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--red);
-    animation: bpPulse 1.2s ease-in-out infinite;
+    animation: bpPulse 1.4s ease-in-out infinite;
   }
-
   @keyframes bpPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.25; transform: scale(0.75); }
+    50% { opacity: 0.3; transform: scale(0.75); }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .bp-live-dot { animation: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .bp-live-dot { animation: none; } }
 
   .bp-route-line {
-    font-size: clamp(1.8rem, 3.8vw, 2.85rem);
+    margin: 0 0 10px;
+    font-size: clamp(1.75rem, 3.5vw, 2.65rem);
     font-weight: 900;
     letter-spacing: -0.04em;
-    line-height: 1.05;
+    line-height: 1.06;
     color: var(--ink);
-    margin: 0 0 10px;
     font-variant-numeric: tabular-nums;
   }
-
   .bp-route-arrow {
     display: inline-block;
     background: var(--yellow);
     color: var(--ink);
-    padding: 0 8px;
-    border-radius: 4px;
     border: 1.5px solid var(--ink);
-    margin: 0 4px;
+    border-radius: 4px;
+    padding: 0 7px;
+    margin: 0 3px;
   }
-
-  .bp-subline {
-    font-size: 0.94rem;
-    color: var(--ink-soft);
-    margin: 0 0 16px;
-    max-width: 68ch;
-  }
-
+  .bp-subline { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; max-width: 66ch; }
   .bp-meta-strip {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-
   .bp-pill {
     background: var(--paper);
     color: var(--ink);
@@ -388,302 +195,325 @@
     padding: 4px 9px;
   }
 
-  .bp-pill strong {
-    color: var(--ink);
-  }
-
   .bp-price-stub {
     padding: 24px 22px;
-    background: var(--paper-tint);
+    background: var(--surface-tint);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
   }
-
-  .bp-verdict-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
+  .bp-verdict-row { display: flex; justify-content: space-between; align-items: center; }
   .bp-stamp {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
     font-weight: 900;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 5px 12px;
-    border: 2.5px solid var(--ink);
+    padding: 4px 11px;
+    border: 2px solid var(--ink);
     border-radius: 4px;
     transform: rotate(-2deg);
     background: var(--yellow);
     color: var(--ink);
   }
+  .bp-ticket[data-verdict="WAIT"] .bp-stamp { background: var(--red); color: #FFFFFF; }
+  .bp-ticket[data-verdict="BUY"] .bp-stamp { background: var(--green); color: #FFFFFF; }
 
   .bp-fare-big {
-    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    font-size: clamp(1.9rem, 3vw, 2.45rem);
     font-weight: 900;
     letter-spacing: -0.04em;
-    line-height: 1.05;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
-
-  .bp-fare-sub {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-
+  .bp-fare-sub { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
   .bp-delta {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-family: var(--mono);
+    font-size: 0.74rem;
     font-weight: 800;
     padding: 6px 10px;
-    border-radius: 4px;
     border: 1.5px solid var(--ink);
-    background: var(--paper-card);
+    border-radius: 4px;
+    background: var(--surface);
     color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
 
   .bp-why-not-ota {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
-    margin-bottom: 18px;
   }
-
   .bp-edge {
-    background: var(--paper-card);
+    background: var(--surface);
     color: var(--ink);
     border: 1.5px solid var(--ink);
     border-left: 4px solid var(--ink);
-    border-radius: 6px;
-    padding: 10px 13px;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
   }
-
   .bp-edge[data-accent="yellow"] { border-left-color: var(--yellow); }
-  .bp-edge[data-accent="teal"]   { border-left-color: var(--green); }
-  .bp-edge[data-accent="amber"]  { border-left-color: var(--amber); }
-  .bp-edge[data-accent="red"]    { border-left-color: var(--red); }
-
+  .bp-edge[data-accent="teal"] { border-left-color: var(--green); }
+  .bp-edge[data-accent="amber"] { border-left-color: var(--amber); }
+  .bp-edge[data-accent="red"] { border-left-color: var(--red); }
   .bp-edge-k {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
     font-weight: 900;
-    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--ink-soft);
+    color: var(--muted);
     margin-bottom: 3px;
   }
+  .bp-edge-v { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
 
-  .bp-edge-v {
-    font-size: 0.85rem;
-    font-weight: 600;
+  /* Native styling for the app's existing cards, tabs, season bar, form, table & brief */
+  .card, .panel, .season-bar, .box {
+    background: var(--surface);
     color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: 3px 3px 0 rgba(17, 19, 21, 0.08);
   }
-}
 
-@layer states {
-  .bp-ticket[data-verdict="BUY"] .bp-stamp {
-    background: var(--green);
-    color: #FFFFFF;
+  .sub, .muted, label, small {
+    color: var(--muted);
   }
-  .bp-ticket[data-verdict="WAIT"] .bp-stamp {
-    background: var(--red);
-    color: #FFFFFF;
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
   }
-  .bp-ticket[data-verdict^="HOLD"] .bp-stamp {
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, .btn, .tab, .season-btn {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+  }
+  button:hover, .btn:hover, .tab:hover, .season-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .tab.active, .season-btn.active, button[onclick*="runCustomAnalysis"], .btn-primary {
     background: var(--yellow);
     color: var(--ink);
-  }
-}
-
-</style>
-<style id="modern-2027-ui">
-  :root {
-    --m-bg: #F6F7F9;
-    --m-surface: rgba(255, 255, 255, 0.88);
-    --m-ink: #0B0D12;
-    --m-muted: #5A6270;
-    --m-border: rgba(11, 13, 18, 0.12);
-    --m-accent: #111315;
-    --m-signal: #FFCC00;
-    --m-radius: 14px;
+    font-weight: 800;
+    box-shadow: 2px 2px 0 var(--ink);
   }
 
-  html { scroll-behavior: smooth; }
-  body { background: var(--m-bg) !important; color: var(--m-ink) !important; }
+  .season-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .season-grid > * {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.12s ease;
+  }
+  .season-grid > *:hover {
+    background: #FFF9DB;
+    transform: translateY(-1px);
+  }
 
-  /* Sticky frosted command header */
-  #stickyFareBar {
-    position: sticky;
-    top: 10px;
-    z-index: 900;
-    max-width: 1200px;
-    margin: 10px auto 14px;
-    padding: 10px 18px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-    border: 1px solid var(--m-border);
+  #uiBuildBadge {
+    background: var(--ink) !important;
+    color: var(--yellow) !important;
+    border: 1.5px solid var(--ink) !important;
+    font-family: var(--mono) !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    padding: 3px 9px !important;
+    border-radius: 4px !important;
+  }
+
+  .badge, #modeBadge {
+    display: inline-block;
+    background: var(--surface-tint);
+    color: var(--ink);
+    border: 1px solid var(--ink);
     border-radius: 999px;
-    box-shadow: 0 10px 30px rgba(11, 13, 18, 0.08);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.76rem;
+    padding: 3px 10px;
+    font-family: var(--mono);
+    font-size: 0.72rem;
     font-weight: 700;
   }
-  #stickyFareBar .sf-group {
-    display: flex;
+
+  #searchStatus {
+    display: none;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
-  }
-  #stickyFareBar .sf-pill {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--m-ink);
-    color: var(--m-signal);
-    font-weight: 800;
-  }
-  #stickyFareBar .sf-btn {
-    border: none;
-    background: var(--m-signal);
-    color: var(--m-ink);
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(11, 13, 18, 0.14);
-    transition: transform 0.16s ease, box-shadow 0.16s ease;
-  }
-  #stickyFareBar .sf-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(11, 13, 18, 0.18);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: #FFF9DB;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
   }
 
-  /* Interactive clickable table rows + hover lift */
-  table tbody tr {
-    cursor: pointer;
-    transition: transform 0.15s ease, background-color 0.15s ease;
+  /* Responsive grid for form inputs & summary cards */
+  .grid, .row, .cards, .kpi-grid, .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
   }
-  table tbody tr:hover {
-    background: #FFFDF0 !important;
-    transform: scale(1.003);
+
+  /* Clean high-contrast tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+  }
+  thead th, th {
+    background: var(--ink);
+    color: var(--paper);
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+  }
+  tbody td, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-size: 0.88rem;
+  }
+  tbody tr { cursor: pointer; transition: background-color 0.14s ease; }
+  tbody tr:first-child { background: #FFF9DB; font-weight: 700; }
+  tbody tr:hover { background: #FFF4B8; }
+
+  pre, code {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    word-break: break-word;
   }
 
   /* Slide-over Glass Drawer Popup */
   #fareDrawerBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(11, 13, 18, 0.36);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: rgba(17, 19, 21, 0.38);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
     z-index: 1200;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.2s ease;
   }
-  #fareDrawerBackdrop.open {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  #fareDrawerBackdrop.open { opacity: 1; pointer-events: auto; }
+
   #fareDrawer {
     position: fixed;
     top: 12px;
     right: 12px;
     bottom: 12px;
     width: min(440px, calc(100vw - 24px));
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid var(--m-border);
-    border-radius: 20px;
-    box-shadow: 0 24px 60px rgba(11, 13, 18, 0.24);
+    background: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(17, 19, 21, 0.25);
     z-index: 1250;
-    transform: translateX(110%);
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateX(112%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    color: var(--m-ink);
   }
-  #fareDrawer.open {
-    transform: translateX(0);
-  }
+  #fareDrawer.open { transform: translateX(0); }
+
   .fd-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--m-border);
+    padding: 16px 18px;
+    border-bottom: 1.5px solid var(--ink);
+    background: var(--surface-tint);
   }
-  .fd-title {
-    font-size: 1.05rem;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
+  .fd-title { font-weight: 900; font-size: 1rem; color: var(--ink); }
   .fd-close {
-    border: 1px solid var(--m-border);
-    background: #F4F5F7;
-    color: var(--m-ink);
     width: 32px;
     height: 32px;
     border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
     font-weight: 800;
+    padding: 0;
     cursor: pointer;
   }
-  .fd-body {
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    font-size: 0.92rem;
-  }
+  .fd-body { padding: 16px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
   .fd-card {
-    background: #F6F7F9;
-    border: 1px solid var(--m-border);
-    border-radius: 12px;
-    padding: 14px 16px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--ink);
   }
   .fd-label {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.7rem;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--m-muted);
+    color: var(--muted);
     margin-bottom: 4px;
-    font-weight: 800;
   }
-  .fd-val {
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: var(--m-ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .fd-foot {
-    padding: 16px 20px;
-    border-top: 1px solid var(--m-border);
-    display: flex;
-    gap: 10px;
-  }
+  .fd-val { font-weight: 800; font-size: 1rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fd-foot { padding: 14px 18px; border-top: 1.5px solid var(--ink); }
   .fd-copy {
-    flex: 1;
-    border: none;
-    background: var(--m-ink);
-    color: var(--m-signal);
-    padding: 12px 16px;
-    border-radius: 12px;
+    width: 100%;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-family: var(--mono);
     font-weight: 800;
     cursor: pointer;
   }
@@ -726,6 +556,91 @@
     </div>
     <div class="fd-card">
       <div class="fd-label">Agent Handoff Brief</div>
+      <div id="fdBrief" style="font-family:var(--mono);font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
+    </div>
+  </div>
+  <div class="fd-foot">
+    <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
+  </div>
+</aside>
+
+<div class="bp-wrap" id="bpHeroContainer">
+  <section id="bpHeroTicket" class="bp-ticket" data-verdict="READY" data-gate="LIVE">
+    <div class="bp-main-stub">
+      <div class="bp-eyebrow">
+        <span class="bp-live-tag"><span class="bp-live-dot"></span> Boarding Pass &middot; YYZ &rarr; IXR</span>
+        <span>Split-Hub Decision Sheet</span>
+      </div>
+      <h1 class="bp-route-line">
+        YYZ <span class="bp-route-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-route-arrow">&rarr;</span> IXR
+      </h1>
+      <p class="bp-subline">
+        Pairs international hubs with domestic IXR legs, computes all-in family checked-baggage CAD, scores transfer buffers, and flags <strong>DATA_DRIFT</strong>. Click any table row to inspect full route details.
+      </p>
+      <div class="bp-meta-strip">
+        <span class="bp-pill" id="bpPickPill">PICK: --</span>
+        <span class="bp-pill" id="bpGatePill">GATE: LIVE</span>
+        <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
+      </div>
+    </div>
+    <div class="bp-price-stub">
+      <div class="bp-verdict-row">
+        <span class="bp-eyebrow" style="margin:0;">Verdict</span>
+        <span id="bpVerdictStamp" class="bp-stamp">READY</span>
+      </div>
+      <div>
+        <div class="bp-fare-big" id="bpFareAmount">--</div>
+        <div class="bp-fare-sub">ALL-IN ESTIMATE &middot; BAGS INCL.</div>
+      </div>
+      <div class="bp-delta" id="bpTargetDelta">TARGET BUDGET: CA$5,400</div>
+    </div>
+  </section>
+
+  <div class="bp-why-not-ota" aria-label="Key advantages">
+    <div class="bp-edge" data-accent="yellow">
+      <div class="bp-edge-k">01 &middot; Split Hubs</div>
+      <div class="bp-edge-v">Pairs YYZ&rarr;DEL/CCU/BLR + IXR legs hidden from single-PNR searches.</div>
+    </div>
+    <div class="bp-edge" data-accent="teal">
+      <div class="bp-edge-k">02 &middot; All-In Math</div>
+      <div class="bp-edge-v">Checked baggage for 3 pax included upfront in CAD.</div>
+    </div>
+    <div class="bp-edge" data-accent="amber">
+      <div class="bp-edge-k">03 &middot; Buffer &amp; Drift</div>
+      <div class="bp-edge-v">Scores layover risk and flags live DATA_DRIFT automatically.</div>
+    </div>
+    <div class="bp-edge" data-accent="red">
+      <div class="bp-edge-k">04 &middot; 1-Click Brief</div>
+      <div class="bp-edge-v">Click any row to open the consolidator / VFR / NDC drawer.</div>
+    </div>
+  </div>
+</div>
+<div class="sf-group">
+    <button type="button" class="sf-btn" id="sfOpenDrawer">View Brief &amp; Breakdown</button>
+  </div>
+</div>
+
+<button type="button" class="fd-close" id="fdClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="fd-body">
+    <div class="fd-card">
+      <div class="fd-label">Selected Option</div>
+      <div class="fd-val" id="fdOption">Click any row in the comparison table</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Carriers &amp; Structure</div>
+      <div class="fd-val" id="fdCarriers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Transfer Buffers</div>
+      <div class="fd-val" id="fdBuffers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Effective Cost (Bags Incl.)</div>
+      <div class="fd-val" id="fdCost">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Agent Handoff Brief</div>
       <div id="fdBrief" style="font-family:ui-monospace,monospace;font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
     </div>
   </div>
@@ -733,14 +648,7 @@
     <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
   </div>
 </aside>
-<div class="bp-wrap" id="bpHeroContainer">
-  <section id="bpHeroTicket" class="bp-ticket" data-verdict="READY" data-gate="LIVE">
-    <div class="bp-main-stub">
-      <div class="bp-eyebrow">
-        <span class="bp-live-tag"><span class="bp-live-dot"></span> Boarding Pass · YYZ &rarr; IXR</span>
-        <span>Split-Hub Decision Sheet</span>
-      </div>
-      <h1 class="bp-route-line">
+<h1 class="bp-route-line">
         YYZ <span class="bp-route-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-route-arrow">&rarr;</span> IXR
       </h1>
       <p class="bp-subline">
@@ -788,7 +696,7 @@
 <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0155</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0201</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1340,7 +1248,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0155 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0201 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1376,265 +1284,7 @@ Dates, Passengers, Hub &amp; Budget</div>
 
 </script>
 
-<style id="handoff-contrast-fix">
-  /* Agent Handoff Brief box: high-contrast light/paper box with crisp dark ink */
-  [class*="handoff"] textarea,
-  [class*="handoff"] pre,
-  [class*="handoff"] code,
-  [class*="handoff"] div:not(:has(button)),
-  #handoffBrief,
-  #handoffText,
-  [id*="handoff" i]:not(button) {
-    background: #F4F1EA !important;
-    color: #111315 !important;
-    border-color: #111315 !important;
-  }
-
-  /* Date-Shift Elasticity pills: crisp light cards with dark text */
-  [class*="elasticity"] [class*="card"],
-  [class*="elasticity"] > div > div,
-  [class*="date-shift"] > div > div {
-    background: #F4F1EA !important;
-    color: #111315 !important;
-    border: 1px solid #C7C2B6 !important;
-  }
-</style>
-<style id="elasticity-contrast-fix">
-  [class*="elasticity" i] *,
-  [class*="date-shift" i] *,
-  [class*="dateshift" i] *,
-  [id*="elasticity" i] *,
-  [id*="dateshift" i] * {
-    color: #111315 !important;
-  }
-  [class*="elasticity" i] > div > *,
-  [class*="elasticity" i] [class*="item" i],
-  [class*="elasticity" i] [class*="pill" i],
-  [class*="elasticity" i] [class*="chip" i],
-  [class*="elasticity" i] [class*="card" i],
-  [class*="date-shift" i] > div > * {
-    background: #F4F1EA !important;
-    color: #111315 !important;
-    border: 1.5px solid #111315 !important;
-    opacity: 1 !important;
-  }
-</style>
-<style id="handoff-elasticity-contrast-fix">
-  [class*="handoff"] textarea,
-  [class*="handoff"] pre,
-  [class*="handoff"] code,
-  [class*="handoff"] div:not(:has(button)),
-  #handoffBrief,
-  #handoffText,
-  [id*="handoff" i]:not(button) {
-    background: #F4F1EA !important;
-    color: #111315 !important;
-    border-color: #111315 !important;
-  }
-
-  [class*="elasticity" i] *,
-  [class*="date-shift" i] *,
-  [class*="dateshift" i] *,
-  [id*="elasticity" i] *,
-  [id*="dateshift" i] * {
-    color: #111315 !important;
-  }
-  [class*="elasticity" i] > div > *,
-  [class*="elasticity" i] [class*="item" i],
-  [class*="elasticity" i] [class*="pill" i],
-  [class*="elasticity" i] [class*="chip" i],
-  [class*="elasticity" i] [class*="card" i],
-  [class*="date-shift" i] > div > * {
-    background: #F4F1EA !important;
-    color: #111315 !important;
-    border: 1.5px solid #111315 !important;
-    opacity: 1 !important;
-  }
-</style>
-<style id="force-high-contrast-sections">
-  .handoff-readable,
-  .handoff-readable * {
-    background: #F4F1EA !important;
-    background-color: #F4F1EA !important;
-    color: #111315 !important;
-    -webkit-text-fill-color: #111315 !important;
-    opacity: 1 !important;
-  }
-  .handoff-readable {
-    border: 1.5px solid #111315 !important;
-    border-radius: 6px !important;
-    padding: 12px 14px !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
-    font-size: 0.85rem !important;
-    line-height: 1.45 !important;
-    font-weight: 600 !important;
-  }
-  .elasticity-readable,
-  .elasticity-readable * {
-    background: #F4F1EA !important;
-    background-color: #F4F1EA !important;
-    color: #111315 !important;
-    -webkit-text-fill-color: #111315 !important;
-    opacity: 1 !important;
-  }
-  .elasticity-readable {
-    border: 1.5px solid #111315 !important;
-    border-radius: 6px !important;
-  }
-</style>
-<script id="force-high-contrast-dom">
-(function() {
-  function applyContrastFixes() {
-    const all = Array.from(document.querySelectorAll("div, pre, textarea, code, p, span, section"));
-
-    // 1. Agent Handoff Brief text block
-    for (const el of all) {
-      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
-      const txt = (el.textContent || "").trim();
-      const isBriefBox =
-        (txt.includes("Target:") && txt.includes("Benchmark Hub:") && txt.includes("Pax:")) ||
-        (txt.includes("LIVE Target:") && txt.includes("Live Benchmark:"));
-      if (isBriefBox && el.children.length <= 2) {
-        el.classList.add("handoff-readable");
-        el.style.setProperty("background", "#F4F1EA", "important");
-        el.style.setProperty("background-color", "#F4F1EA", "important");
-        el.style.setProperty("color", "#111315", "important");
-        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
-      }
-    }
-
-    // 2. Date-Shift Elasticity items (-2d, -1d, AI Pick, +1d, +2d)
-    for (const el of all) {
-      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
-      const txt = (el.textContent || "").trim();
-      const isShiftPill =
-        /(\(-2d\)|\(-1d\)|\(AI Pick\)|\+1d\)|\+2d\))/.test(txt) &&
-        /CA\$[0-9,]+/.test(txt) &&
-        el.children.length <= 4;
-      if (isShiftPill) {
-        el.classList.add("elasticity-readable");
-        el.style.setProperty("background", "#F4F1EA", "important");
-        el.style.setProperty("background-color", "#F4F1EA", "important");
-        el.style.setProperty("color", "#111315", "important");
-        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
-        el.querySelectorAll("*").forEach(child => {
-          child.style.setProperty("color", "#111315", "important");
-          child.style.setProperty("-webkit-text-fill-color", "#111315", "important");
-          child.style.setProperty("opacity", "1", "important");
-        });
-      }
-    }
-  }
-
-  window.addEventListener("load", applyContrastFixes);
-  setTimeout(applyContrastFixes, 300);
-  setInterval(applyContrastFixes, 1500);
-})();
-</script>
-<script id="bp-hero-sync">
-(function () {
-  function getBudgetNumber() {
-    var el = document.querySelector('input[id*="budget" i], input[name*="budget" i], input[placeholder*="budget" i]');
-    if (!el) {
-      var nums = Array.from(document.querySelectorAll('input[type="number"]'));
-      el = nums.find(function (n) { return Number(n.value) >= 100; }) || null;
-    }
-    if (!el || !el.value) return 5400;
-    var val = Number(el.value);
-    return (!Number.isNaN(val) && val >= 100) ? Math.round(val) : 5400;
-  }
-
-  function parseCadNumber(text) {
-    var m = (text || "").match(/CA\$\s*([0-9,]+)/);
-    if (!m) return null;
-    var n = Number(m[1].replace(/,/g, ""));
-    return Number.isNaN(n) ? null : Math.round(n);
-  }
-
-  function extractVerdict() {
-    var nodes = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span, p"));
-    var label = nodes.find(function (n) {
-      return n.children.length === 0 && /^agent verdict$/i.test((n.textContent || "").trim());
-    });
-    if (label && label.parentElement) {
-      var m = label.parentElement.innerText.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
-      if (m) return m[1];
-    }
-    var tail = (document.body ? document.body.innerText : "").split("Run AI Check on My Dates").pop() || "";
-    var m2 = tail.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
-    return m2 ? m2[1] : "READY";
-  }
-
-  function extractGate() {
-    var txt = document.body ? document.body.innerText : "";
-    var m = txt.match(/\(Gate:\s*([A-Z_]+)\)/);
-    return m ? m[1] : "LIVE";
-  }
-
-  function extractTopPickAndFare() {
-    var txt = document.body ? document.body.innerText : "";
-    var hubMatch = txt.match(/Top Pick\s+([A-Z]{3})\s*\(([^)]+)\)/i);
-    var fareMatch = txt.match(/Effective Cost \(Bags Incl\.\)\s*CA\$([0-9,]+)/i);
-    return {
-      pick: hubMatch ? (hubMatch[1] + " · " + hubMatch[2]) : "CCU · CCU-I1D1",
-      fare: fareMatch ? Number(fareMatch[1].replace(/,/g, "")) : null
-    };
-  }
-
-  function renderBoardingPassSync() {
-    var ticket = document.getElementById("bpHeroTicket");
-    if (!ticket) return;
-
-    var budget = getBudgetNumber();
-    var verdict = extractVerdict();
-    var gate = extractGate();
-    var info = extractTopPickAndFare();
-
-    ticket.setAttribute("data-verdict", verdict);
-    ticket.setAttribute("data-gate", gate);
-
-    var stampEl = document.getElementById("bpVerdictStamp");
-    if (stampEl && stampEl.textContent !== verdict) stampEl.textContent = verdict;
-
-    var gateEl = document.getElementById("bpGatePill");
-    if (gateEl) {
-      var gText = "GATE: " + gate;
-      if (gateEl.textContent !== gText) gateEl.textContent = gText;
-    }
-
-    var pickEl = document.getElementById("bpPickPill");
-    if (pickEl) {
-      var pText = "PICK: " + info.pick;
-      if (pickEl.textContent !== pText) pickEl.textContent = pText;
-    }
-
-    var fareEl = document.getElementById("bpFareAmount");
-    var deltaEl = document.getElementById("bpTargetDelta");
-    if (fareEl && info.fare !== null) {
-      var formattedFare = "CA$" + Math.round(info.fare).toLocaleString();
-      if (fareEl.textContent !== formattedFare) fareEl.textContent = formattedFare;
-
-      if (deltaEl) {
-        var diff = Math.round(info.fare) - budget;
-        var deltaText = diff <= 0
-          ? ("CA$" + Math.abs(diff).toLocaleString() + " UNDER CA$" + budget.toLocaleString() + " TARGET")
-          : ("+CA$" + diff.toLocaleString() + " OVER CA$" + budget.toLocaleString() + " TARGET");
-        if (deltaEl.textContent !== deltaText) deltaEl.textContent = deltaText;
-      }
-    } else if (deltaEl) {
-      var baseDelta = "TARGET BUDGET: CA$" + budget.toLocaleString();
-      if (deltaEl.textContent !== baseDelta) deltaEl.textContent = baseDelta;
-    }
-  }
-
-  document.addEventListener("input", renderBoardingPassSync, true);
-  document.addEventListener("change", renderBoardingPassSync, true);
-  window.addEventListener("load", renderBoardingPassSync);
-  setTimeout(renderBoardingPassSync, 250);
-  setInterval(renderBoardingPassSync, 2000);
-})();
-</script>
-<script id="modern-2027-js">
+<script id="ranchi-fare-2027-js">
 (function () {
   var backdrop = document.getElementById("fareDrawerBackdrop");
   var drawer = document.getElementById("fareDrawer");
@@ -1654,6 +1304,7 @@ Dates, Passengers, Hub &amp; Budget</div>
     backdrop.classList.remove("open");
     drawer.setAttribute("aria-hidden", "true");
   }
+
   if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
   if (backdrop) backdrop.addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
@@ -1664,18 +1315,62 @@ Dates, Passengers, Hub &amp; Budget</div>
       var t = (el.textContent || "").trim();
       return (t.includes("Target: YYZ") || t.includes("LIVE Target: YYZ")) && el.children.length <= 2;
     });
-    return hit ? hit.textContent.trim() : "Run a live check to generate the handoff brief.";
+    return hit ? hit.textContent.trim() : "Run a check to generate the consolidator handoff brief.";
+  }
+
+  function syncHeroAndBar() {
+    var ticket = document.getElementById("bpHeroTicket");
+    var budgetEl = document.querySelector('input[id*="budget" i], input[name*="budget" i]');
+    var budget = budgetEl && Number(budgetEl.value) >= 100 ? Math.round(Number(budgetEl.value)) : 5400;
+
+    var text = document.body ? document.body.innerText : "";
+    var verdictMatch = text.match(/Agent Verdict\s+(HOLD & VERIFY|BUY|HOLD|WAIT)/i) || text.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
+    var verdict = verdictMatch ? verdictMatch[1].toUpperCase() : "READY";
+    var gateMatch = text.match(/\(Gate:\s*([A-Z_]+)\)/);
+    var gate = gateMatch ? gateMatch[1] : "LIVE";
+    var hubMatch = text.match(/Top Pick\s+([A-Z]{3})\s*\(([^)]+)\)/i);
+    var fareMatch = text.match(/Effective Cost \(Bags Incl\.\)\s*CA\$([0-9,]+)/i);
+
+    if (ticket) ticket.setAttribute("data-verdict", verdict);
+    var stampEl = document.getElementById("bpVerdictStamp");
+    if (stampEl) stampEl.textContent = verdict;
+
+    var gateEl = document.getElementById("bpGatePill");
+    if (gateEl) gateEl.textContent = "GATE: " + gate;
+
+    var pickEl = document.getElementById("bpPickPill");
+    if (pickEl && hubMatch) pickEl.textContent = "PICK: " + hubMatch[1] + " · " + hubMatch[2];
+
+    var fareEl = document.getElementById("bpFareAmount");
+    var deltaEl = document.getElementById("bpTargetDelta");
+    var fareStr = "--";
+    if (fareMatch) {
+      var fareNum = Number(fareMatch[1].replace(/,/g, ""));
+      fareStr = "CA$" + fareNum.toLocaleString();
+      if (fareEl) fareEl.textContent = fareStr;
+      if (deltaEl) {
+        var diff = fareNum - budget;
+        deltaEl.textContent = diff <= 0
+          ? ("CA$" + Math.abs(diff).toLocaleString() + " UNDER CA$" + budget.toLocaleString() + " TARGET")
+          : ("+CA$" + diff.toLocaleString() + " OVER CA$" + budget.toLocaleString() + " TARGET");
+      }
+    }
+
+    var sfFare = document.getElementById("sfFare");
+    var sfVerdict = document.getElementById("sfVerdict");
+    if (sfFare) sfFare.textContent = "All-in: " + fareStr;
+    if (sfVerdict) sfVerdict.textContent = "Verdict: " + verdict;
   }
 
   if (openBtn) {
     openBtn.addEventListener("click", function () {
-      var brief = getBriefText();
+      syncHeroAndBar();
       var pick = document.getElementById("bpPickPill");
       var fare = document.getElementById("bpFareAmount");
       document.getElementById("fdTitle").textContent = "Agent Brief & Top Pick";
       document.getElementById("fdOption").textContent = pick ? pick.textContent : "Top Hub Route";
       document.getElementById("fdCost").textContent = fare ? fare.textContent : "--";
-      document.getElementById("fdBrief").textContent = brief;
+      document.getElementById("fdBrief").textContent = getBriefText();
       openDrawer();
     });
   }
@@ -1686,38 +1381,45 @@ Dates, Passengers, Hub &amp; Budget</div>
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(function () {
           copyBtn.textContent = "Copied!";
-          setTimeout(function () { copyBtn.textContent = "Copy Brief"; }, 1400);
+          setTimeout(function () { copyBtn.textContent = "Copy Brief"; }, 1300);
         });
       }
     });
   }
 
-  // Click any table row to inspect it in the slide-over drawer
   document.addEventListener("click", function (e) {
     var row = e.target.closest ? e.target.closest("table tbody tr") : null;
-    if (!row) return;
-    var cells = Array.from(row.querySelectorAll("td")).map(function (c) { return c.textContent.trim(); });
-    if (cells.length < 7) return;
-    document.getElementById("fdTitle").textContent = cells[1] + " (" + cells[2] + ")";
-    document.getElementById("fdOption").textContent = cells[0] + " · " + cells[1] + " via " + cells[2];
-    document.getElementById("fdCarriers").textContent = cells[4] + " (" + cells[3] + ")";
-    document.getElementById("fdBuffers").textContent = cells[5];
-    document.getElementById("fdCost").textContent = cells[6];
-    document.getElementById("fdBrief").textContent = getBriefText();
-    openDrawer();
+    if (row) {
+      var cells = Array.from(row.querySelectorAll("td")).map(function (c) { return c.textContent.trim(); });
+      if (cells.length >= 7) {
+        document.getElementById("fdTitle").textContent = cells[1] + " (" + cells[2] + ")";
+        document.getElementById("fdOption").textContent = cells[0] + " · " + cells[1] + " via " + cells[2];
+        document.getElementById("fdCarriers").textContent = cells[4] + " (" + cells[3] + ")";
+        document.getElementById("fdBuffers").textContent = cells[5];
+        document.getElementById("fdCost").textContent = cells[6];
+        document.getElementById("fdBrief").textContent = getBriefText();
+        openDrawer();
+      }
+    }
+    setTimeout(syncHeroAndBar, 300);
   });
 
-  function syncBar() {
-    var f = document.getElementById("bpFareAmount");
-    var v = document.getElementById("bpVerdictStamp");
-    var sfFare = document.getElementById("sfFare");
-    var sfVerdict = document.getElementById("sfVerdict");
-    if (sfFare && f) sfFare.textContent = "All-in: " + f.textContent;
-    if (sfVerdict && v) sfVerdict.textContent = "Verdict: " + v.textContent;
+  // Also sync after any fetch completes (e.g., Run AI Check on My Dates)
+  var origFetch = window.fetch;
+  if (origFetch) {
+    window.fetch = function () {
+      return origFetch.apply(this, arguments).then(function (res) {
+        setTimeout(syncHeroAndBar, 400);
+        return res;
+      });
+    };
   }
-  window.addEventListener("load", syncBar);
-  setTimeout(syncBar, 350);
-  setInterval(syncBar, 2000);
+
+  document.addEventListener("change", syncHeroAndBar, true);
+  window.addEventListener("load", function () {
+    syncHeroAndBar();
+    setTimeout(syncHeroAndBar, 500);
+  });
 })();
 </script>
 </body>
