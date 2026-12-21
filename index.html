@@ -928,9 +928,30 @@
 <body>
   <main class="shell">
     <header class="topbar">
+      <div class="hero-logo-badge" id="heroLogoBadge" aria-label="YYZ to IXR Animated Flight Logo">
+      <svg class="logo-svg" viewBox="0 0 48 48" width="42" height="42">
+        <defs>
+          <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#111315"/>
+            <stop offset="100%" stop-color="#1E293B"/>
+          </linearGradient>
+        </defs>
+        <circle cx="24" cy="24" r="21" fill="url(#logoBg)" stroke="#FFCC00" stroke-width="2.5"/>
+        <circle class="logo-radar-ring" cx="24" cy="24" r="15" fill="none" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <path class="logo-arc-trail" d="M11 31 Q24 11 37 23" fill="none" stroke="#FFCC00" stroke-width="1.8" stroke-dasharray="3 3"/>
+        <g class="logo-plane-mover">
+          <path d="M15 25.5 L21.5 23.5 L27 15 L29.2 15.7 L26.3 23.5 L33.5 23.5 L36 20.3 L38 20.7 L36.4 24.8 L38 28.9 L36 29.3 L33.5 26.1 L26.3 26.1 L29.2 33.9 L27 34.6 L21.5 26.1 L15 25.5 Z" fill="#FFCC00"/>
+        </g>
+        <circle class="logo-beacon-dot" cx="37" cy="23" r="3.4" fill="#C8102E" stroke="#FFF" stroke-width="1"/>
+      </svg>
+      <div class="logo-text-stack">
+        <span class="logo-route">YYZ <span class="logo-arrow">&rarr;</span> IXR</span>
+        <span class="logo-sub">SPLIT-HUB RADAR</span>
+      </div>
+    </div>
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0306</span>
+        <span id="uiVer">UI v2026.12.21-0308</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -1401,7 +1422,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0306${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0308${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
@@ -1732,6 +1753,95 @@
     .logo-ring, .logo-plane, .logo-beacon { animation: none !important; }
   }
 
+</style>
+<style id="animated-brand-logo-style">
+  .hero-logo-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 5px 14px 5px 6px !important;
+    background: #111315 !important;
+    color: #F4F1EA !important;
+    border: 2px solid var(--ink, #111315) !important;
+    border-radius: 999px !important;
+    box-shadow: 3px 3px 0 var(--ink, #111315) !important;
+    flex: 0 0 auto !important;
+    z-index: 5 !important;
+  }
+  .logo-svg {
+    width: 42px !important;
+    height: 42px !important;
+    display: block !important;
+    flex: 0 0 auto !important;
+  }
+  .logo-text-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    line-height: 1.15 !important;
+  }
+  .logo-route {
+    font-family: var(--mono, monospace) !important;
+    font-size: 0.84rem !important;
+    font-weight: 900 !important;
+    color: #F4F1EA !important;
+    letter-spacing: 0.04em !important;
+  }
+  .logo-arrow {
+    display: inline-block !important;
+    color: #FFCC00 !important;
+    animation: logoArrowHop 1.4s ease-in-out infinite !important;
+  }
+  .logo-sub {
+    font-family: var(--mono, monospace) !important;
+    font-size: 0.58rem !important;
+    font-weight: 800 !important;
+    color: #38BDF8 !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  @keyframes logoRadarSpin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes logoTrailDash {
+    to { stroke-dashoffset: -18; }
+  }
+  @keyframes logoPlaneFly {
+    0%, 100% { transform: translate(-2px, 1.5px) rotate(-6deg); }
+    50% { transform: translate(2.5px, -1.5px) rotate(5deg); }
+  }
+  @keyframes logoBeaconBlink {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.45; }
+  }
+  @keyframes logoArrowHop {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(3px); }
+  }
+
+  .logo-radar-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logoRadarSpin 7s linear infinite !important;
+  }
+  .logo-arc-trail {
+    animation: logoTrailDash 1.2s linear infinite !important;
+  }
+  .logo-plane-mover {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logoPlaneFly 2.2s ease-in-out infinite !important;
+  }
+  .logo-beacon-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: logoBeaconBlink 1.5s ease-in-out infinite !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-radar-ring, .logo-arc-trail, .logo-plane-mover, .logo-beacon-dot, .logo-arrow {
+      animation: none !important;
+    }
+  }
 </style>
 </body>
 </html>
