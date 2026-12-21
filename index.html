@@ -730,9 +730,9 @@
             <span class="logo-sub">SPLIT-HUB RADAR</span>
           </div>
         </div>
-        <span class="ver-pill">UI v2026.12.21-0402</span>
+        <span class="ver-pill">UI v2026.12.21-0406</span>
       </div>
-      <span class="status-pill" id="apiStatus">Baseline Preview &middot; Ready for Live Check</span>
+      <span class="status-pill" id="apiStatus">Live Engine Ready</span>
     </header>
 
     <!-- Live Marquee -->
@@ -755,21 +755,21 @@
     <!-- Highlighted "What This Tool Does" -->
     <section class="wtd-box" aria-label="What this tool does">
       <div class="wtd-top">
-        <span class="wtd-tag">WHAT THIS TOOL DOES</span>
-        <span class="wtd-lead">Finds the lowest-risk all-in CAD split-hub route from <b>Toronto (YYZ)</b> to <b>Ranchi (IXR)</b> for <b>2 Adults + 1 Child</b></span>
+        <span class="wtd-tag">WHY NOT EXPEDIA OR GOOGLE FLIGHTS?</span>
+        <span class="wtd-lead">Built specifically for <b>YYZ &rarr; IXR</b> split-hubs (<b>2 Adults + 1 Child</b>) where Expedia &amp; Google Flights miss custom 2-leg pairings, family bag math &amp; transfer risk</span>
       </div>
       <div class="wtd-grid">
         <div class="wtd-item">
-          <b>1. Split-Hub + Baggage Math</b>
-          <span>Pairs long-haul flights into <b>DEL / CCU / BLR</b> with domestic <b>IXR</b> legs and prices 3-passenger baggage upfront in CAD.</span>
+          <b>1. Split-Hub + 3-Pax CAD Baggage</b>
+          <span>Expedia/Google treat split international + domestic <b>IXR</b> legs loosely; this pairs <b>DEL / CCU / BLR + IXR</b> and prices 3-pax checked bags upfront in CAD.</span>
         </div>
         <div class="wtd-item">
-          <b>2. Green / Red Month Signals</b>
-          <span>Shows <b>Green</b> (cheapest/best) vs. <b>Red</b> (peak/costly) vs. <b>Amber</b> months with approximate CAD averages before generating your pass.</span>
+          <b>2. Green / Red Month + Avg CAD</b>
+          <span>Instead of raw fare grids alone, ranks months with <b>Green</b> (best), <b>Amber</b> (normal), and <b>Red</b> (peak) signals + typical CAD averages before you pick dates.</span>
         </div>
         <div class="wtd-item">
-          <b>3. 4-Week Scan &amp; AI Guardrails</b>
-          <span>Probes 4 weekly windows in parallel, checks <b>&ge;4h</b> transfer buffers, and flags <b>&ge;CA$150</b> date-shift savings + <b>DATA_DRIFT</b>.</span>
+          <b>3. 4-Week Scan &amp; &ge;4h / &ge;CA$150 Rules</b>
+          <span>Runs parallel 4-week SerpApi scans, enforces <b>&ge;4h</b> split-PNR transfer buffers, and flags <b>&ge;CA$150</b> date-shift gains + <b>DATA_DRIFT</b>.</span>
         </div>
       </div>
     </section>
@@ -1027,7 +1027,7 @@
         : `${fmtCad(diff)} over ${fmtCad(target)} target`;
       $("aiMetricBuffer").textContent = `${top.buffers} · Split-PNR guard`;
       $("aiMetricShift").textContent = spread >= 150
-        ? `Hub gap ${fmtCad(spread)} clears &ge;CA$150 rule`
+        ? `Hub gap ${fmtCad(spread)} clears ≥CA$150 rule`
         : `Rule: &ge;CA$150 savings to justify shift`;
     }
 
@@ -1134,7 +1134,7 @@
               return;
             }
           }
-          $("apiStatus").textContent = "Baseline Preview · Ready for Live Check";
+          $("apiStatus").textContent = "Live Engine Ready";
           renderAll({ depart: $("departInput").value, return: $("returnInput").value, source: "Baseline" }, BASELINE_ROWS);
         }
       } catch (err) {
