@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
-      <rect width="240" height="160" rx="14" fill="#111315"/>
-      <circle cx="190" cy="36" r="16" fill="#FFCC00"/>
-      <rect x="74" y="42" width="92" height="14" fill="#FFCC00"/>
-      <rect x="66" y="56" width="108" height="10" fill="#F4F1EA"/>
-      <path d="M74 66 L166 66 L166 144 L142 144 L142 104 C142 86 98 86 98 104 L98 144 L74 144 Z" fill="#F4F1EA"/>
-      <rect x="114" y="128" width="12" height="16" fill="#FFCC00"/>
-      <path d="M24 144 L216 144" stroke="#FFCC00" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyD" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1C1917"/><stop offset="55%" stop-color="#7C2D12"/><stop offset="100%" stop-color="#F59E0B"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="140" fill="url(#skyD)"/>
+      <circle cx="256" cy="40" r="18" fill="#FEF08A" opacity="0.9"/>
+      <!-- India Gate -->
+      <rect x="108" y="28" width="104" height="14" fill="#FFCC00"/>
+      <rect x="98" y="42" width="124" height="10" fill="#F8FAFC"/>
+      <path d="M108 52 L212 52 L212 134 L184 134 L184 90 C184 68 136 68 136 90 L136 134 L108 134 Z" fill="#FDE68A"/>
+      <rect x="152" y="116" width="16" height="18" fill="#EA580C"/>
+      <rect x="0" y="134" width="320" height="6" fill="#FFCC00"/>
     </svg>

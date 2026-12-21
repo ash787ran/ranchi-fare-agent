@@ -1,9 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
-      <rect width="240" height="160" rx="14" fill="#111315"/>
-      <circle cx="120" cy="42" r="18" fill="#FFCC00"/>
-      <path d="M20 120 L220 120" stroke="#F4F1EA" stroke-width="5"/>
-      <path d="M58 58 L58 144 M182 58 L182 144" stroke="#F4F1EA" stroke-width="7"/>
-      <path d="M22 120 L58 62 L120 92 L182 62 L218 120" fill="none" stroke="#FFCC00" stroke-width="3.5"/>
-      <path d="M58 62 L88 120 M182 62 L152 120 M120 92 L120 120 M88 77 L88 120 M152 77 L152 120" stroke="#F4F1EA" stroke-width="2"/>
-      <path d="M24 138 Q60 130 96 138 T168 138 T216 138" fill="none" stroke="#0F766E" stroke-width="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0F172A"/><stop offset="58%" stop-color="#134E4A"/><stop offset="100%" stop-color="#D97706"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="140" fill="url(#skyC)"/>
+      <circle cx="160" cy="48" r="22" fill="#FDE047" opacity="0.88"/>
+      <!-- Howrah Bridge -->
+      <path d="M10 106 L310 106" stroke="#F8FAFC" stroke-width="5"/>
+      <path d="M74 38 L74 128 M246 38 L246 128" stroke="#F8FAFC" stroke-width="8"/>
+      <path d="M16 106 L74 42 L160 76 L246 42 L304 106" fill="none" stroke="#FFCC00" stroke-width="4"/>
+      <path d="M74 42 L114 106 M246 42 L206 106 M160 76 L160 106 M114 59 L114 106 M206 59 L206 106" stroke="#E2E8F0" stroke-width="2"/>
+      <!-- Hooghly River -->
+      <rect x="0" y="118" width="320" height="22" fill="#0F766E"/>
+      <path d="M24 128 Q80 122 136 128 T248 128 T316 128" fill="none" stroke="#FFCC00" stroke-width="2.5" opacity="0.8"/>
     </svg>

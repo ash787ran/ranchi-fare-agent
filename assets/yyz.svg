@@ -1,13 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
-      <rect width="240" height="160" rx="14" fill="#111315"/>
-      <circle cx="192" cy="36" r="18" fill="#FFCC00"/>
-      <path d="M118 14 L122 14 L123 48 L117 48 Z" fill="#F4F1EA"/>
-      <ellipse cx="120" cy="54" rx="15" ry="6" fill="#FFCC00"/>
-      <ellipse cx="120" cy="62" rx="11" ry="4" fill="#F4F1EA"/>
-      <path d="M115 66 L125 66 L132 144 L108 144 Z" fill="#F4F1EA"/>
-      <path d="M24 144 L216 144" stroke="#FFCC00" stroke-width="3"/>
-      <rect x="42" y="108" width="24" height="36" fill="#2A2F36"/>
-      <rect x="72" y="96" width="20" height="48" fill="#2A2F36"/>
-      <rect x="148" y="102" width="22" height="42" fill="#2A2F36"/>
-      <rect x="176" y="116" width="26" height="28" fill="#2A2F36"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyY" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0B132B"/><stop offset="65%" stop-color="#1C2541"/><stop offset="100%" stop-color="#3A506B"/>
+        </linearGradient>
+        <radialGradient id="glowY" cx="78%" cy="28%" r="32%">
+          <stop offset="0%" stop-color="#FFCC00" stop-opacity="0.95"/><stop offset="100%" stop-color="#FFCC00" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="320" height="140" fill="url(#skyY)"/>
+      <circle cx="250" cy="38" r="46" fill="url(#glowY)"/>
+      <circle cx="250" cy="38" r="14" fill="#FFE066"/>
+      <g fill="#FFFFFF" opacity="0.55"><circle cx="42" cy="24" r="1.4"/><circle cx="96" cy="18" r="1.2"/><circle cx="195" cy="26" r="1.5"/><circle cx="290" cy="20" r="1.2"/></g>
+      <!-- Skyline -->
+      <path d="M0 140 L0 108 L26 108 L26 94 L52 94 L52 114 L78 114 L78 86 L104 86 L104 140 Z" fill="#111827"/>
+      <path d="M188 140 L188 98 L216 98 L216 88 L244 88 L244 106 L278 106 L278 96 L320 96 L320 140 Z" fill="#111827"/>
+      <!-- CN Tower -->
+      <rect x="158" y="10" width="4" height="32" fill="#F8FAFC"/>
+      <ellipse cx="160" cy="46" rx="18" ry="6" fill="#FFCC00"/>
+      <ellipse cx="160" cy="53" rx="12" ry="3.5" fill="#F8FAFC"/>
+      <path d="M155 56 L165 56 L173 140 L147 140 Z" fill="#E2E8F0"/>
+      <rect x="0" y="134" width="320" height="6" fill="#FFCC00"/>
     </svg>

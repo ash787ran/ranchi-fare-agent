@@ -481,63 +481,113 @@
       .marquee-track { animation: none; }
     }
 
-    /* Landmark Visual Flight-Path Strip */
-    .landmark-strip {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
+    /* Creative Midnight Flight-Path Radar Banner */
+    .flight-radar {
       margin: 14px 0 16px;
-      padding: 10px;
-      background: var(--paper);
-      border: 1.5px solid var(--ink);
-      border-radius: 10px;
+      background: #111315;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      color: #F4F1EA;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
     }
     @media (max-width: 640px) {
-      .landmark-strip { grid-template-columns: 1fr; }
-      .lm-connector { display: none; }
+      .flight-radar { grid-template-columns: 1fr; gap: 10px; }
+      .radar-arc { display: none; }
     }
-    .lm-node {
+    .radar-card {
+      background: #1C2026;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      overflow: hidden;
       display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
+      flex-direction: column;
     }
-    .lm-img {
-      width: 66px;
-      height: 44px;
+    .radar-card.active-hub {
+      border-color: var(--yellow);
+      box-shadow: 0 0 0 1px var(--yellow);
+    }
+    .radar-art {
+      width: 100%;
+      height: 62px;
+      display: block;
       object-fit: cover;
-      border-radius: 7px;
-      border: 1.5px solid var(--ink);
-      background: var(--ink);
-      flex: 0 0 auto;
     }
-    .lm-code { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; color: var(--ink); }
-    .lm-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lm-connector {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 900;
-      color: var(--ink);
-      background: var(--yellow);
-      border: 1.5px solid var(--ink);
-      border-radius: 999px;
-      padding: 2px 8px;
-    }
-    .hub-head-row {
+    .radar-meta {
+      padding: 7px 9px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: baseline;
+      gap: 6px;
     }
-    .hub-thumb {
-      width: 54px;
-      height: 36px;
-      border-radius: 6px;
-      border: 1.5px solid var(--ink);
+    .radar-code {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--yellow);
+      letter-spacing: 0.04em;
+    }
+    .radar-place {
+      font-size: 0.7rem;
+      color: #CBD5E1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radar-arc {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .radar-arc svg { width: 58px; height: 28px; overflow: visible; }
+    .radar-leg {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #94A3B8;
+      letter-spacing: 0.06em;
+    }
+    @keyframes planeGlide {
+      0%, 100% { transform: translateX(-4px); }
+      50% { transform: translateX(4px); }
+    }
+    .plane-icon { animation: planeGlide 2.4s ease-in-out infinite; }
+
+    /* Full-Bleed Travel-Poster Hub Cards */
+    .hub-card { padding: 0; overflow: hidden; }
+    .hub-banner {
+      position: relative;
+      height: 76px;
+      background: #111315;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .hub-banner img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      background: var(--ink);
+      display: block;
     }
+    .hub-badge {
+      position: absolute;
+      left: 10px;
+      bottom: 8px;
+      background: rgba(17, 19, 21, 0.88);
+      color: var(--yellow);
+      border: 1px solid var(--yellow);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+    }
+    .hub-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+
 
   </style>
 </head>
@@ -546,7 +596,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0236</span>
+        <span id="uiVer">UI v2026.12.21-0238</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -573,11 +623,28 @@
         </div>
         <h1 class="route-title">YYZ <span class="arrow">&rarr;</span> <span id="heroHub">CCU</span> <span class="arrow">&rarr;</span> IXR</h1>
         <p class="reason-line" id="heroReason">Pairs international hubs (DEL / CCU / BLR) with domestic IXR legs, includes 3-pax checked baggage in CAD, scores layover buffers, and flags DATA_DRIFT.</p>
-        <div class="landmark-strip" aria-label="Route landmarks">
-          <div class="lm-node">
-            <img class="lm-img" src="assets/yyz.png" alt="YYZ Toronto CN Tower" />
-            <div><div class="lm-code">YYZ &middot; Toronto</div><div class="lm-sub">CN Tower</div></div>
+        <div class="flight-radar" aria-label="Visual flight path">
+          <div class="radar-card">
+            <img class="radar-art" src="assets/yyz.svg" alt="YYZ Toronto CN Tower" />
+            <div class="radar-meta"><span class="radar-code">YYZ</span><span class="radar-place">CN Tower</span></div>
           </div>
+          <div class="radar-arc">
+            <svg viewBox="0 0 60 28"><path d="M2 22 Q30 2 58 22" fill="none" stroke="#FFCC00" stroke-width="2" stroke-dasharray="3 3"/><text class="plane-icon" x="24" y="13" font-size="11" fill="#F4F1EA">&#9992;</text></svg>
+            <span class="radar-leg">INTL</span>
+          </div>
+          <div class="radar-card active-hub">
+            <img class="radar-art" id="lmHubImg" src="assets/blr.svg" alt="India Hub Landmark" />
+            <div class="radar-meta"><span class="radar-code" id="lmHubCode">BLR</span><span class="radar-place" id="lmHubName">Vidhana Soudha</span></div>
+          </div>
+          <div class="radar-arc">
+            <svg viewBox="0 0 60 28"><path d="M2 22 Q30 2 58 22" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="3 3"/><text class="plane-icon" x="24" y="13" font-size="11" fill="#F4F1EA">&#9992;</text></svg>
+            <span class="radar-leg">DOM</span>
+          </div>
+          <div class="radar-card">
+            <img class="radar-art" src="assets/ixr.svg" alt="IXR Ranchi Hundru Falls" />
+            <div class="radar-meta"><span class="radar-code">IXR</span><span class="radar-place">Hundru Falls</span></div>
+          </div>
+        </div>
           <span class="lm-connector">&rarr;</span>
           <div class="lm-node">
             <img class="lm-img" id="lmHubImg" src="assets/blr.png" alt="India Hub Landmark" />
@@ -719,9 +786,9 @@
       }
 
       const HUB_LANDMARKS = {
-        BLR: { img: "assets/blr.png", city: "BLR · Bengaluru", name: "Vidhana Soudha" },
-        CCU: { img: "assets/ccu.png", city: "CCU · Kolkata", name: "Howrah Bridge" },
-        DEL: { img: "assets/del.png", city: "DEL · Delhi", name: "India Gate" }
+        BLR: { img: "assets/blr.svg", city: "BLR", name: "Vidhana Soudha" },
+        CCU: { img: "assets/ccu.svg", city: "CCU", name: "Howrah Bridge" },
+        DEL: { img: "assets/del.svg", city: "DEL", name: "India Gate" }
       };
 
       function renderAll(meta) {
@@ -757,11 +824,17 @@
         $("hubCards").innerHTML = ["CCU", "DEL", "BLR"].map((h) => {
           const r = byHub[h];
           const isWin = r && r.option === top.option;
+          const lm = HUB_LANDMARKS[h] || HUB_LANDMARKS.BLR;
           return `
             <div class="hub-card ${isWin ? "winner" : ""}">
-              <div class="hub-head-row"><div class="hub-k">Best via ${h} ${isWin ? "· TOP PICK" : ""}</div><img class="hub-thumb" src="${(HUB_LANDMARKS[h] || HUB_LANDMARKS.BLR).img}" alt="${h} landmark" /></div>
-              <div class="hub-price">${r ? fmtCad(r.cost) : "N/A"}</div>
-              <div class="hub-meta">${r ? `${r.option} · ${r.carriers}` : "No route returned"}</div>
+              <div class="hub-banner">
+                <img src="${lm.img}" alt="${h} ${lm.name}" />
+                <span class="hub-badge">${h} · ${lm.name}${isWin ? " ★ TOP PICK" : ""}</span>
+              </div>
+              <div class="hub-body">
+                <div class="hub-price">${r ? fmtCad(r.cost) : "N/A"}</div>
+                <div class="hub-meta">${r ? `${r.option} · ${r.carriers}` : "No route returned"}</div>
+              </div>
             </div>
           `;
         }).join("");
@@ -934,7 +1007,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0236${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0238${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();

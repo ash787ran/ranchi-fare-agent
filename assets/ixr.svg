@@ -1,10 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
-      <rect width="240" height="160" rx="14" fill="#111315"/>
-      <circle cx="52" cy="38" r="17" fill="#FFCC00"/>
-      <path d="M20 144 L20 92 L82 62 L116 78 L116 144 Z" fill="#2A2F36"/>
-      <path d="M138 144 L138 72 L176 54 L220 88 L220 144 Z" fill="#2A2F36"/>
-      <rect x="108" y="68" width="10" height="72" rx="4" fill="#38BDF8"/>
-      <rect x="122" y="74" width="12" height="66" rx="4" fill="#F4F1EA"/>
-      <ellipse cx="122" cy="140" rx="42" ry="8" fill="#0F766E"/>
-      <path d="M24 144 L216 144" stroke="#FFCC00" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyI" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#064E3B"/><stop offset="60%" stop-color="#0F766E"/><stop offset="100%" stop-color="#38BDF8"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="140" fill="url(#skyI)"/>
+      <circle cx="62" cy="36" r="18" fill="#FDE047"/>
+      <!-- Chota Nagpur Hills & Hundru Falls -->
+      <path d="M0 134 L0 74 L92 40 L146 64 L146 134 Z" fill="#1E293B"/>
+      <path d="M174 134 L174 56 L236 34 L320 76 L320 134 Z" fill="#0F172A"/>
+      <rect x="142" y="54" width="14" height="76" rx="6" fill="#E0F2FE"/>
+      <rect x="160" y="60" width="14" height="70" rx="6" fill="#7DD3FC"/>
+      <ellipse cx="160" cy="130" rx="68" ry="10" fill="#0284C7"/>
+      <rect x="0" y="134" width="320" height="6" fill="#FFCC00"/>
     </svg>

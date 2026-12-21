@@ -1,18 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
-      <rect width="240" height="160" rx="14" fill="#111315"/>
-      <circle cx="48" cy="36" r="16" fill="#FFCC00"/>
-      <path d="M98 76 C98 50 142 50 142 76 Z" fill="#FFCC00"/>
-      <rect x="118" y="42" width="4" height="14" fill="#F4F1EA"/>
-      <rect x="52" y="76" width="136" height="14" fill="#F4F1EA"/>
-      <rect x="38" y="90" width="164" height="54" fill="#2A2F36"/>
-      <g fill="#F4F1EA">
-        <rect x="50" y="96" width="10" height="48"/>
-        <rect x="72" y="96" width="10" height="48"/>
-        <rect x="94" y="96" width="10" height="48"/>
-        <rect x="115" y="96" width="10" height="48"/>
-        <rect x="136" y="96" width="10" height="48"/>
-        <rect x="158" y="96" width="10" height="48"/>
-        <rect x="180" y="96" width="10" height="48"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyB" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E1B4B"/><stop offset="60%" stop-color="#312E81"/><stop offset="100%" stop-color="#C2410C"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="140" fill="url(#skyB)"/>
+      <circle cx="66" cy="42" r="18" fill="#FDE047" opacity="0.9"/>
+      <g fill="#FFFFFF" opacity="0.5"><circle cx="140" cy="20" r="1.4"/><circle cx="245" cy="24" r="1.5"/><circle cx="288" cy="36" r="1.1"/></g>
+      <!-- Vidhana Soudha -->
+      <path d="M134 62 C134 34 186 34 186 62 Z" fill="#FFCC00"/>
+      <rect x="158" y="24" width="4" height="14" fill="#F8FAFC"/>
+      <path d="M92 66 C92 50 118 50 118 66 Z M202 66 C202 50 228 50 228 66 Z" fill="#F59E0B"/>
+      <rect x="64" y="64" width="192" height="14" fill="#F8FAFC"/>
+      <rect x="44" y="78" width="232" height="56" fill="#1E293B"/>
+      <g fill="#F1F5F9">
+        <rect x="62" y="84" width="10" height="50"/><rect x="88" y="84" width="10" height="50"/>
+        <rect x="114" y="84" width="10" height="50"/><rect x="140" y="84" width="10" height="50"/>
+        <rect x="170" y="84" width="10" height="50"/><rect x="196" y="84" width="10" height="50"/>
+        <rect x="222" y="84" width="10" height="50"/><rect x="248" y="84" width="10" height="50"/>
       </g>
-      <path d="M24 144 L216 144" stroke="#FFCC00" stroke-width="3"/>
+      <rect x="0" y="134" width="320" height="6" fill="#FFCC00"/>
     </svg>
