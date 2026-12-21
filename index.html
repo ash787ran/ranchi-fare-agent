@@ -433,6 +433,112 @@
     }
     .scan-banner.show { display: block; }
 
+  
+    /* Black Live Marquee Ticker */
+    .marquee-bar {
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      box-shadow: 4px 4px 0 rgba(17, 19, 21, 0.14);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .marquee-label {
+      flex: 0 0 auto;
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-right: 2px solid var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 2;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: ranchiScroll 26s linear infinite;
+    }
+    .marquee-bar:hover .marquee-track { animation-play-state: paused; }
+    .marquee-item {
+      padding: 9px 22px;
+      white-space: nowrap;
+      color: var(--paper);
+    }
+    .marquee-item b { color: var(--yellow); }
+    @keyframes ranchiScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track { animation: none; }
+    }
+
+    /* Landmark Visual Flight-Path Strip */
+    .landmark-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 16px;
+      padding: 10px;
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+    }
+    @media (max-width: 640px) {
+      .landmark-strip { grid-template-columns: 1fr; }
+      .lm-connector { display: none; }
+    }
+    .lm-node {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .lm-img {
+      width: 66px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      flex: 0 0 auto;
+    }
+    .lm-code { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; color: var(--ink); }
+    .lm-sub { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lm-connector {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--yellow);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .hub-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hub-thumb {
+      width: 54px;
+      height: 36px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      object-fit: cover;
+      background: var(--ink);
+    }
+
   </style>
 </head>
 <body>
@@ -440,10 +546,24 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0229</span>
+        <span id="uiVer">UI v2026.12.21-0236</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
+
+    <div class="marquee-bar" aria-label="Live engine capabilities">
+      <span class="marquee-label"><span class="live-dot"></span> LIVE ENGINE</span>
+      <div class="marquee-track">
+        <span class="marquee-item"><b>2-LEG SPLIT-HUBS:</b> PAIRS YYZ &rarr; DEL / CCU / BLR + IXR</span>
+        <span class="marquee-item"><b>ALL-IN CAD MATH:</b> 3-PAX CHECKED BAGGAGE INCLUDED UPFRONT</span>
+        <span class="marquee-item"><b>4-WEEK MONTH SCAN:</b> PARALLEL SERPAPI PROBE FINDS CHEAPEST WINDOW</span>
+        <span class="marquee-item"><b>BUFFER &amp; DRIFT GUARD:</b> SCORES SELF-TRANSFERS &amp; FLAGS DATA_DRIFT</span>
+        <span class="marquee-item"><b>2-LEG SPLIT-HUBS:</b> PAIRS YYZ &rarr; DEL / CCU / BLR + IXR</span>
+        <span class="marquee-item"><b>ALL-IN CAD MATH:</b> 3-PAX CHECKED BAGGAGE INCLUDED UPFRONT</span>
+        <span class="marquee-item"><b>4-WEEK MONTH SCAN:</b> PARALLEL SERPAPI PROBE FINDS CHEAPEST WINDOW</span>
+        <span class="marquee-item"><b>BUFFER &amp; DRIFT GUARD:</b> SCORES SELF-TRANSFERS &amp; FLAGS DATA_DRIFT</span>
+      </div>
+    </div>
 
     <section class="ticket" id="heroTicket" data-verdict="BUY">
       <div class="t-main">
@@ -453,6 +573,22 @@
         </div>
         <h1 class="route-title">YYZ <span class="arrow">&rarr;</span> <span id="heroHub">CCU</span> <span class="arrow">&rarr;</span> IXR</h1>
         <p class="reason-line" id="heroReason">Pairs international hubs (DEL / CCU / BLR) with domestic IXR legs, includes 3-pax checked baggage in CAD, scores layover buffers, and flags DATA_DRIFT.</p>
+        <div class="landmark-strip" aria-label="Route landmarks">
+          <div class="lm-node">
+            <img class="lm-img" src="assets/yyz.png" alt="YYZ Toronto CN Tower" />
+            <div><div class="lm-code">YYZ &middot; Toronto</div><div class="lm-sub">CN Tower</div></div>
+          </div>
+          <span class="lm-connector">&rarr;</span>
+          <div class="lm-node">
+            <img class="lm-img" id="lmHubImg" src="assets/blr.png" alt="India Hub Landmark" />
+            <div><div class="lm-code" id="lmHubCode">BLR &middot; Bengaluru</div><div class="lm-sub" id="lmHubName">Vidhana Soudha</div></div>
+          </div>
+          <span class="lm-connector">&rarr;</span>
+          <div class="lm-node">
+            <img class="lm-img" src="assets/ixr.png" alt="IXR Ranchi Hundru Falls" />
+            <div><div class="lm-code">IXR &middot; Ranchi</div><div class="lm-sub">Hundru Falls</div></div>
+          </div>
+        </div>
         <div class="meta-pills">
           <span class="meta-pill" id="pillPick">PICK: BLR-SPLIT-KL-6E</span>
           <span class="meta-pill" id="pillGate">GATE: LIVE</span>
@@ -582,6 +718,12 @@
         `).join("");
       }
 
+      const HUB_LANDMARKS = {
+        BLR: { img: "assets/blr.png", city: "BLR · Bengaluru", name: "Vidhana Soudha" },
+        CCU: { img: "assets/ccu.png", city: "CCU · Kolkata", name: "Howrah Bridge" },
+        DEL: { img: "assets/del.png", city: "DEL · Delhi", name: "India Gate" }
+      };
+
       function renderAll(meta) {
         const budget = Math.round(Number($("fBudget").value) || 5400);
         const top = currentRoutes[0] || { option: "--", hub: "CCU", carriers: "--", buffers: "--", cost: 0, score: 0 };
@@ -590,6 +732,10 @@
 
         $("heroTicket").setAttribute("data-verdict", verdict);
         $("heroHub").textContent = top.hub;
+        const lm = HUB_LANDMARKS[top.hub] || HUB_LANDMARKS.BLR;
+        if ($("lmHubImg")) $("lmHubImg").src = lm.img;
+        if ($("lmHubCode")) $("lmHubCode").textContent = lm.city;
+        if ($("lmHubName")) $("lmHubName").textContent = lm.name;
         $("heroVerdict").textContent = verdict;
         $("heroFare").textContent = fmtCad(top.cost);
         $("pillPick").textContent = "PICK: " + top.hub + " · " + top.option;
@@ -613,7 +759,7 @@
           const isWin = r && r.option === top.option;
           return `
             <div class="hub-card ${isWin ? "winner" : ""}">
-              <div class="hub-k">Best via ${h} ${isWin ? "· TOP PICK" : ""}</div>
+              <div class="hub-head-row"><div class="hub-k">Best via ${h} ${isWin ? "· TOP PICK" : ""}</div><img class="hub-thumb" src="${(HUB_LANDMARKS[h] || HUB_LANDMARKS.BLR).img}" alt="${h} landmark" /></div>
               <div class="hub-price">${r ? fmtCad(r.cost) : "N/A"}</div>
               <div class="hub-meta">${r ? `${r.option} · ${r.carriers}` : "No route returned"}</div>
             </div>
@@ -788,7 +934,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0229${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0236${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
