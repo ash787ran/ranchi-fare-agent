@@ -92,6 +92,7 @@ def compute_risk_penalty(out_buf: float, ret_buf: float, hub: str) -> float:
     if ret_buf < RETURN_MIN_BUFFER_HRS:
         penalty += (RETURN_MIN_BUFFER_HRS - ret_buf) * 220.0
     if hub == "DEL":
+        destination = (params.get("destination", [""])[0] or "").strip().upper()
         penalty += 65.0  # Terminal transfer / congestion friction buffer
     return round(penalty, 2)
 
