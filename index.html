@@ -698,7 +698,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0044</span>
+        <span class="ver-pill">UI v2026.12.21-0041</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -713,23 +713,52 @@
         <img src="assets/why-this-tool.png" alt="Why this Sasta rasta, apna ghar beats Expedia and Google Flights" style="width:100%; max-height:175px; object-fit:cover; display:block;" />
       </div>
       <div class="why-grid">
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 18px 0;">
-  <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #4F46E5;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
-    <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#4F46E5;margin-bottom:6px;">1. MODULAR SPLIT-HUB</div>
-    <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">YYZ → Hub + Optional City</div>
-    <div style="font-size:12.5px;color:#475569;line-height:1.45;">Upfront family bag math in CAD.<br>Expedia/Google miss custom splits.</div>
-  </div>
-  <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #0F766E;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
-    <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#0F766E;margin-bottom:6px;">2. GREEN / AMBER / RED MONTHS</div>
-    <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Best (~$4.6k) vs Peak (~$6.3k)</div>
-    <div style="font-size:12.5px;color:#475569;line-height:1.45;">4-week parallel SerpApi scan.<br>Spot cheap windows fast.</div>
-  </div>
-  <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #334155;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
-    <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#334155;margin-bottom:6px;">3. ≥4H BUFFER &amp; ≥CA$150</div>
-    <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Split-PNR layover protection</div>
-    <div style="font-size:12.5px;color:#475569;line-height:1.45;">≥CA$150 date-shift savings.<br>DATA_DRIFT guard included.</div>
-  </div>
-</div>
+        <div class="why-node">
+          <div class="viz-bar">
+            <svg class="viz-svg" viewBox="0 0 260 62">
+              <circle cx="38" cy="31" r="16" fill="#FFFFFF" stroke="#0B1220" stroke-width="1.5" />
+              <text x="38" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0B1220">YYZ</text>
+              <line class="flow-dash" x1="58" y1="31" x2="110" y2="31" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="130" cy="31" r="16" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" />
+              <text x="130" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#4F46E5">HUB</text>
+              <line class="flow-dash" x1="150" y1="31" x2="202" y2="31" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="222" cy="31" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+              <text x="222" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">OPT</text>
+            </svg>
+          </div>
+          <b>1. Modular Split-Hub Topology</b>
+          <span>Query India gateways only, or add any optional final city code to attach domestic legs and checked baggage in CAD upfront.</span>
+        </div>
+
+        <div class="why-node">
+          <div class="viz-bar">
+            <svg class="viz-svg" viewBox="0 0 260 62">
+              <rect x="28" y="26" width="26" height="22" rx="5" fill="rgba(15,118,110,0.22)" stroke="#0F766E" stroke-width="1.2" />
+              <rect x="66" y="16" width="26" height="32" rx="5" fill="rgba(15,118,110,0.35)" stroke="#0F766E" stroke-width="1.2" />
+              <rect x="104" y="22" width="26" height="26" rx="5" fill="rgba(180,83,9,0.22)" stroke="#B45309" stroke-width="1.2" />
+              <rect x="142" y="20" width="26" height="28" rx="5" fill="rgba(180,83,9,0.30)" stroke="#B45309" stroke-width="1.2" />
+              <rect x="180" y="12" width="26" height="36" rx="5" fill="rgba(190,18,60,0.22)" stroke="#BE123C" stroke-width="1.2" />
+              <rect x="216" y="9" width="20" height="39" rx="5" fill="rgba(190,18,60,0.34)" stroke="#BE123C" stroke-width="1.2" />
+            </svg>
+          </div>
+          <b>2. Spectral Month Windows</b>
+          <span>Mineral jade (best), ochre (normal), and crimson (peak) signals surface typical CAD fare ranges across 6 months before you scan.</span>
+        </div>
+
+        <div class="why-node">
+          <div class="viz-bar">
+            <svg class="viz-svg" viewBox="0 0 260 62">
+              <path d="M24 42 L80 24 L136 34 L192 16 L236 26" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" />
+              <circle cx="80" cy="24" r="4.2" fill="#4F46E5" />
+              <circle cx="192" cy="16" r="4.8" fill="#0F766E" />
+              <text x="192" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">&ge;4H &middot; &ge;CA$150</text>
+              <text x="72" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#525B6B">DATA_DRIFT</text>
+            </svg>
+          </div>
+          <b>3. Guardrail Telemetry</b>
+          <span>4-week scans check &ge;4h split-PNR buffers, &ge;CA$150 date-shift savings, and DATA_DRIFT signals automatically.</span>
+        </div>
+      </div>
     </section>
 
     <!-- Command Deck -->
@@ -1258,5 +1287,47 @@ document.addEventListener('click', (e) => {
 });
 
 </script>
+
+<!-- RULE_CARD_FIX_START -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const allEls = Array.from(document.querySelectorAll("div, section, article"));
+  const target = allEls.find(el =>
+    el.children.length >= 2 &&
+    el.textContent.includes("SPLIT-HUB") &&
+    el.textContent.includes("DATA_DRIFT") &&
+    el.textContent.length < 700
+  );
+  if (!target) return;
+
+  // Replace only that 3-card block with clean Indigo / Teal / Slate cards
+  target.innerHTML = `
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #4F46E5;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#4F46E5;margin-bottom:6px;">1. SPLIT-HUB + CAD BAGS</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">YYZ → Hub + Optional City</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">Upfront family bag math in CAD.<br>Expedia/Google miss custom splits.</div>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #0F766E;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#0F766E;margin-bottom:6px;">2. GREEN / AMBER / RED MONTHS</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Best (~$4.6k) vs Peak (~$6.3k)</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">4-week parallel SerpApi scan.<br>Spot cheap windows fast.</div>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid rgba(15,23,42,0.12);border-top:3px solid #334155;border-radius:12px;padding:14px 16px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:#334155;margin-bottom:6px;">3. ≥4H BUFFER &amp; ≥CA$150</div>
+      <div style="font-size:14px;font-weight:600;color:#0F172A;margin-bottom:4px;">Split-PNR layover protection</div>
+      <div style="font-size:12.5px;color:#475569;line-height:1.45;">≥CA$150 date-shift savings.<br>DATA_DRIFT guard included.</div>
+    </div>
+  `;
+  target.style.display = "grid";
+  target.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+  target.style.gap = "14px";
+  target.style.margin = "16px 0";
+  target.style.border = "none";
+  target.style.padding = "0";
+  target.style.background = "transparent";
+});
+</script>
+<!-- RULE_CARD_FIX_END -->
+
 </body>
 </html>
