@@ -930,7 +930,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0304</span>
+        <span id="uiVer">UI v2026.12.21-0306</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -961,14 +961,7 @@
         <h1 class="route-title">YYZ <span class="arrow">&rarr;</span> <span id="heroHub">CCU</span> <span class="arrow">&rarr;</span> IXR</h1>
         <p class="reason-line" id="heroReason">Pairs international hubs (DEL / CCU / BLR) with domestic IXR legs, includes 3-pax checked baggage in CAD, scores layover buffers, and flags DATA_DRIFT.</p>
         
-        <div class="ai-predict-box" id="aiPredictBox">
-          <span class="ai-tag">AI FARE PREDICTION</span>
-          <span id="aiPredictText">Feb–Mar 2027 trend lowest (~CA$4.6k–$5.2k). Switch to <b>Month + Holidays (AI Scan)</b> and click <b>Scan Month &amp; Check</b> to probe 4 live weeks.</span>
-        </div>
-        <div class="route-strip" aria-label="Animated route path">
-          <div class="r-stop">
-            <img class="r-thumb" src="assets/yyz.svg" alt="YYZ Toronto" />
-            <div class="r-txt"><div class="r-code">YYZ</div><div class="r-place">CN Tower</div></div>
+        
           </div>
           <div class="r-link">
             <span class="r-plane">&#9992;</span>
@@ -1149,6 +1142,45 @@
         DEL: { img: "assets/del.svg", city: "DEL", name: "India Gate" }
       };
 
+      
+      function updateAiDeepVerdict(meta, top, sortedRows) {
+        const boxText = $("aiPredictText");
+        const mBud = $("aiMetricBudget");
+        const mBuf = $("aiMetricBuffer");
+        const mSea = $("aiMetricSeason");
+        if (!boxText || !top) return;
+
+        const target = Number(($("targetInput") && $("targetInput").value) || 5400);
+        const diff = Math.round(top.cost - target);
+        const second = sortedRows && sortedRows[1] ? sortedRows[1] : null;
+        const spread = second ? Math.round(second.cost - top.cost) : 0;
+        const verdictNow = diff <= 0 ? "STRONG BUY" : (diff <= 250 ? "BORDERLINE / WATCH" : "WAIT OR SHIFT DATES");
+
+        boxText.innerHTML = `<b>${verdictNow}:</b> <b>${top.option}</b> via <b>${top.hub}</b> (${top.carriers}) is <b>${fmtCad(top.cost)}</b> all-in for 2 ADT + 1 CHD.`;
+
+        if (mBud) {
+          const targetNote = diff <= 0
+            ? `${fmtCad(Math.abs(diff))} under ${fmtCad(target)} target`
+            : `${fmtCad(diff)} over ${fmtCad(target)} target`;
+          mBud.textContent = spread > 0
+            ? `${targetNote} · Beats next hub by ${fmtCad(spread)}`
+            : targetNote;
+        }
+
+        if (mBuf) {
+          const bufText = top.buffers || top.buffer || "Verify ≥4h hub buffer";
+          const driftFlag = top.drift || top.data_drift ? " · DATA_DRIFT flag" : " · Split-PNR check";
+          mBuf.textContent = `${bufText}${driftFlag}`;
+        }
+
+        if (mSea) {
+          const shiftOk = spread >= 150;
+          mSea.textContent = shiftOk
+            ? `Hub/date delta ${fmtCad(spread)} clears ≥CA$150 rule`
+            : `Rule: ≥CA$150 savings to justify shift · Try 4-wk scan`;
+        }
+      }
+
       function renderAll(meta) {
         const budget = Math.round(Number($("fBudget").value) || 5400);
         const top = currentRoutes[0] || { option: "--", hub: "CCU", carriers: "--", buffers: "--", cost: 0, score: 0 };
@@ -1157,6 +1189,7 @@
 
         $("heroTicket").setAttribute("data-verdict", verdict);
         $("heroHub").textContent = top.hub;
+        updateAiDeepVerdict(meta, top, sorted);
         const lm = HUB_LANDMARKS[top.hub] || HUB_LANDMARKS.BLR;
         if ($("lmHubImg")) $("lmHubImg").src = lm.img;
         if ($("lmHubCode")) $("lmHubCode").textContent = lm.city;
@@ -1368,7 +1401,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0304${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0306${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
@@ -1602,6 +1635,103 @@
   @media (prefers-reduced-motion: reduce) {
     .marquee-track, .r-link line, .r-link path, .r-plane { animation: none !important; }
   }
+
+  /* Animated Split-Hub Logo */
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .anim-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px 3px 4px;
+    background: #111315;
+    color: #F4F1EA;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .anim-logo svg { display: block; flex: 0 0 auto; }
+  .logo-wordmark {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #F4F1EA;
+  }
+  .logo-wordmark b { color: var(--yellow); margin: 0 2px; }
+  @keyframes logoSpin { to { transform: rotate(360deg); } }
+  @keyframes logoHover {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(1.5px, -1.5px) rotate(4deg); }
+  }
+  @keyframes logoPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(1.35); }
+  }
+  .logo-ring { transform-origin: 18px 18px; animation: logoSpin 9s linear infinite; }
+  .logo-plane { transform-origin: 20px 19px; animation: logoHover 2.4s ease-in-out infinite; }
+  .logo-beacon { transform-origin: 27px 9px; animation: logoPulse 1.5s ease-in-out infinite; }
+
+  /* AI Deep Verdict & Multi-Factor Analysis Card */
+  .ai-verdict-panel {
+    margin: 10px 0 12px;
+    padding: 10px 12px;
+    background: #111315;
+    color: #F4F1EA;
+    border: 1.5px solid var(--ink);
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ai-verdict-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+  }
+  .ai-verdict-headline b { color: var(--yellow); }
+  .ai-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 720px) {
+    .ai-metrics-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .ai-m-item {
+    background: #1C2026;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ai-m-item span {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #94A3B8;
+    letter-spacing: 0.05em;
+  }
+  .ai-m-item strong {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    line-height: 1.25;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-ring, .logo-plane, .logo-beacon { animation: none !important; }
+  }
+
 </style>
 </body>
 </html>
