@@ -239,12 +239,187 @@
     animation: radarBlink 1.6s ease-in-out infinite;
   }
 </style>
+<style id="showcase-hero-theme">
+  .hero-showcase {
+    max-width: 1180px;
+    margin: 18px auto 22px auto;
+    background: #111315;
+    color: #F4F1EA;
+    border: 2.5px solid #111315;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 7px 7px 0 #FFCC00;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+  .hero-top-stripe {
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #FFCC00,
+      #FFCC00 14px,
+      #111315 14px,
+      #111315 28px
+    );
+  }
+  .hero-inner {
+    padding: 26px 28px 22px 28px;
+  }
+  .hero-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hero-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #FFCC00;
+    color: #111315;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .hero-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #C8102E;
+    animation: heroPulse 1.1s ease-in-out infinite;
+  }
+  @keyframes heroPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(0.75); }
+  }
+  .hero-route-tag {
+    color: #C7C2B6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+  .hero-headline {
+    margin: 0 0 10px 0 !important;
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem) !important;
+    line-height: 1.05 !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.035em !important;
+    color: #FFFFFF !important;
+  }
+  .hero-headline .pop-yellow {
+    color: #FFCC00 !important;
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-underline-offset: 4px;
+  }
+  .hero-sub {
+    margin: 0 0 20px 0 !important;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: #E2DDD2 !important;
+    max-width: 760px;
+  }
+  .hero-edge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .hero-edge-card {
+    background: #1C1F24;
+    border: 1.5px solid #3A3F47;
+    border-left: 4px solid #FFCC00;
+    border-radius: 6px;
+    padding: 12px 14px;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .hero-edge-card:hover {
+    transform: translateY(-2px);
+    border-color: #FFCC00;
+  }
+  .hero-edge-title {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #FFCC00 !important;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+  .hero-edge-desc {
+    font-size: 0.84rem;
+    color: #F4F1EA !important;
+    line-height: 1.35;
+  }
+  .hero-marquee {
+    background: #FFCC00;
+    color: #111315;
+    border-top: 2px solid #111315;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 7px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 900;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .hero-marquee-track {
+    display: inline-block;
+    animation: heroScroll 26s linear infinite;
+  }
+  .hero-marquee:hover .hero-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes heroScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+</style>
 </head>
 <body>
+<div id="heroShowcaseBanner" class="hero-showcase">
+  <div class="hero-top-stripe"></div>
+  <div class="hero-inner">
+    <div class="hero-kicker-row">
+      <span class="hero-live-pill"><span class="hero-live-dot"></span> YYZ &rarr; IXR Live Engine</span>
+      <span class="hero-route-tag">DEL &middot; CCU &middot; BLR &middot; ALL-IN 3-PAX CAD</span>
+    </div>
+    <h2 class="hero-headline">Not Google Flights. Not Expedia.<br><span class="pop-yellow">Built to Beat OTAs.</span></h2>
+    <p class="hero-sub">Google Flights shows today&rsquo;s headline fare and leaves you guessing. This engine pairs 2-leg India hubs, adds checked bags for 2 Adults + 1 Child, scores transfer buffer risk, and stamps a clear <strong>BUY / WAIT</strong> verdict.</p>
+    <div class="hero-edge-grid">
+      <div class="hero-edge-card">
+        <div class="hero-edge-title">01 &middot; 2-LEG SPLIT HUBS</div>
+        <div class="hero-edge-desc">Unlocks YYZ&rarr;DEL/CCU/BLR + domestic legs OTAs bury or hide.</div>
+      </div>
+      <div class="hero-edge-card">
+        <div class="hero-edge-title">02 &middot; ALL-IN 3-PAX MATH</div>
+        <div class="hero-edge-desc">Bags included upfront in CAD against your CA$5,400 ceiling.</div>
+      </div>
+      <div class="hero-edge-card">
+        <div class="hero-edge-title">03 &middot; BUFFER RISK SCORE</div>
+        <div class="hero-edge-desc">Penalizes tight self-transfers instead of sorting only by price.</div>
+      </div>
+      <div class="hero-edge-card">
+        <div class="hero-edge-title">04 &middot; 1-CLICK AGENT BRIEF</div>
+        <div class="hero-edge-desc">Copy-ready handoff for VFR, NDC &amp; consolidator agents.</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-marquee">
+    <span class="hero-marquee-track">
+      &#9733; NO HIDDEN BAG TRAPS &nbsp;&bull;&nbsp; SPLIT-PNR HUB PAIRING &nbsp;&bull;&nbsp; TRANSFER BUFFER SCORING &nbsp;&bull;&nbsp; LIVE SERPAPI CHECKS &nbsp;&bull;&nbsp; BUY / HOLD / WAIT VERDICTS &nbsp;&bull;&nbsp; ZERO GENERIC OTA CLUTTER &nbsp;&bull;&nbsp;
+      &#9733; NO HIDDEN BAG TRAPS &nbsp;&bull;&nbsp; SPLIT-PNR HUB PAIRING &nbsp;&bull;&nbsp; TRANSFER BUFFER SCORING &nbsp;&bull;&nbsp; LIVE SERPAPI CHECKS &nbsp;&bull;&nbsp; BUY / HOLD / WAIT VERDICTS &nbsp;&bull;&nbsp; ZERO GENERIC OTA CLUTTER &nbsp;&bull;&nbsp;
+    </span>
+  </div>
+</div>
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0123</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0126</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
