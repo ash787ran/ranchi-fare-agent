@@ -505,6 +505,95 @@
 }
 
 </style>
+<style id="bp-ticker-2027-style">
+  @layer components {
+    .bp-ticker-wrap {
+      max-width: 1200px;
+      margin: 0 auto 18px;
+      padding: 0 20px;
+    }
+
+    .bp-ticker-bar {
+      display: flex;
+      align-items: center;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: 4px 4px 0 var(--yellow);
+      overflow: hidden;
+    }
+
+    .bp-ticker-badge {
+      flex: 0 0 auto;
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border-right: 2px solid var(--ink);
+      white-space: nowrap;
+    }
+
+    .bp-ticker-viewport {
+      overflow: hidden;
+      flex: 1 1 auto;
+      padding: 8px 0;
+    }
+
+    .bp-ticker-track {
+      display: inline-flex;
+      gap: 28px;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--paper);
+      animation: bpMarquee2027 28s linear infinite;
+    }
+
+    .bp-ticker-bar:hover .bp-ticker-track {
+      animation-play-state: paused;
+    }
+
+    .bp-ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bp-ticker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--yellow);
+      display: inline-block;
+    }
+
+    @keyframes bpMarquee2027 {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bp-ticker-track { animation: none; }
+    }
+
+    /* Crisp hub & form accents without breaking readability */
+    .bp-wrap + * input,
+    .bp-wrap + * select {
+      background: #FFFFFF !important;
+      color: #111315 !important;
+      border: 1.5px solid #111315 !important;
+      border-radius: 5px !important;
+      font-weight: 700 !important;
+    }
+  }
+</style>
 </head>
 <body>
 <div class="bp-wrap" id="bpHeroContainer">
@@ -526,6 +615,23 @@
         <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
       </div>
     </div>
+<div class="bp-ticker-wrap" id="bpTickerContainer">
+  <div class="bp-ticker-bar" role="region" aria-label="2027 Route Telemetry Ticker">
+    <div class="bp-ticker-badge">2027 LIVE FEED</div>
+    <div class="bp-ticker-viewport">
+      <div class="bp-ticker-track" id="bpTickerTrack">
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ROUTE: YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>PARTY: 2 ADULTS + 1 CHILD (ALL-IN BAGS)</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>BUFFER GUARD: OUTBOUND &amp; RETURN LAYOVER SCORING</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>DRIFT GATE: LIVE VS BASELINE VERIFICATION</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ROUTE: YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>PARTY: 2 ADULTS + 1 CHILD (ALL-IN BAGS)</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>BUFFER GUARD: OUTBOUND &amp; RETURN LAYOVER SCORING</span>
+        <span class="bp-ticker-item"><span class="bp-ticker-dot"></span>DRIFT GATE: LIVE VS BASELINE VERIFICATION</span>
+      </div>
+    </div>
+  </div>
+</div>
     <div class="bp-price-stub">
       <div class="bp-verdict-row">
         <span class="bp-eyebrow" style="margin:0;">Verdict</span>
@@ -561,7 +667,7 @@
 <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0148</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0152</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1113,7 +1219,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0148 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0152 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1405,6 +1511,39 @@ Dates, Passengers, Hub &amp; Budget</div>
   window.addEventListener("load", renderBoardingPassSync);
   setTimeout(renderBoardingPassSync, 250);
   setInterval(renderBoardingPassSync, 2000);
+})();
+</script>
+<script id="bp-ticker-sync">
+(function () {
+  function updateTicker() {
+    var track = document.getElementById("bpTickerTrack");
+    var pickEl = document.getElementById("bpPickPill");
+    var fareEl = document.getElementById("bpFareAmount");
+    var deltaEl = document.getElementById("bpTargetDelta");
+    var stampEl = document.getElementById("bpVerdictStamp");
+    if (!track) return;
+
+    var pick = pickEl ? pickEl.textContent : "PICK: CCU · CCU-I1D1";
+    var fare = fareEl ? fareEl.textContent : "CA$5,847";
+    var verdict = stampEl ? stampEl.textContent : "READY";
+    var delta = deltaEl ? deltaEl.textContent : "TARGET BUDGET: CA$5,400";
+
+    var chunk = [
+      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>' + pick + '</span>',
+      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>ALL-IN: ' + fare + '</span>',
+      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>VERDICT: ' + verdict + '</span>',
+      '<span class="bp-ticker-item"><span class="bp-ticker-dot"></span>' + delta + '</span>'
+    ].join("");
+
+    var full = chunk + chunk;
+    if (track.innerHTML !== full) {
+      track.innerHTML = full;
+    }
+  }
+
+  window.addEventListener("load", updateTicker);
+  setTimeout(updateTicker, 350);
+  setInterval(updateTicker, 2000);
 })();
 </script>
 </body>

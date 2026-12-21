@@ -304,3 +304,23 @@ def _round_and_dedupe_live(results):
         seen.add(key)
         cleaned.append(item)
     return cleaned
+
+
+def _sync_reason_rounding(payload):
+    try:
+        results = payload.get("live_results") or []
+        pick = payload.get("ai_pick") or {}
+        reason = pick.get("reason")
+        if results and isinstance(reason, str):
+            top_cost = results[0].get("effective_cost_cad")
+            if isinstance(top_cost, (int, float)):
+                top_int = round(top_cost)
+                def _repl(m):
+                    val = int(m.group(1).replace(",", ""))
+                    if abs(val - top_int) <= 1:
+                        return f"CA${top_int:,}"
+                    return m.group(0)
+                pick["reason"] = re.sub(r"CA\$([0-9,]+)", _repl, reason)
+    except Exception:
+        pass
+    return payload
