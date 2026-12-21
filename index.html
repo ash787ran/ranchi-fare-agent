@@ -116,12 +116,9 @@
   :root {
     --paper: #F4F1EA;
     --ink: #111315;
-    --ink-muted: #52565E;
+    --ink-muted: #4B5058;
     --rule: #D6D0C4;
     --signal-yellow: #FFCC00;
-    --signal-red: #C8102E;
-    --signal-green: #0F766E;
-    --signal-amber: #B45309;
     --card-bg: #FFFFFF;
   }
 
@@ -132,7 +129,6 @@
     letter-spacing: -0.01em;
   }
 
-  /* Crisp editorial typography & departure-board tabular numbers */
   h1, h2, h3, strong {
     color: var(--ink) !important;
     letter-spacing: -0.025em;
@@ -141,8 +137,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Flatten generic AI glowing dark cards into sharp boarding-pass sheets */
-  main, section, .card, .panel, [class*="card"], [class*="panel"] {
+  main, section, .card, .panel, [class*="card"]:not(.hero-edge-card), [class*="panel"] {
     background: var(--card-bg) !important;
     color: var(--ink) !important;
     border: 1.5px solid var(--ink) !important;
@@ -151,10 +146,6 @@
     background-image: none !important;
   }
 
-  /* Ensure nested text inside cards stays readable matte ink */
-  p, span, label, small, div, li, td, th {
-    color: inherit;
-  }
   label, small {
     color: var(--ink-muted) !important;
     text-transform: uppercase;
@@ -163,7 +154,6 @@
     font-weight: 700;
   }
 
-  /* Airport Departure Yellow primary CTA button */
   button, .btn-primary, [onclick*="runCustomAnalysis"] {
     background: var(--signal-yellow) !important;
     color: var(--ink) !important;
@@ -183,7 +173,6 @@
     box-shadow: 1px 1px 0 var(--ink) !important;
   }
 
-  /* Inputs & dropdowns */
   input, select {
     background: var(--paper) !important;
     color: var(--ink) !important;
@@ -192,7 +181,6 @@
     font-weight: 600;
   }
 
-  /* Departure board table */
   table {
     border-collapse: collapse !important;
     width: 100%;
@@ -217,7 +205,6 @@
     font-weight: 700;
   }
 
-  /* Build badge pill */
   #uiBuildBadge {
     background: var(--ink) !important;
     color: var(--signal-yellow) !important;
@@ -230,7 +217,6 @@
     letter-spacing: 0.03em;
   }
 
-  /* Live blinking radar dot & active pulse */
   @keyframes radarBlink {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.25; transform: scale(0.82); }
@@ -461,7 +447,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0136</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0138</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1013,7 +999,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0059 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0138 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1126,6 +1112,38 @@ Dates, Passengers, Hub &amp; Budget</div>
   }
 </style>
 <style id="elasticity-contrast-fix">
+  [class*="elasticity" i] *,
+  [class*="date-shift" i] *,
+  [class*="dateshift" i] *,
+  [id*="elasticity" i] *,
+  [id*="dateshift" i] * {
+    color: #111315 !important;
+  }
+  [class*="elasticity" i] > div > *,
+  [class*="elasticity" i] [class*="item" i],
+  [class*="elasticity" i] [class*="pill" i],
+  [class*="elasticity" i] [class*="chip" i],
+  [class*="elasticity" i] [class*="card" i],
+  [class*="date-shift" i] > div > * {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border: 1.5px solid #111315 !important;
+    opacity: 1 !important;
+  }
+</style>
+<style id="handoff-elasticity-contrast-fix">
+  [class*="handoff"] textarea,
+  [class*="handoff"] pre,
+  [class*="handoff"] code,
+  [class*="handoff"] div:not(:has(button)),
+  #handoffBrief,
+  #handoffText,
+  [id*="handoff" i]:not(button) {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border-color: #111315 !important;
+  }
+
   [class*="elasticity" i] *,
   [class*="date-shift" i] *,
   [class*="dateshift" i] *,

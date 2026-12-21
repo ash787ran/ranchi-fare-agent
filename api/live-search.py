@@ -257,7 +257,7 @@ class handler(BaseHTTPRequestHandler):
 
         body = json.dumps({
             "mode": mode,
-            "build_version": "v2026.12.21-0123",
+            "build_version": "v2026.12.21-0138",
             "query": {
                 "origin": "YYZ",
                 "destination": "IXR",
