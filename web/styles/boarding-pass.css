@@ -1,0 +1,277 @@
+@layer reset, tokens, layout, components, states;
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer tokens {
+  :root {
+    --paper: #F4F1EA;
+    --paper-card: #FFFFFF;
+    --paper-tint: #ECE7DC;
+    --ink: #111315;
+    --ink-soft: #4A4F57;
+    --rule: #C9C2B4;
+    --yellow: #FFCC00;
+    --red: #C8102E;
+    --green: #0F766E;
+    --amber: #B45309;
+    --shadow-hard: 5px 5px 0 #111315;
+    --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+@layer layout {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-display) !important;
+    line-height: 1.45;
+  }
+
+  .bp-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+}
+
+@layer components {
+  .bp-ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .bp-ticket {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bp-main-stub {
+    padding: 24px 26px;
+    border-right: 2px dashed var(--ink);
+    position: relative;
+  }
+
+  @media (max-width: 860px) {
+    .bp-main-stub {
+      border-right: none;
+      border-bottom: 2px dashed var(--ink);
+    }
+  }
+
+  .bp-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .bp-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--ink);
+    color: var(--yellow);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .bp-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: bpPulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes bpPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(0.75); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bp-live-dot { animation: none; }
+  }
+
+  .bp-route-line {
+    font-size: clamp(1.8rem, 3.8vw, 2.85rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--ink);
+    margin: 0 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-route-arrow {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    margin: 0 4px;
+  }
+
+  .bp-subline {
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+    max-width: 68ch;
+  }
+
+  .bp-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-pill {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 4px 9px;
+  }
+
+  .bp-pill strong {
+    color: var(--ink);
+  }
+
+  .bp-price-stub {
+    padding: 24px 22px;
+    background: var(--paper-tint);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .bp-verdict-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bp-stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    transform: rotate(-2deg);
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .bp-fare-big {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-fare-sub {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-delta {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-why-not-ota {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .bp-edge {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-left: 4px solid var(--ink);
+    border-radius: 6px;
+    padding: 10px 13px;
+  }
+
+  .bp-edge[data-accent="yellow"] { border-left-color: var(--yellow); }
+  .bp-edge[data-accent="teal"]   { border-left-color: var(--green); }
+  .bp-edge[data-accent="amber"]  { border-left-color: var(--amber); }
+  .bp-edge[data-accent="red"]    { border-left-color: var(--red); }
+
+  .bp-edge-k {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 3px;
+  }
+
+  .bp-edge-v {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+@layer states {
+  .bp-ticket[data-verdict="BUY"] .bp-stamp {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .bp-ticket[data-verdict="WAIT"] .bp-stamp {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .bp-ticket[data-verdict^="HOLD"] .bp-stamp {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+}
