@@ -612,17 +612,21 @@
 
         const params = new URLSearchParams({
           depart: $("fDepart").value,
+          depart_date: $("fDepart").value,
+          return: $("fReturn").value,
           return_date: $("fReturn").value,
           adults: $("fAdults").value,
           children: $("fChildren").value,
           hub: $("fHub").value,
-          budget: $("fBudget").value
+          preferred_hub: $("fHub").value,
+          budget: $("fBudget").value,
+          target_budget: $("fBudget").value
         });
 
         try {
           const res = await fetch(`/api/live-search?${params.toString()}`);
           const data = await res.json();
-          const raw = data.live_results || data.options || data.routes || [];
+          const raw = data.live_results || data.options || data.ranked_options || data.routes || data.itineraries || [];
           if (raw.length) {
             currentRoutes = raw.map((r) => ({
               option: r.option_id || r.id || r.option || "LIVE",
