@@ -60,7 +60,7 @@
       mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
     }
 
-    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes orbitClockwise { to { transform: rotate(360deg); } }
     @keyframes dashFlow { to { stroke-dashoffset: -18; } }
     @keyframes pulseBeacon {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -80,6 +80,12 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      transition: filter 0.25s ease;
+    }
+    body.scanning .shell {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
     }
 
     .surface {
@@ -91,7 +97,7 @@
       box-shadow: 0 18px 42px rgba(11, 18, 32, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    /* Circle OS Scan Overlay */
+    /* Circle OS Scan Overlay (Blur + Clockwise Orbiting Plane) */
     .circle-os {
       position: fixed;
       inset: 0;
@@ -99,9 +105,9 @@
       display: none;
       align-items: center;
       justify-content: center;
-      background: rgba(243, 239, 230, 0.80);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(243, 239, 230, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
     .circle-os.active { display: flex; }
     .os-core {
@@ -113,15 +119,15 @@
       border-radius: 28px;
       background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--line-strong);
-      box-shadow: 0 24px 60px rgba(11, 18, 32, 0.15);
+      box-shadow: 0 24px 60px rgba(11, 18, 32, 0.16);
     }
-    .os-ring-svg { width: 136px; height: 136px; display: block; }
-    .os-cw { transform-box: fill-box; transform-origin: center; animation: orbitSpin 2.6s linear infinite; }
-    .os-ccw { transform-box: fill-box; transform-origin: center; animation: orbitSpin 4.2s linear infinite reverse; }
+    .os-ring-svg { width: 148px; height: 148px; display: block; }
+    .os-cw-outer { transform-box: fill-box; transform-origin: center; animation: orbitClockwise 2.8s linear infinite; }
+    .os-cw-plane { transform-box: fill-box; transform-origin: center; animation: orbitClockwise 2.2s linear infinite; }
     .os-label { font-family: var(--mono); font-size: 0.96rem; font-weight: 700; letter-spacing: 0.08em; color: var(--ink); }
     .os-sub { font-family: var(--mono); font-size: 0.84rem; color: var(--copper); font-weight: 600; }
 
-    /* Oversized Brand Header + 72px Animated Emblem */
+    /* Oversized Brand Header + 72px Clockwise Emblem */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -138,7 +144,7 @@
       color: var(--ink);
     }
     .logo-svg { width: 72px; height: 72px; display: block; flex: 0 0 auto; }
-    .orbit-ring { transform-box: fill-box; transform-origin: center; animation: orbitSpin 12s linear infinite; }
+    .orbit-ring { transform-box: fill-box; transform-origin: center; animation: orbitClockwise 12s linear infinite; }
     .beacon-dot { transform-box: fill-box; transform-origin: center; animation: pulseBeacon 2.2s ease-in-out infinite; }
     .logo-title {
       font-family: var(--display);
@@ -614,30 +620,34 @@
       .logo-svg { width: 58px; height: 58px; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .orbit-ring, .beacon-dot, .flow-dash, .live-dot, .route-arrow, .os-cw, .os-ccw { animation: none !important; }
+      .orbit-ring, .beacon-dot, .flow-dash, .live-dot, .route-arrow, .os-cw-outer, .os-cw-plane { animation: none !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Circle OS Overlay While Scanning / Checking -->
+  <!-- Circle OS Overlay: Blur + Clockwise Orbiting Plane While Scanning -->
   <div class="circle-os" id="circleOs" aria-live="polite" aria-hidden="true">
     <div class="os-core">
-      <svg class="os-ring-svg" viewBox="0 0 140 140">
-        <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(11,18,32,0.12)" stroke-width="3" />
-        <circle class="os-cw" cx="70" cy="70" r="60" fill="none" stroke="#D9480F" stroke-width="3.5" stroke-dasharray="42 28" stroke-linecap="round" />
-        <circle class="os-ccw" cx="70" cy="70" r="44" fill="none" stroke="#0F766E" stroke-width="3" stroke-dasharray="26 22" stroke-linecap="round" />
-        <circle cx="70" cy="70" r="24" fill="#FAF8F3" stroke="#0B1220" stroke-width="1.5" />
-        <text x="70" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0B1220">OS</text>
+      <svg class="os-ring-svg" viewBox="0 0 148 148">
+        <circle cx="74" cy="74" r="62" fill="none" stroke="rgba(11,18,32,0.14)" stroke-width="2.5" />
+        <circle class="os-cw-outer" cx="74" cy="74" r="62" fill="none" stroke="#0F766E" stroke-width="3" stroke-dasharray="36 24" stroke-linecap="round" />
+        <g class="os-cw-plane">
+          <circle cx="74" cy="74" r="46" fill="none" stroke="rgba(217,72,15,0.28)" stroke-width="1.5" stroke-dasharray="4 6" />
+          <!-- Plane at top of orbit moving clockwise (pointing right) -->
+          <path d="M68 26 L77 28 L75 30 L80 34 L77 35 L72 31 L69 34 L67 33 L70 29 Z" fill="#D9480F" />
+        </g>
+        <circle cx="74" cy="74" r="24" fill="#FAF8F3" stroke="#0B1220" stroke-width="1.5" />
+        <text x="74" y="78" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0B1220">OS</text>
       </svg>
-      <div class="os-label" id="osStatusText">CIRCLE OS · SCANNING</div>
-      <div class="os-sub" id="osDetailText">Evaluating split-hub math &amp; guardrails...</div>
+      <div class="os-label" id="osStatusText">CIRCLE OS &middot; SCANNING</div>
+      <div class="os-sub" id="osDetailText">Clockwise plane check &amp; split-hub rules...</div>
     </div>
   </div>
 
   <div class="topo"></div>
 
   <div class="shell">
-    <!-- Oversized Brand Header + 72px Animated Emblem -->
+    <!-- Oversized Brand Header + 72px Clockwise Emblem -->
     <header class="surface topbar">
       <a class="brand-logo" href="#top" aria-label="YYZ to India Aero Atlas">
         <svg class="logo-svg" viewBox="0 0 80 80">
@@ -655,7 +665,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0445</span>
+        <span class="ver-pill">UI v2026.12.21-0450</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -941,6 +951,7 @@
     function setCircleOs(show, label = "CIRCLE OS · SCANNING", detail = "") {
       const el = $("circleOs");
       if (!el) return;
+      document.body.classList.toggle("scanning", Boolean(show));
       el.classList.toggle("active", Boolean(show));
       el.setAttribute("aria-hidden", show ? "false" : "true");
       if (label && $("osStatusText")) $("osStatusText").textContent = label;
@@ -1118,7 +1129,7 @@
       setCircleOs(
         true,
         mode === "month" ? "CIRCLE OS · MONTH SCAN" : "CIRCLE OS · LIVE CHECK",
-        mode === "month" ? "Probing 4 weekly windows & CAD averages..." : "Evaluating international & domestic legs..."
+        mode === "month" ? "Clockwise plane probing 4 weekly windows..." : "Clockwise plane checking legs & buffers..."
       );
       try {
         if (mode === "month") {
