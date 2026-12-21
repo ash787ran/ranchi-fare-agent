@@ -142,6 +142,61 @@ def join_and_score_itineraries(
     return scored[:3]
 
 
+
+def generate_ai_pick(results: list, hub: str, depart: str, ret: str, pax_count: int) -> dict:
+    if not results:
+        return {"option_id": None, "verdict": "NO_DATA", "reason": "No live itineraries available to evaluate."}
+
+    top = results[0]
+    runner_up = results[1] if len(results) > 1 else None
+    diff = round(runner_up["score"] - top["score"], 2) if runner_up else 0.0
+
+    # Fallback analyst reasoning (zero cost, works without any LLM key)
+    fallback_reason = (
+        f"Pick {top['option_id']} ({top['carriers']}) at CA${top['effective_cost_cad']:,.0f} all-in "
+        f"with {top['outbound_buffer_hrs']}h outbound / {top['return_buffer_hrs']}h return buffers."
+    )
+    if runner_up:
+        fallback_reason += f" Beats {runner_up['option_id']} by CA${diff:,.0f} on risk-adjusted score."
+
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not gemini_key:
+        return {
+            "option_id": top["option_id"],
+            "verdict": "AI_RULE_ENGINE",
+            "reason": fallback_reason,
+            "confidence": "medium",
+        }
+
+    try:
+        prompt = (
+            f"You are a family travel analyst for {pax_count} passengers (YYZ->IXR, {depart} to {ret}). "
+            f"Pick the single best option from this JSON and explain why in 2 concise sentences, "
+            f"mentioning baggage, transfer risk, and cost difference. Data: {json.dumps(results[:3])}"
+        )
+        req_body = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}]
+        }).encode("utf-8")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
+        req = urllib.request.Request(url, data=req_body, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+            return {
+                "option_id": top["option_id"],
+                "verdict": "GEMINI_AI_PICK",
+                "reason": text,
+                "confidence": "high",
+            }
+    except Exception:
+        return {
+            "option_id": top["option_id"],
+            "verdict": "AI_RULE_ENGINE",
+            "reason": fallback_reason,
+            "confidence": "medium",
+        }
+
+
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -200,6 +255,7 @@ class handler(BaseHTTPRequestHandler):
                 "children": children,
             },
             "fx_to_cad": fx_rates,
+            "ai_pick": generate_ai_pick(results, hub, depart, ret, pax_count),
             "live_results": results,
         })
 

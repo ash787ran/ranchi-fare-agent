@@ -73,3 +73,9 @@ if "def parse_buffer_hrs" not in code:
 
 p.write_text(code, encoding="utf-8")
 print("Patched api/live-search.py")
+
+## 4. AI Pick Scoring Rules (Family Priority)
+- **Safety over pennies:** If Option A is `< CA$120` cheaper than Option B but has `< 4.0h` outbound buffer or `< 5.0h` return buffer, pick Option B.
+- **Hub tie-breaker:** Between `BLR`, `CCU`, and `DEL`, prefer `BLR` or `CCU` over `DEL` when within `CA$100` to avoid Delhi terminal transfer friction with a child and checked bags.
+- **Baggage reality:** Flag split-PNR domestic legs (IndiGo / Air India Express) when the international leg allows 2x23kg and domestic allows 15kg—always display all-in cost.
+- **Action signal:** Recommend `BUY` when below target budget, `HOLD & VERIFY` within +8%, and `WAIT` above +8%.
