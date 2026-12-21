@@ -452,10 +452,11 @@ Dates, Passengers, Hub &amp; Budget</div>
       let liveMode = "simulated_baseline";
       let liveItems = [];
       const badge = document.getElementById("modeBadge");
+      let livePayload = null;
       try {
         const res = await fetch(`/api/live-search?depart=${depart}&return=${ret}&adults=${adults}&children=${kids}&hub=${prefHub}`);
         if (res.ok) {
-          const livePayload = await res.json();
+          livePayload = await res.json();
           liveMode = livePayload.mode || "api_ok";
           liveItems = livePayload.live_results || [];
           if (badge) {
