@@ -489,7 +489,7 @@
             <span class="logo-tag">SPLIT-HUB FARE AGENT</span>
           </div>
         </a>
-        <span class="ver-pill">UI v2026.12.21-0433</span>
+        <span class="ver-pill">UI v2026.12.21-0435</span>
       </div>
       <span class="status-pill" id="apiStatus">Live Engine Ready</span>
     </header>
@@ -790,6 +790,10 @@
           // Keep international fare identical whether or not a domestic city is added
           const hubDelta = (info.intlBase - HUBS.BLR.intlBase);
           intlCost = Math.max(700, Math.round((overrideTotal * scale) + (hubDelta * scale)));
+          domCost = hasDest ? Math.round(info.domBase * scale) : 0;
+          total = intlCost + domCost;
+        } else if (!live) {
+          intlCost = Math.round(info.intlBase * scale);
           domCost = hasDest ? Math.round(info.domBase * scale) : 0;
           total = intlCost + domCost;
         } else {
