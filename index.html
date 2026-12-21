@@ -9,16 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ceramic: #F3EFE6;
-      --paper: #FAF8F3;
+      --ceramic: #F1F5F9;
+      --paper: #F8FAFC;
       --glass: rgba(255, 255, 255, 0.78);
       --glass-muted: rgba(235, 229, 217, 0.55);
       --line: rgba(11, 18, 32, 0.12);
       --line-strong: rgba(11, 18, 32, 0.24);
       --ink: #0B1220;
       --muted: #525B6B;
-      --copper: #D9480F;
-      --copper-soft: rgba(217, 72, 15, 0.10);
+      --copper: #4F46E5;
+      --copper-soft: rgba(79, 70, 229, 0.10);
       --jade: #0F766E;
       --jade-soft: rgba(15, 118, 110, 0.10);
       --ochre: #B45309;
@@ -39,7 +39,7 @@
       max-width: 100vw;
       overflow-x: hidden;
       background:
-        radial-gradient(900px 520px at 8% -6%, rgba(217, 72, 15, 0.09), transparent 62%),
+        radial-gradient(900px 520px at 8% -6%, rgba(79, 70, 229, 0.08), transparent 62%),
         radial-gradient(820px 540px at 96% 8%, rgba(15, 118, 110, 0.10), transparent 60%),
         var(--ceramic);
       color: var(--ink);
@@ -184,7 +184,7 @@
       padding: 5px 11px;
       border-radius: 999px;
       background: var(--copper-soft);
-      border: 1px solid rgba(217, 72, 15, 0.28);
+      border: 1px solid rgba(79, 70, 229, 0.28);
     }
     .why-sub { font-size: 0.98rem; color: var(--muted); }
     .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -252,7 +252,7 @@
     }
     .fields-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr)) auto;
+      grid-template-columns: 1.35fr 1.35fr 0.65fr 0.65fr 1.4fr 0.9fr 0.95fr auto;
       gap: 12px;
       padding: 18px 20px;
       align-items: end;
@@ -296,10 +296,10 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 10px 22px rgba(217, 72, 15, 0.25);
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.25);
       transition: transform 0.18s ease, background 0.18s ease;
     }
-    .btn-launch:hover { transform: translateY(-1px); background: #C23E0C; }
+    .btn-launch:hover { transform: translateY(-1px); background: #4338CA; }
     .scan-banner {
       margin: 0 20px 18px;
       padding: 10px 14px;
@@ -405,7 +405,7 @@
       border-radius: 999px;
       color: var(--copper);
       background: var(--copper-soft);
-      border: 1px solid rgba(217, 72, 15, 0.28);
+      border: 1px solid rgba(79, 70, 229, 0.28);
     }
     .phase-chip.dom {
       color: var(--jade);
@@ -600,7 +600,7 @@
           <circle class="orbit-ring" cx="40" cy="40" r="29" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" stroke-dasharray="10 8" />
           <circle cx="40" cy="40" r="20" fill="none" stroke="rgba(217,72,15,0.75)" stroke-width="1.5" />
           <path d="M18 46 Q40 16 62 36" fill="none" stroke="#FAF8F3" stroke-width="3" stroke-linecap="round" />
-          <circle cx="18" cy="46" r="4.5" fill="#D9480F" />
+          <circle cx="18" cy="46" r="4.5" fill="#4F46E5" />
           <circle class="beacon-dot" cx="62" cy="36" r="5" fill="#14B8A6" />
           <path d="M36 28 L46 31 L43 34 L48 39 L44 41 L39 36 L36 39 L34 38 L37 32 Z" fill="#FAF8F3" />
         </svg>
@@ -630,9 +630,9 @@
             <svg class="viz-svg" viewBox="0 0 260 62">
               <circle cx="38" cy="31" r="16" fill="#FFFFFF" stroke="#0B1220" stroke-width="1.5" />
               <text x="38" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0B1220">YYZ</text>
-              <line class="flow-dash" x1="58" y1="31" x2="110" y2="31" stroke="#D9480F" stroke-width="2" stroke-dasharray="4 4" />
-              <circle cx="130" cy="31" r="16" fill="#FFFFFF" stroke="#D9480F" stroke-width="1.8" />
-              <text x="130" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#D9480F">HUB</text>
+              <line class="flow-dash" x1="58" y1="31" x2="110" y2="31" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 4" />
+              <circle cx="130" cy="31" r="16" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" />
+              <text x="130" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#4F46E5">HUB</text>
               <line class="flow-dash" x1="150" y1="31" x2="202" y2="31" stroke="#0F766E" stroke-width="2" stroke-dasharray="4 4" />
               <circle cx="222" cy="31" r="16" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
               <text x="222" y="35" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">OPT</text>
@@ -661,7 +661,7 @@
           <div class="viz-bar">
             <svg class="viz-svg" viewBox="0 0 260 62">
               <path d="M24 42 L80 24 L136 34 L192 16 L236 26" fill="none" stroke="#0B1220" stroke-width="2" stroke-linecap="round" />
-              <circle cx="80" cy="24" r="4.2" fill="#D9480F" />
+              <circle cx="80" cy="24" r="4.2" fill="#4F46E5" />
               <circle cx="192" cy="16" r="4.8" fill="#0F766E" />
               <text x="192" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#0F766E">&ge;4H &middot; &ge;CA$150</text>
               <text x="72" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#525B6B">DATA_DRIFT</text>
@@ -767,7 +767,7 @@
           </div>
           <div class="track-mid">
             <svg viewBox="0 0 92 14">
-              <line class="flow-dash" x1="2" y1="7" x2="90" y2="7" stroke="#D9480F" stroke-width="2" stroke-dasharray="4 5" />
+              <line class="flow-dash" x1="2" y1="7" x2="90" y2="7" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 5" />
             </svg>
           </div>
           <div style="text-align:right;">
