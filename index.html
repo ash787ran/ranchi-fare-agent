@@ -240,18 +240,18 @@
   }
 </style>
 <style id="showcase-hero-theme">
-  .hero-showcase {
+  #heroShowcaseBanner.hero-showcase {
     max-width: 1180px;
     margin: 18px auto 22px auto;
-    background: #111315;
-    color: #F4F1EA;
-    border: 2.5px solid #111315;
-    border-radius: 10px;
+    background: #111315 !important;
+    color: #F4F1EA !important;
+    border: 2.5px solid #111315 !important;
+    border-radius: 10px !important;
     overflow: hidden;
-    box-shadow: 7px 7px 0 #FFCC00;
+    box-shadow: 7px 7px 0 #FFCC00 !important;
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   }
-  .hero-top-stripe {
+  #heroShowcaseBanner .hero-top-stripe {
     height: 8px;
     background: repeating-linear-gradient(
       -45deg,
@@ -261,22 +261,30 @@
       #111315 28px
     );
   }
-  .hero-inner {
-    padding: 26px 28px 22px 28px;
+  #heroShowcaseBanner .hero-inner {
+    padding: 24px 28px 20px 28px;
+    background: #111315 !important;
   }
-  .hero-kicker-row {
+  #heroShowcaseBanner .hero-kicker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  #heroShowcaseBanner .hero-kicker-left {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-bottom: 12px;
   }
-  .hero-live-pill {
+  #heroShowcaseBanner .hero-live-pill {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: #FFCC00;
-    color: #111315;
+    background: #FFCC00 !important;
+    color: #111315 !important;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-weight: 900;
     font-size: 0.72rem;
@@ -285,7 +293,7 @@
     border-radius: 3px;
     text-transform: uppercase;
   }
-  .hero-live-dot {
+  #heroShowcaseBanner .hero-live-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -296,67 +304,92 @@
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.25; transform: scale(0.75); }
   }
-  .hero-route-tag {
-    color: #C7C2B6;
+  #heroShowcaseBanner .hero-route-tag {
+    color: #D6D0C4 !important;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.75rem;
     letter-spacing: 0.06em;
     font-weight: 700;
   }
-  .hero-headline {
+  #heroShowcaseBanner .hero-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.72rem;
+  }
+  #heroShowcaseBanner .hero-chip {
+    background: #1C1F24 !important;
+    color: #F4F1EA !important;
+    border: 1px solid #3A3F47 !important;
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  #heroShowcaseBanner .hero-chip span {
+    color: #FFCC00 !important;
+  }
+  #heroShowcaseBanner .hero-headline {
     margin: 0 0 10px 0 !important;
-    font-size: clamp(1.75rem, 3.6vw, 2.75rem) !important;
-    line-height: 1.05 !important;
+    font-size: clamp(1.75rem, 3.6vw, 2.7rem) !important;
+    line-height: 1.06 !important;
     font-weight: 900 !important;
     letter-spacing: -0.035em !important;
     color: #FFFFFF !important;
   }
-  .hero-headline .pop-yellow {
+  #heroShowcaseBanner .hero-headline .pop-yellow {
     color: #FFCC00 !important;
     text-decoration: underline;
     text-decoration-thickness: 4px;
     text-underline-offset: 4px;
   }
-  .hero-sub {
-    margin: 0 0 20px 0 !important;
-    font-size: 1rem;
-    line-height: 1.45;
-    color: #E2DDD2 !important;
-    max-width: 760px;
+  #heroShowcaseBanner .hero-sub {
+    margin: 0 0 18px 0 !important;
+    font-size: 0.98rem;
+    line-height: 1.48;
+    color: #E8E3D9 !important;
+    max-width: 820px;
   }
-  .hero-edge-grid {
+  #heroShowcaseBanner .hero-sub strong {
+    color: #FFCC00 !important;
+  }
+  #heroShowcaseBanner .hero-edge-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
   }
-  .hero-edge-card {
-    background: #1C1F24;
-    border: 1.5px solid #3A3F47;
-    border-left: 4px solid #FFCC00;
-    border-radius: 6px;
-    padding: 12px 14px;
+  #heroShowcaseBanner .hero-edge-card {
+    background: #1C1F24 !important;
+    color: #F4F1EA !important;
+    border: 1.5px solid #3A3F47 !important;
+    border-left: 4px solid #FFCC00 !important;
+    border-radius: 6px !important;
+    padding: 13px 15px !important;
+    box-shadow: none !important;
     transition: transform 0.14s ease, border-color 0.14s ease;
   }
-  .hero-edge-card:hover {
+  #heroShowcaseBanner .hero-edge-card:hover {
     transform: translateY(-2px);
-    border-color: #FFCC00;
+    border-color: #FFCC00 !important;
   }
-  .hero-edge-title {
+  #heroShowcaseBanner .hero-edge-title {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.72rem;
     font-weight: 900;
     color: #FFCC00 !important;
     letter-spacing: 0.06em;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
+    text-transform: uppercase;
   }
-  .hero-edge-desc {
-    font-size: 0.84rem;
-    color: #F4F1EA !important;
-    line-height: 1.35;
+  #heroShowcaseBanner .hero-edge-desc {
+    font-size: 0.85rem;
+    color: #FFFFFF !important;
+    line-height: 1.38;
+    font-weight: 500;
   }
-  .hero-marquee {
-    background: #FFCC00;
-    color: #111315;
+  #heroShowcaseBanner .hero-marquee {
+    background: #FFCC00 !important;
+    color: #111315 !important;
     border-top: 2px solid #111315;
     overflow: hidden;
     white-space: nowrap;
@@ -367,11 +400,12 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
-  .hero-marquee-track {
+  #heroShowcaseBanner .hero-marquee-track {
     display: inline-block;
+    color: #111315 !important;
     animation: heroScroll 26s linear infinite;
   }
-  .hero-marquee:hover .hero-marquee-track {
+  #heroShowcaseBanner .hero-marquee:hover .hero-marquee-track {
     animation-play-state: paused;
   }
   @keyframes heroScroll {
@@ -385,41 +419,49 @@
   <div class="hero-top-stripe"></div>
   <div class="hero-inner">
     <div class="hero-kicker-row">
-      <span class="hero-live-pill"><span class="hero-live-dot"></span> YYZ &rarr; IXR Live Engine</span>
-      <span class="hero-route-tag">DEL &middot; CCU &middot; BLR &middot; ALL-IN 3-PAX CAD</span>
+      <div class="hero-kicker-left">
+        <span class="hero-live-pill"><span class="hero-live-dot"></span> AI Fare Agent &middot; Live</span>
+        <span class="hero-route-tag">YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
+      </div>
+      <div class="hero-telemetry">
+        <div class="hero-chip">ENGINE: <span id="heroEngineVal">AI_RULE_ENGINE</span></div>
+        <div class="hero-chip">TARGET: <span id="heroTargetVal">CA$5,400</span></div>
+        <div class="hero-chip">VERDICT: <span id="heroVerdictVal">READY</span></div>
+        <div class="hero-chip">GATE: <span id="heroGateVal">LIVE</span></div>
+      </div>
     </div>
-    <h2 class="hero-headline">Not Google Flights. Not Expedia.<br><span class="pop-yellow">Built to Beat OTAs.</span></h2>
-    <p class="hero-sub">Google Flights shows today&rsquo;s headline fare and leaves you guessing. This engine pairs 2-leg India hubs, adds checked bags for 2 Adults + 1 Child, scores transfer buffer risk, and stamps a clear <strong>BUY / WAIT</strong> verdict.</p>
+    <h2 class="hero-headline">Not Google Flights. Not Expedia.<br><span class="pop-yellow">An AI Decision Engine for YYZ &rarr; IXR.</span></h2>
+    <p class="hero-sub">Generic OTAs list raw fares and leave risk and bag math to you. Our <strong>AI_RULE_ENGINE</strong> coordinates live 2-leg hub searches, adds checked-bag math for your party, weights layover buffer risk, checks <strong>DATA_DRIFT</strong>, and explains every verdict.</p>
     <div class="hero-edge-grid">
       <div class="hero-edge-card">
-        <div class="hero-edge-title">01 &middot; 2-LEG SPLIT HUBS</div>
-        <div class="hero-edge-desc">Unlocks YYZ&rarr;DEL/CCU/BLR + domestic legs OTAs bury or hide.</div>
+        <div class="hero-edge-title">01 &middot; 2-LEG HUB ORCHESTRATION</div>
+        <div class="hero-edge-desc">Pairs YYZ&rarr;DEL/CCU/BLR international legs with domestic IXR connections that single-PNR views miss.</div>
       </div>
       <div class="hero-edge-card">
-        <div class="hero-edge-title">02 &middot; ALL-IN 3-PAX MATH</div>
-        <div class="hero-edge-desc">Bags included upfront in CAD against your CA$5,400 ceiling.</div>
+        <div class="hero-edge-title">02 &middot; ALL-IN FAMILY BAG MATH</div>
+        <div class="hero-edge-desc">Computes total all-in CAD with bags included so you compare true cost against your target budget.</div>
       </div>
       <div class="hero-edge-card">
-        <div class="hero-edge-title">03 &middot; BUFFER RISK SCORE</div>
-        <div class="hero-edge-desc">Penalizes tight self-transfers instead of sorting only by price.</div>
+        <div class="hero-edge-title">03 &middot; BUFFER &amp; DRIFT GATEKEEPER</div>
+        <div class="hero-edge-desc">Scores outbound/return transfer buffers and flags DATA_DRIFT when live data shifts from baseline.</div>
       </div>
       <div class="hero-edge-card">
-        <div class="hero-edge-title">04 &middot; 1-CLICK AGENT BRIEF</div>
-        <div class="hero-edge-desc">Copy-ready handoff for VFR, NDC &amp; consolidator agents.</div>
+        <div class="hero-edge-title">04 &middot; VERDICT &amp; AGENT HANDOFF</div>
+        <div class="hero-edge-desc">Delivers a clear BUY / HOLD / WAIT call plus a copy-ready brief for VFR/NDC consolidators.</div>
       </div>
     </div>
   </div>
   <div class="hero-marquee">
     <span class="hero-marquee-track">
-      &#9733; NO HIDDEN BAG TRAPS &nbsp;&bull;&nbsp; SPLIT-PNR HUB PAIRING &nbsp;&bull;&nbsp; TRANSFER BUFFER SCORING &nbsp;&bull;&nbsp; LIVE SERPAPI CHECKS &nbsp;&bull;&nbsp; BUY / HOLD / WAIT VERDICTS &nbsp;&bull;&nbsp; ZERO GENERIC OTA CLUTTER &nbsp;&bull;&nbsp;
-      &#9733; NO HIDDEN BAG TRAPS &nbsp;&bull;&nbsp; SPLIT-PNR HUB PAIRING &nbsp;&bull;&nbsp; TRANSFER BUFFER SCORING &nbsp;&bull;&nbsp; LIVE SERPAPI CHECKS &nbsp;&bull;&nbsp; BUY / HOLD / WAIT VERDICTS &nbsp;&bull;&nbsp; ZERO GENERIC OTA CLUTTER &nbsp;&bull;&nbsp;
+      &#9733; AI_RULE_ENGINE &nbsp;&bull;&nbsp; 2-LEG SPLIT HUBS (DEL / CCU / BLR) &nbsp;&bull;&nbsp; BUFFER RISK SCORING &nbsp;&bull;&nbsp; DATA_DRIFT GATEKEEPER &nbsp;&bull;&nbsp; ALL-IN CAD BAG MATH &nbsp;&bull;&nbsp; 1-CLICK CONSOLIDATOR BRIEF &nbsp;&bull;&nbsp;
+      &#9733; AI_RULE_ENGINE &nbsp;&bull;&nbsp; 2-LEG SPLIT HUBS (DEL / CCU / BLR) &nbsp;&bull;&nbsp; BUFFER RISK SCORING &nbsp;&bull;&nbsp; DATA_DRIFT GATEKEEPER &nbsp;&bull;&nbsp; ALL-IN CAD BAG MATH &nbsp;&bull;&nbsp; 1-CLICK CONSOLIDATOR BRIEF &nbsp;&bull;&nbsp;
     </span>
   </div>
 </div>
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0126</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0129</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1006,5 +1048,36 @@ Dates, Passengers, Hub &amp; Budget</div>
   })();
 
 </script>
+
+<script id="hero-telemetry-sync">
+(function() {
+  function syncHeroChips() {
+    const budgetInput = document.querySelector('input[type="number"][value], input[id*="budget" i], input[name*="budget" i]');
+    const tEl = document.getElementById("heroTargetVal");
+    if (tEl && budgetInput && budgetInput.value) {
+      const n = Number(budgetInput.value);
+      if (!Number.isNaN(n) && n > 0) tEl.textContent = "CA$" + Math.round(n).toLocaleString();
+    }
+    const vEl = document.getElementById("heroVerdictVal");
+    if (vEl) {
+      const bodyText = document.body ? document.body.innerText : "";
+      const mVerdict = bodyText.match(/\b(BUY|HOLD & VERIFY|HOLD|WAIT)\b/);
+      if (mVerdict) vEl.textContent = mVerdict[1];
+    }
+    const gEl = document.getElementById("heroGateVal");
+    if (gEl) {
+      const bodyText = document.body ? document.body.innerText : "";
+      const mGate = bodyText.match(/\(Gate:\s*([A-Z_]+)\)/);
+      if (mGate) gEl.textContent = mGate[1];
+    }
+  }
+  document.addEventListener("input", syncHeroChips, true);
+  document.addEventListener("change", syncHeroChips, true);
+  const obs = new MutationObserver(syncHeroChips);
+  if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  setTimeout(syncHeroChips, 200);
+})();
+</script>
+
 </body>
 </html>
