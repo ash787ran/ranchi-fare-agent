@@ -461,7 +461,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0133</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0136</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1102,5 +1102,28 @@ Dates, Passengers, Hub &amp; Budget</div>
 })();
 </script>
 
+<style id="handoff-contrast-fix">
+  /* Agent Handoff Brief box: high-contrast light/paper box with crisp dark ink */
+  [class*="handoff"] textarea,
+  [class*="handoff"] pre,
+  [class*="handoff"] code,
+  [class*="handoff"] div:not(:has(button)),
+  #handoffBrief,
+  #handoffText,
+  [id*="handoff" i]:not(button) {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border-color: #111315 !important;
+  }
+
+  /* Date-Shift Elasticity pills: crisp light cards with dark text */
+  [class*="elasticity"] [class*="card"],
+  [class*="elasticity"] > div > div,
+  [class*="date-shift"] > div > div {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border: 1px solid #C7C2B6 !important;
+  }
+</style>
 </body>
 </html>
