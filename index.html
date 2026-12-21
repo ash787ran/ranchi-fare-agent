@@ -589,6 +589,118 @@
     .hub-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
 
 
+  
+    /* === Aviation Motion & Micro-Interactions === */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes radarPing {
+      0% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(200, 16, 46, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0); }
+    }
+    @keyframes hubGlow {
+      0%, 100% { box-shadow: 0 0 0 1px var(--yellow), 0 0 10px rgba(255, 204, 0, 0.25); }
+      50% { box-shadow: 0 0 0 2px var(--yellow), 0 0 20px rgba(255, 204, 0, 0.6); }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+    @keyframes planeCruise {
+      0% { transform: translate(-14px, 5px) rotate(-14deg); opacity: 0.4; }
+      50% { transform: translate(0px, -2px) rotate(0deg); opacity: 1; }
+      100% { transform: translate(14px, 5px) rotate(14deg); opacity: 0.4; }
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(1.45) rotate(-8deg); opacity: 0.3; }
+      60% { transform: scale(0.94) rotate(-1deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+    @keyframes btnShimmer {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(260%) skewX(-20deg); }
+    }
+
+    /* Staggered entrance */
+    .shell > * { animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .shell > *:nth-child(2) { animation-delay: 0.05s; }
+    .shell > *:nth-child(3) { animation-delay: 0.1s; }
+    .shell > *:nth-child(4) { animation-delay: 0.15s; }
+    .shell > *:nth-child(5) { animation-delay: 0.2s; }
+    .shell > *:nth-child(6) { animation-delay: 0.25s; }
+    .shell > *:nth-child(7) { animation-delay: 0.3s; }
+
+    /* Pulsing LIVE radar dot */
+    .live-dot { animation: radarPing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+    /* Flowing flight arcs & gliding planes */
+    .radar-arc path {
+      stroke-dasharray: 4 4;
+      animation: dashFlow 1.2s linear infinite;
+    }
+    .plane-icon {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: planeCruise 2.2s ease-in-out infinite;
+    }
+    .radar-card {
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+    .radar-card:hover { transform: translateY(-3px); }
+    .radar-card.active-hub { animation: hubGlow 2.6s ease-in-out infinite; }
+
+    /* Verdict stamp slam */
+    .stamp.slam { animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Shimmering Run Live Check button */
+    .btn-run { position: relative; overflow: hidden; }
+    .btn-run::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+      animation: btnShimmer 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Hub poster card hover zoom & lift */
+    .hub-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .hub-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    .hub-banner img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .hub-card:hover .hub-banner img { transform: scale(1.08); }
+
+    /* Smooth slide-over drawer instead of instant snap */
+    .drawer-backdrop {
+      display: block !important;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      display: flex !important;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .shell > *, .live-dot, .radar-arc path, .plane-icon, .radar-card.active-hub, .btn-run::after {
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -596,7 +708,7 @@
     <header class="topbar">
       <div class="brand">
         <span class="ver-pill">YYZ &rarr; IXR &middot; V2</span>
-        <span id="uiVer">UI v2026.12.21-0238</span>
+        <span id="uiVer">UI v2026.12.21-0239</span>
       </div>
       <div class="status-pill" id="statusPill">Baseline Preview &middot; Ready for Live Check</div>
     </header>
@@ -772,6 +884,28 @@
       let currentBrief = "Target: YYZ <-> IXR | Dates: 2027-03-10 to 2027-04-07 | Pax: 2 Adults + 1 Child | Benchmark Hub: BLR | All-In: CA$5,360";
 
       const $ = (id) => document.getElementById(id);
+      
+      let lastFareVal = 0;
+      function animateFare(target) {
+        const el = $("heroFare");
+        const end = Math.round(Number(target) || 0);
+        const start = lastFareVal || Math.max(0, end - 350);
+        lastFareVal = end;
+        if (!el || start === end) {
+          if (el) el.textContent = fmtCad(end);
+          return;
+        }
+        const dur = 480;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = fmtCad(start + (end - start) * eased);
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
       const fmtCad = (n) => "CA$" + Math.round(Number(n) || 0).toLocaleString();
 
       function renderMonths() {
@@ -804,7 +938,9 @@
         if ($("lmHubCode")) $("lmHubCode").textContent = lm.city;
         if ($("lmHubName")) $("lmHubName").textContent = lm.name;
         $("heroVerdict").textContent = verdict;
-        $("heroFare").textContent = fmtCad(top.cost);
+        animateFare(top.cost);
+        const st = $("heroVerdict");
+        if (st) { st.classList.remove("slam"); void st.offsetWidth; st.classList.add("slam"); }
         $("pillPick").textContent = "PICK: " + top.hub + " · " + top.option;
         $("pillGate").textContent = "GATE: " + gate;
         $("pillPax").textContent = `PAX: ${$("fAdults").value} ADT + ${$("fChildren").value} CHD`;
@@ -1007,7 +1143,7 @@
           currentBrief = `LIVE Target: YYZ <-> ${$("fHub").value} -> IXR | Dates: ${$("fDepart").value} to ${$("fReturn").value} | Pax: ${$("fAdults").value} Adults + ${$("fChildren").value} Child(ren) | Carrier: ${top ? top.carriers : "--"} | Live Benchmark: ${top ? fmtCad(top.cost) : "--"}`;
 
           const apiVer = data.build_version ? ` · API ${data.build_version}` : "";
-          $("uiVer").textContent = `UI v2026.12.21-0238${apiVer}`;
+          $("uiVer").textContent = `UI v2026.12.21-0239${apiVer}`;
           $("statusPill").textContent = `LIVE SerpApi · ${new Date().toISOString().slice(11, 19)} UTC`;
 
           const rawVerdict = String(data.agent_verdict || data.decision_verdict || data.verdict || pick.verdict || "").toUpperCase();
