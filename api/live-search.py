@@ -1,4 +1,3 @@
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import urllib.parse
@@ -234,28 +233,20 @@ class handler(BaseHTTPRequestHandler):
 
         if api_key:
             try:
-                def _fetch_one_hub(h):
-                    i_pay = fetch_serpapi_flights(api_key, "YYZ", h, depart, ret, adults, children, currency="CAD")
-                    d_pay = fetch_serpapi_flights(api_key, h, "IXR", depart, ret, adults, children, currency="INR")
-                    return h, i_pay, d_pay
-
-                hub_payloads = {}
-                with ThreadPoolExecutor(max_workers=min(3, max(1, len(hubs_to_query)))) as ex:
-                    futures = [ex.submit(_fetch_one_hub, h) for h in hubs_to_query]
-                    for fut in as_completed(futures):
-                        h, i_pay, d_pay = fut.result()
-                        hub_payloads[h] = (i_pay, d_pay)
-
                 for target_hub in hubs_to_query:
-                    intl_payload, dom_payload = hub_payloads.get(target_hub, ({}, {}))
-                            api_key, "YYZ", target_hub, depart, ret, adults, children, currency="CAD"
-                        )
-                        intl_pool = (intl_payload.get("best_flights") or []) + (intl_payload.get("other_flights") or [])
-                            api_key, target_hub, "IXR", depart, ret, adults, children, currency="INR"
-                        )
-                        dom_pool = (dom_payload.get("best_flights") or []) + (dom_payload.get("other_flights") or [])
-                        joined = join_and_score_itineraries(intl_pool, dom_pool, target_hub, pax_count, inr_to_cad)
-                        results.extend(joined)
+                    intl_payload = fetch_serpapi_flights(
+                        api_key, "YYZ", target_hub, depart, ret, adults, children, currency="CAD"
+                    )
+                    intl_pool = (intl_payload.get("best_flights") or []) + (intl_payload.get("other_flights") or [])
+
+                    dom_payload = fetch_serpapi_flights(
+                        api_key, target_hub, "IXR", depart, ret, adults, children, currency="INR"
+                    )
+                    dom_pool = (dom_payload.get("best_flights") or []) + (dom_payload.get("other_flights") or [])
+
+                    joined = join_and_score_itineraries(intl_pool, dom_pool, target_hub, pax_count, inr_to_cad)
+                    results.extend(joined)
+
                 results.sort(key=lambda x: x["score"])
                 if hub == "ALL":
                     results = results[:6]
