@@ -461,7 +461,7 @@
   <div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0129</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0131</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1052,30 +1052,33 @@ Dates, Passengers, Hub &amp; Budget</div>
 <script id="hero-telemetry-sync">
 (function() {
   function syncHeroChips() {
-    const budgetInput = document.querySelector('input[type="number"][value], input[id*="budget" i], input[name*="budget" i]');
+    const budgetInput = document.querySelector('input[type="number"], input[id*="budget" i], input[name*="budget" i]');
     const tEl = document.getElementById("heroTargetVal");
     if (tEl && budgetInput && budgetInput.value) {
       const n = Number(budgetInput.value);
-      if (!Number.isNaN(n) && n > 0) tEl.textContent = "CA$" + Math.round(n).toLocaleString();
+      const next = (!Number.isNaN(n) && n > 0) ? ("CA$" + Math.round(n).toLocaleString()) : null;
+      if (next && tEl.textContent !== next) tEl.textContent = next;
     }
     const vEl = document.getElementById("heroVerdictVal");
     if (vEl) {
       const bodyText = document.body ? document.body.innerText : "";
       const mVerdict = bodyText.match(/\b(BUY|HOLD & VERIFY|HOLD|WAIT)\b/);
-      if (mVerdict) vEl.textContent = mVerdict[1];
+      const nextV = mVerdict ? mVerdict[1] : null;
+      if (nextV && vEl.textContent !== nextV) vEl.textContent = nextV;
     }
     const gEl = document.getElementById("heroGateVal");
     if (gEl) {
       const bodyText = document.body ? document.body.innerText : "";
       const mGate = bodyText.match(/\(Gate:\s*([A-Z_]+)\)/);
-      if (mGate) gEl.textContent = mGate[1];
+      const nextG = mGate ? mGate[1] : null;
+      if (nextG && gEl.textContent !== nextG) gEl.textContent = nextG;
     }
   }
   document.addEventListener("input", syncHeroChips, true);
   document.addEventListener("change", syncHeroChips, true);
-  const obs = new MutationObserver(syncHeroChips);
-  if (document.body) obs.observe(document.body, { childList: true, subtree: true, characterData: true });
-  setTimeout(syncHeroChips, 200);
+  window.addEventListener("load", syncHeroChips);
+  setInterval(syncHeroChips, 1500);
+  setTimeout(syncHeroChips, 250);
 })();
 </script>
 
