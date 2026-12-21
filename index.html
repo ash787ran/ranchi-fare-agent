@@ -225,180 +225,6 @@
     animation: radarBlink 1.6s ease-in-out infinite;
   }
 </style>
-<style id="showcase-hero-theme">
-  #heroShowcaseBanner.hero-showcase {
-    max-width: 1180px;
-    margin: 18px auto 22px auto;
-    background: #111315 !important;
-    color: #F4F1EA !important;
-    border: 2.5px solid #111315 !important;
-    border-radius: 10px !important;
-    overflow: hidden;
-    box-shadow: 7px 7px 0 #FFCC00 !important;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  }
-  #heroShowcaseBanner .hero-top-stripe {
-    height: 8px;
-    background: repeating-linear-gradient(
-      -45deg,
-      #FFCC00,
-      #FFCC00 14px,
-      #111315 14px,
-      #111315 28px
-    );
-  }
-  #heroShowcaseBanner .hero-inner {
-    padding: 24px 28px 20px 28px;
-    background: #111315 !important;
-  }
-  #heroShowcaseBanner .hero-kicker-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  #heroShowcaseBanner .hero-kicker-left {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  #heroShowcaseBanner .hero-live-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: #FFCC00 !important;
-    color: #111315 !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 900;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    padding: 4px 10px;
-    border-radius: 3px;
-    text-transform: uppercase;
-  }
-  #heroShowcaseBanner .hero-live-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #C8102E;
-    animation: heroPulse 1.1s ease-in-out infinite;
-  }
-  @keyframes heroPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.25; transform: scale(0.75); }
-  }
-  #heroShowcaseBanner .hero-route-tag {
-    color: #D6D0C4 !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    font-weight: 700;
-  }
-  #heroShowcaseBanner .hero-telemetry {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.72rem;
-  }
-  #heroShowcaseBanner .hero-chip {
-    background: #1C1F24 !important;
-    color: #F4F1EA !important;
-    border: 1px solid #3A3F47 !important;
-    padding: 4px 9px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
-  #heroShowcaseBanner .hero-chip span {
-    color: #FFCC00 !important;
-  }
-  #heroShowcaseBanner .hero-headline {
-    margin: 0 0 10px 0 !important;
-    font-size: clamp(1.75rem, 3.6vw, 2.7rem) !important;
-    line-height: 1.06 !important;
-    font-weight: 900 !important;
-    letter-spacing: -0.035em !important;
-    color: #FFFFFF !important;
-  }
-  #heroShowcaseBanner .hero-headline .pop-yellow {
-    color: #FFCC00 !important;
-    text-decoration: underline;
-    text-decoration-thickness: 4px;
-    text-underline-offset: 4px;
-  }
-  #heroShowcaseBanner .hero-sub {
-    margin: 0 0 18px 0 !important;
-    font-size: 0.98rem;
-    line-height: 1.48;
-    color: #E8E3D9 !important;
-    max-width: 820px;
-  }
-  #heroShowcaseBanner .hero-sub strong {
-    color: #FFCC00 !important;
-  }
-  #heroShowcaseBanner .hero-edge-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 12px;
-  }
-  #heroShowcaseBanner .hero-edge-card {
-    background: #1C1F24 !important;
-    color: #F4F1EA !important;
-    border: 1.5px solid #3A3F47 !important;
-    border-left: 4px solid #FFCC00 !important;
-    border-radius: 6px !important;
-    padding: 13px 15px !important;
-    box-shadow: none !important;
-    transition: transform 0.14s ease, border-color 0.14s ease;
-  }
-  #heroShowcaseBanner .hero-edge-card:hover {
-    transform: translateY(-2px);
-    border-color: #FFCC00 !important;
-  }
-  #heroShowcaseBanner .hero-edge-title {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.72rem;
-    font-weight: 900;
-    color: #FFCC00 !important;
-    letter-spacing: 0.06em;
-    margin-bottom: 5px;
-    text-transform: uppercase;
-  }
-  #heroShowcaseBanner .hero-edge-desc {
-    font-size: 0.85rem;
-    color: #FFFFFF !important;
-    line-height: 1.38;
-    font-weight: 500;
-  }
-  #heroShowcaseBanner .hero-marquee {
-    background: #FFCC00 !important;
-    color: #111315 !important;
-    border-top: 2px solid #111315;
-    overflow: hidden;
-    white-space: nowrap;
-    padding: 7px 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-weight: 900;
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  #heroShowcaseBanner .hero-marquee-track {
-    display: inline-block;
-    color: #111315 !important;
-    animation: heroScroll 26s linear infinite;
-  }
-  #heroShowcaseBanner .hero-marquee:hover .hero-marquee-track {
-    animation-play-state: paused;
-  }
-  @keyframes heroScroll {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-</style>
 <style id="bp-boarding-pass-style">
 @layer reset, tokens, layout, components, states;
 
@@ -732,53 +558,10 @@
     </div>
   </div>
 </div>
-<div id="heroShowcaseBanner" class="hero-showcase">
-  <div class="hero-top-stripe"></div>
-  <div class="hero-inner">
-    <div class="hero-kicker-row">
-      <div class="hero-kicker-left">
-        <span class="hero-live-pill"><span class="hero-live-dot"></span> AI Fare Agent &middot; Live</span>
-        <span class="hero-route-tag">YYZ &rarr; DEL / CCU / BLR &rarr; IXR</span>
-      </div>
-      <div class="hero-telemetry">
-        <div class="hero-chip">ENGINE: <span id="heroEngineVal">AI_RULE_ENGINE</span></div>
-        <div class="hero-chip">TARGET: <span id="heroTargetVal">CA$5,400</span></div>
-        <div class="hero-chip">VERDICT: <span id="heroVerdictVal">READY</span></div>
-        <div class="hero-chip">GATE: <span id="heroGateVal">LIVE</span></div>
-      </div>
-    </div>
-    <h2 class="hero-headline">Not Google Flights. Not Expedia.<br><span class="pop-yellow">An AI Decision Engine for YYZ &rarr; IXR.</span></h2>
-    <p class="hero-sub">Generic OTAs list raw fares and leave risk and bag math to you. Our <strong>AI_RULE_ENGINE</strong> coordinates live 2-leg hub searches, adds checked-bag math for your party, weights layover buffer risk, checks <strong>DATA_DRIFT</strong>, and explains every verdict.</p>
-    <div class="hero-edge-grid">
-      <div class="hero-edge-card">
-        <div class="hero-edge-title">01 &middot; 2-LEG HUB ORCHESTRATION</div>
-        <div class="hero-edge-desc">Pairs YYZ&rarr;DEL/CCU/BLR international legs with domestic IXR connections that single-PNR views miss.</div>
-      </div>
-      <div class="hero-edge-card">
-        <div class="hero-edge-title">02 &middot; ALL-IN FAMILY BAG MATH</div>
-        <div class="hero-edge-desc">Computes total all-in CAD with bags included so you compare true cost against your target budget.</div>
-      </div>
-      <div class="hero-edge-card">
-        <div class="hero-edge-title">03 &middot; BUFFER &amp; DRIFT GATEKEEPER</div>
-        <div class="hero-edge-desc">Scores outbound/return transfer buffers and flags DATA_DRIFT when live data shifts from baseline.</div>
-      </div>
-      <div class="hero-edge-card">
-        <div class="hero-edge-title">04 &middot; VERDICT &amp; AGENT HANDOFF</div>
-        <div class="hero-edge-desc">Delivers a clear BUY / HOLD / WAIT call plus a copy-ready brief for VFR/NDC consolidators.</div>
-      </div>
-    </div>
-  </div>
-  <div class="hero-marquee">
-    <span class="hero-marquee-track">
-      &#9733; AI_RULE_ENGINE &nbsp;&bull;&nbsp; 2-LEG SPLIT HUBS (DEL / CCU / BLR) &nbsp;&bull;&nbsp; BUFFER RISK SCORING &nbsp;&bull;&nbsp; DATA_DRIFT GATEKEEPER &nbsp;&bull;&nbsp; ALL-IN CAD BAG MATH &nbsp;&bull;&nbsp; 1-CLICK CONSOLIDATOR BRIEF &nbsp;&bull;&nbsp;
-      &#9733; AI_RULE_ENGINE &nbsp;&bull;&nbsp; 2-LEG SPLIT HUBS (DEL / CCU / BLR) &nbsp;&bull;&nbsp; BUFFER RISK SCORING &nbsp;&bull;&nbsp; DATA_DRIFT GATEKEEPER &nbsp;&bull;&nbsp; ALL-IN CAD BAG MATH &nbsp;&bull;&nbsp; 1-CLICK CONSOLIDATOR BRIEF &nbsp;&bull;&nbsp;
-    </span>
-  </div>
-</div>
-  <div class="wrap">
+<div class="wrap">
     <div class="topbar">
       <div>
-        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0145</span></h1>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0148</span></h1>
         <div class="sub" id="meta">Loading snapshot...</div>
       </div>
       <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
@@ -1330,7 +1113,7 @@ Dates, Passengers, Hub &amp; Budget</div>
             const status = document.getElementById("searchStatus");
             const txt = document.getElementById("searchStatusText");
             if (badge && payload && payload.build_version) {
-              badge.textContent = `UI v2026.12.21-0145 · API ${payload.build_version}`;
+              badge.textContent = `UI v2026.12.21-0148 · API ${payload.build_version}`;
             }
             if (status && txt) {
               status.style.display = "flex";
@@ -1364,59 +1147,6 @@ Dates, Passengers, Hub &amp; Budget</div>
     };
   })();
 
-</script>
-
-<script id="hero-telemetry-sync">
-(function() {
-  function findBudgetInput() {
-    const byAttr = document.querySelector('input[id*="budget" i], input[name*="budget" i], input[placeholder*="budget" i]');
-    if (byAttr) return byAttr;
-    const nums = Array.from(document.querySelectorAll('input[type="number"]'));
-    return nums.find(el => Number(el.value) >= 100) || nums[nums.length - 1] || null;
-  }
-
-  function findAgentVerdict() {
-    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, span, p'));
-    const labelNode = headings.find(el => el.children.length === 0 && /^agent verdict$/i.test(el.textContent.trim()));
-    if (labelNode && labelNode.parentElement) {
-      const m = labelNode.parentElement.innerText.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
-      if (m) return m[1];
-    }
-    const afterBanner = (document.body ? document.body.innerText : "").split("Run AI Check on My Dates").pop() || "";
-    const m2 = afterBanner.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
-    return m2 ? m2[1] : null;
-  }
-
-  function syncHeroChips() {
-    const budgetInput = findBudgetInput();
-    const tEl = document.getElementById("heroTargetVal");
-    if (tEl && budgetInput && budgetInput.value) {
-      const n = Number(budgetInput.value);
-      const next = (!Number.isNaN(n) && n >= 100) ? ("CA$" + Math.round(n).toLocaleString()) : null;
-      if (next && tEl.textContent !== next) tEl.textContent = next;
-    }
-
-    const vEl = document.getElementById("heroVerdictVal");
-    if (vEl) {
-      const nextV = findAgentVerdict();
-      if (nextV && vEl.textContent !== nextV) vEl.textContent = nextV;
-    }
-
-    const gEl = document.getElementById("heroGateVal");
-    if (gEl) {
-      const bodyText = document.body ? document.body.innerText : "";
-      const mGate = bodyText.match(/\(Gate:\s*([A-Z_]+)\)/);
-      const nextG = mGate ? mGate[1] : null;
-      if (nextG && gEl.textContent !== nextG) gEl.textContent = nextG;
-    }
-  }
-
-  document.addEventListener("input", syncHeroChips, true);
-  document.addEventListener("change", syncHeroChips, true);
-  window.addEventListener("load", syncHeroChips);
-  setInterval(syncHeroChips, 1500);
-  setTimeout(syncHeroChips, 250);
-})();
 </script>
 
 <style id="handoff-contrast-fix">
