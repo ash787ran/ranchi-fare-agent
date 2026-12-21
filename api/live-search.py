@@ -15,7 +15,7 @@ def parse_buffer_hrs(intl_item: dict, dom_item: dict) -> tuple:
         i_arr = datetime.strptime(i_arr_str, "%Y-%m-%d %H:%M")
         d_dep = datetime.strptime(d_dep_str, "%Y-%m-%d %H:%M")
         diff_hrs = (d_dep - i_arr).total_seconds() / 3600.0
-        if 0.5 <= diff_hrs <= 24.0:
+        if 0.0 <= diff_hrs <= 48.0:
             return round(diff_hrs, 1), 5.0
     except Exception:
         pass
