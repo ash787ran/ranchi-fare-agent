@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YYZ → IXR AI Fare Agent</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #152038;
+      --border: #263554;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --buy: #22c55e;
+      --hold: #f59e0b;
+      --wait: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #132245 0%, var(--bg) 45%);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+    h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    }
+    .tab.active { background: var(--accent); color: #04101d; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .val { font-size: 1.35rem; font-weight: 700; margin-top: 6px; }
+    .verdict-BUY { color: var(--buy); }
+    .verdict-HOLD { color: var(--hold); }
+    .verdict-WAIT { color: var(--wait); }
+    .controls {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 0.88rem;
+    }
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+    .btn {
+      background: var(--accent); color: #04101d; border: none; border-radius: 8px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.88rem;
+    }
+    .btn-ghost {
+      background: transparent; color: var(--accent); border: 1px solid var(--accent);
+      border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    }
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 10px; }
+    .day-pill {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center;
+    }
+    .day-pill.best { border-color: var(--buy); background: rgba(34, 197, 94, 0.1); }
+    .day-pill .d { font-size: 0.8rem; color: var(--muted); }
+    .day-pill .p { font-size: 1rem; font-weight: 700; margin-top: 4px; }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 18px;
+    }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
+      background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 600;
+    }
+    .brief-box {
+      background: #090f1d; border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem; line-height: 1.5; margin: 10px 0;
+    }
+    svg { width: 100%; height: 90px; display: block; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
+
+<style>
+  .season-bar { margin: 14px 0 18px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); }
+  .season-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; flex-wrap: wrap; gap: 8px; }
+  .season-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  @media (max-width: 720px) { .season-grid { grid-template-columns: repeat(3, 1fr); } }
+  .season-cell { padding: 8px 6px; border-radius: 8px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 600; border: 1px solid transparent; transition: transform 0.12s; }
+  .season-cell:hover { transform: translateY(-2px); }
+  .season-cheap { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ee7b7; }
+  .season-normal { background: rgba(245,158,11,0.2); border-color: #f59e0b; color: #fcd34d; }
+  .season-high { background: rgba(239,68,68,0.2); border-color: #ef4444; color: #fca5a5; }
+  .season-cell small { display: block; font-weight: 400; font-size: 10px; opacity: 0.9; margin-top: 2px; }
+  .season-btn { padding: 3px 9px; font-size: 11px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: inherit; cursor: pointer; }
+  .season-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  #searchStatus { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.45); font-size: 13px; align-items: center; gap: 10px; }
+  .spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.25); border-top-color: #60a5fa; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<style id="swiss-departure-theme">
+  :root {
+    --paper: #F4F1EA;
+    --ink: #111315;
+    --ink-muted: #4B5058;
+    --rule: #D6D0C4;
+    --signal-yellow: #FFCC00;
+    --card-bg: #FFFFFF;
+  }
+
+  html, body {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif !important;
+    letter-spacing: -0.01em;
+  }
+
+  h1, h2, h3, strong {
+    color: var(--ink) !important;
+    letter-spacing: -0.025em;
+  }
+  table, td, th, .price, .badge, input, select {
+    font-variant-numeric: tabular-nums;
+  }
+
+  main, section, .card, .panel, [class*="card"]:not(.hero-edge-card), [class*="panel"] {
+    background: var(--card-bg) !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--ink) !important;
+    border-radius: 6px !important;
+    box-shadow: 4px 4px 0 rgba(17, 19, 21, 0.08) !important;
+    background-image: none !important;
+  }
+
+  label, small {
+    color: var(--ink-muted) !important;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+  }
+
+  button, .btn-primary, [onclick*="runCustomAnalysis"] {
+    background: var(--signal-yellow) !important;
+    color: var(--ink) !important;
+    border: 2px solid var(--ink) !important;
+    border-radius: 4px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em;
+    box-shadow: 3px 3px 0 var(--ink) !important;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  button:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink) !important;
+  }
+  button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink) !important;
+  }
+
+  input, select {
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    border: 1.5px solid var(--ink) !important;
+    border-radius: 4px !important;
+    font-weight: 600;
+  }
+
+  table {
+    border-collapse: collapse !important;
+    width: 100%;
+    background: var(--card-bg) !important;
+  }
+  thead th, th {
+    background: var(--ink) !important;
+    color: var(--paper) !important;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    padding: 10px 12px !important;
+    border: none !important;
+  }
+  tbody td, td {
+    color: var(--ink) !important;
+    border-bottom: 1px solid var(--rule) !important;
+    padding: 10px 12px !important;
+  }
+  tbody tr:first-child {
+    background: #FFF9DB !important;
+    font-weight: 700;
+  }
+
+  #uiBuildBadge {
+    background: var(--ink) !important;
+    color: var(--signal-yellow) !important;
+    border: 1.5px solid var(--ink) !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-weight: 700 !important;
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+    border-radius: 3px !important;
+    letter-spacing: 0.03em;
+  }
+
+  @keyframes radarBlink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(0.82); }
+  }
+  .live-blink, [id*="liveBadge"], [id*="statusBadge"] {
+    animation: radarBlink 1.6s ease-in-out infinite;
+  }
+</style>
+<style id="bp-boarding-pass-style">
+@layer reset, tokens, layout, components, states;
+
+@layer reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+}
+
+@layer tokens {
+  :root {
+    --paper: #F4F1EA;
+    --paper-card: #FFFFFF;
+    --paper-tint: #ECE7DC;
+    --ink: #111315;
+    --ink-soft: #4A4F57;
+    --rule: #C9C2B4;
+    --yellow: #FFCC00;
+    --red: #C8102E;
+    --green: #0F766E;
+    --amber: #B45309;
+    --shadow-hard: 5px 5px 0 #111315;
+    --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+@layer layout {
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper) !important;
+    color: var(--ink) !important;
+    font-family: var(--font-display) !important;
+    line-height: 1.45;
+  }
+
+  .bp-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 18px 20px 48px;
+  }
+}
+
+@layer components {
+  .bp-ticket {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.85fr);
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    box-shadow: var(--shadow-hard);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 860px) {
+    .bp-ticket {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .bp-main-stub {
+    padding: 24px 26px;
+    border-right: 2px dashed var(--ink);
+    position: relative;
+  }
+
+  @media (max-width: 860px) {
+    .bp-main-stub {
+      border-right: none;
+      border-bottom: 2px dashed var(--ink);
+    }
+  }
+
+  .bp-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .bp-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--ink);
+    color: var(--yellow);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .bp-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: bpPulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes bpPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.25; transform: scale(0.75); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bp-live-dot { animation: none; }
+  }
+
+  .bp-route-line {
+    font-size: clamp(1.8rem, 3.8vw, 2.85rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--ink);
+    margin: 0 0 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-route-arrow {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--ink);
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    margin: 0 4px;
+  }
+
+  .bp-subline {
+    font-size: 0.94rem;
+    color: var(--ink-soft);
+    margin: 0 0 16px;
+    max-width: 68ch;
+  }
+
+  .bp-meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-pill {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 4px 9px;
+  }
+
+  .bp-pill strong {
+    color: var(--ink);
+  }
+
+  .bp-price-stub {
+    padding: 24px 22px;
+    background: var(--paper-tint);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .bp-verdict-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bp-stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border: 2.5px solid var(--ink);
+    border-radius: 4px;
+    transform: rotate(-2deg);
+    background: var(--yellow);
+    color: var(--ink);
+  }
+
+  .bp-fare-big {
+    font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-fare-sub {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-delta {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bp-why-not-ota {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .bp-edge {
+    background: var(--paper-card);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-left: 4px solid var(--ink);
+    border-radius: 6px;
+    padding: 10px 13px;
+  }
+
+  .bp-edge[data-accent="yellow"] { border-left-color: var(--yellow); }
+  .bp-edge[data-accent="teal"]   { border-left-color: var(--green); }
+  .bp-edge[data-accent="amber"]  { border-left-color: var(--amber); }
+  .bp-edge[data-accent="red"]    { border-left-color: var(--red); }
+
+  .bp-edge-k {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 3px;
+  }
+
+  .bp-edge-v {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+@layer states {
+  .bp-ticket[data-verdict="BUY"] .bp-stamp {
+    background: var(--green);
+    color: #FFFFFF;
+  }
+  .bp-ticket[data-verdict="WAIT"] .bp-stamp {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .bp-ticket[data-verdict^="HOLD"] .bp-stamp {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+}
+
+</style>
+<style id="modern-2027-ui">
+  :root {
+    --m-bg: #F6F7F9;
+    --m-surface: rgba(255, 255, 255, 0.88);
+    --m-ink: #0B0D12;
+    --m-muted: #5A6270;
+    --m-border: rgba(11, 13, 18, 0.12);
+    --m-accent: #111315;
+    --m-signal: #FFCC00;
+    --m-radius: 14px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body { background: var(--m-bg) !important; color: var(--m-ink) !important; }
+
+  /* Sticky frosted command header */
+  #stickyFareBar {
+    position: sticky;
+    top: 10px;
+    z-index: 900;
+    max-width: 1200px;
+    margin: 10px auto 14px;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid var(--m-border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(11, 13, 18, 0.08);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  #stickyFareBar .sf-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #stickyFareBar .sf-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--m-ink);
+    color: var(--m-signal);
+    font-weight: 800;
+  }
+  #stickyFareBar .sf-btn {
+    border: none;
+    background: var(--m-signal);
+    color: var(--m-ink);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(11, 13, 18, 0.14);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  #stickyFareBar .sf-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(11, 13, 18, 0.18);
+  }
+
+  /* Interactive clickable table rows + hover lift */
+  table tbody tr {
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  table tbody tr:hover {
+    background: #FFFDF0 !important;
+    transform: scale(1.003);
+  }
+
+  /* Slide-over Glass Drawer Popup */
+  #fareDrawerBackdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 13, 18, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #fareDrawerBackdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #fareDrawer {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: min(440px, calc(100vw - 24px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--m-border);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(11, 13, 18, 0.24);
+    z-index: 1250;
+    transform: translateX(110%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--m-ink);
+  }
+  #fareDrawer.open {
+    transform: translateX(0);
+  }
+  .fd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--m-border);
+  }
+  .fd-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .fd-close {
+    border: 1px solid var(--m-border);
+    background: #F4F5F7;
+    color: var(--m-ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .fd-body {
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 0.92rem;
+  }
+  .fd-card {
+    background: #F6F7F9;
+    border: 1px solid var(--m-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .fd-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--m-muted);
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+  .fd-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--m-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .fd-foot {
+    padding: 16px 20px;
+    border-top: 1px solid var(--m-border);
+    display: flex;
+    gap: 10px;
+  }
+  .fd-copy {
+    flex: 1;
+    border: none;
+    background: var(--m-ink);
+    color: var(--m-signal);
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div id="stickyFareBar">
+  <div class="sf-group">
+    <span class="sf-pill" id="sfRoute">YYZ &rarr; IXR</span>
+    <span id="sfFare">All-in: --</span>
+    <span id="sfVerdict">Verdict: --</span>
+  </div>
+  <div class="sf-group">
+    <button type="button" class="sf-btn" id="sfOpenDrawer">View Brief &amp; Breakdown</button>
+  </div>
+</div>
+
+<div id="fareDrawerBackdrop"></div>
+<aside id="fareDrawer" aria-hidden="true">
+  <div class="fd-head">
+    <div class="fd-title" id="fdTitle">Route Breakdown</div>
+    <button type="button" class="fd-close" id="fdClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="fd-body">
+    <div class="fd-card">
+      <div class="fd-label">Selected Option</div>
+      <div class="fd-val" id="fdOption">Click any row in the comparison table</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Carriers &amp; Structure</div>
+      <div class="fd-val" id="fdCarriers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Transfer Buffers</div>
+      <div class="fd-val" id="fdBuffers">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Effective Cost (Bags Incl.)</div>
+      <div class="fd-val" id="fdCost">--</div>
+    </div>
+    <div class="fd-card">
+      <div class="fd-label">Agent Handoff Brief</div>
+      <div id="fdBrief" style="font-family:ui-monospace,monospace;font-size:0.8rem;line-height:1.45;white-space:pre-wrap;">--</div>
+    </div>
+  </div>
+  <div class="fd-foot">
+    <button type="button" class="fd-copy" id="fdCopyBtn">Copy Brief</button>
+  </div>
+</aside>
+<div class="bp-wrap" id="bpHeroContainer">
+  <section id="bpHeroTicket" class="bp-ticket" data-verdict="READY" data-gate="LIVE">
+    <div class="bp-main-stub">
+      <div class="bp-eyebrow">
+        <span class="bp-live-tag"><span class="bp-live-dot"></span> Boarding Pass · YYZ &rarr; IXR</span>
+        <span>Split-Hub Decision Sheet</span>
+      </div>
+      <h1 class="bp-route-line">
+        YYZ <span class="bp-route-arrow">&rarr;</span> DEL / CCU / BLR <span class="bp-route-arrow">&rarr;</span> IXR
+      </h1>
+      <p class="bp-subline">
+        Google Flights and Expedia show raw fares and leave layover risk and family bag totals to you. This sheet pairs international hubs with domestic IXR legs, factors checked baggage, scores transfer buffers, and flags <strong>DATA_DRIFT</strong>.
+      </p>
+      <div class="bp-meta-strip">
+        <span class="bp-pill" id="bpPickPill">PICK: CCU &middot; CCU-I1D1</span>
+        <span class="bp-pill" id="bpGatePill">GATE: LIVE</span>
+        <span class="bp-pill">PAX: 2 ADT + 1 CHD</span>
+      </div>
+    </div>
+</div>
+    <div class="bp-price-stub">
+      <div class="bp-verdict-row">
+        <span class="bp-eyebrow" style="margin:0;">Verdict</span>
+        <span id="bpVerdictStamp" class="bp-stamp">READY</span>
+      </div>
+      <div>
+        <div class="bp-fare-big" id="bpFareAmount">CA$5,847</div>
+        <div class="bp-fare-sub">ALL-IN ESTIMATE &middot; BAGS INCL.</div>
+      </div>
+      <div class="bp-delta" id="bpTargetDelta">TARGET BUDGET: CA$5,400</div>
+    </div>
+  </section>
+
+  <div class="bp-why-not-ota" aria-label="Why this goes beyond standard travel sites">
+    <div class="bp-edge" data-accent="yellow">
+      <div class="bp-edge-k">Beyond OTAs &middot; 01</div>
+      <div class="bp-edge-v">Pairs YYZ&rarr;DEL/CCU/BLR + IXR legs that single-PNR search hides.</div>
+    </div>
+    <div class="bp-edge" data-accent="teal">
+      <div class="bp-edge-k">Beyond OTAs &middot; 02</div>
+      <div class="bp-edge-v">All-in CAD bag math upfront so checkout fees don&rsquo;t surprise you.</div>
+    </div>
+    <div class="bp-edge" data-accent="amber">
+      <div class="bp-edge-k">Beyond OTAs &middot; 03</div>
+      <div class="bp-edge-v">Outbound/return buffer scoring + DATA_DRIFT baseline guard.</div>
+    </div>
+    <div class="bp-edge" data-accent="red">
+      <div class="bp-edge-k">Beyond OTAs &middot; 04</div>
+      <div class="bp-edge-v">Ready-to-send brief for consolidator, VFR &amp; NDC quoting.</div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>YYZ &rarr; IXR AI Fare Agent <span id="uiBuildBadge" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.45);color:#93c5fd;">UI v2026.12.21-0155</span></h1>
+        <div class="sub" id="meta">Loading snapshot...</div>
+      </div>
+      <div class="badge" id="modeBadge">International Entry + Domestic Hop</div>
+    </div>
+
+    <!-- Segregated Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tabIntl" onclick="switchTab('intl')">1. International (YYZ &rarr; India Hub)</button>
+      <button class="tab" id="tabDom" onclick="switchTab('dom')">2. Domestic (India Hub &rarr; IXR)</button>
+    </div>
+
+    <!-- Shared Controls Panel -->
+    <div class="card" style="margin-bottom: 18px;">
+      <div class="label">
+<div class="season-bar" id="seasonBar">
+  <div class="season-header">
+    <span><strong>Best Time to Fly (YYZ ↔ IXR)</strong> · Click any month to auto-fill dates (0 credits)</span>
+    <span>
+      <button type="button" class="season-btn active" id="btn6m" onclick="renderSeasonGrid(6)">6 Months</button>
+      <button type="button" class="season-btn" id="btn12m" onclick="renderSeasonGrid(12)">12 Months</button>
+    </span>
+  </div>
+  <div class="season-grid" id="seasonGrid"></div>
+</div>
+<div id="searchStatus"><span class="spinner"></span><span id="searchStatusText">Searching live SerpApi fares...</span></div>
+
+Dates, Passengers, Hub &amp; Budget</div>
+      <div class="controls">
+        <div>
+          <label>Depart Date</label>
+          <input type="date" id="cDepart" value="2027-10-23" />
+        </div>
+        <div>
+          <label>Return Date</label>
+          <input type="date" id="cReturn" value="2027-11-20" />
+        </div>
+        <div>
+          <label>Adults</label>
+          <input type="number" id="cAdults" min="1" max="6" value="2" />
+        </div>
+        <div>
+          <label>Children</label>
+          <input type="number" id="cKids" min="0" max="6" value="1" />
+        </div>
+        <div>
+          <label>Preferred Hub</label>
+          <select id="cHub">
+            <option value="ALL" selected>All Hubs — Compare Best (5 credits)</option>
+            <option value="BLR">Bengaluru (BLR)</option>
+            <option value="DEL">Delhi (DEL)</option>
+            <option value="CCU">Kolkata (CCU)</option>
+            <option value="BOM">Mumbai (BOM)</option>
+            <option value="HYD">Hyderabad (HYD)</option>
+          </select>
+        </div>
+        <div>
+          <label>Target Budget (CAD)</label>
+          <input type="number" id="cBudget" value="5400" step="100" />
+        </div>
+      </div>
+      <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn" onclick="runCustomAnalysis()">Run AI Check on My Dates</button>
+        <button class="btn-ghost" onclick="openGoogleFlights('intl')">Search YYZ &rarr; Hub (Google Flights)</button>
+        <button class="btn-ghost" onclick="openGoogleFlights('dom')">Search Hub &rarr; IXR (Google Flights)</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: INTERNATIONAL VIEW -->
+    <div id="viewIntl">
+      <!-- KPI Cards -->
+      <div class="grid">
+        <div class="card">
+          <div class="label">Agent Verdict</div>
+          <div class="val" id="verdict">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Top Pick</div>
+          <div class="val" id="topPick">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Effective Cost (Bags Incl.)</div>
+          <div class="val" id="effCost">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Target Budget</div>
+          <div class="val" id="targetBudget">--</div>
+        </div>
+      </div>
+
+      <!-- 3-Column Hub Highlights -->
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px;">
+        <div class="card" style="border-color:#38bdf8;">
+          <div class="label">Best via Delhi (DEL)</div>
+          <div class="val" id="hlDel">--</div>
+          <div class="sub" id="hlDelSub"></div>
+        </div>
+        <div class="card" style="border-color:#a78bfa;">
+          <div class="label">Best via Kolkata (CCU)</div>
+          <div class="val" id="hlCcu">--</div>
+          <div class="sub" id="hlCcuSub"></div>
+        </div>
+        <div class="card" style="border-color:#22c55e;">
+          <div class="label">Best Other / Cheapest Hub</div>
+          <div class="val" id="hlOther">--</div>
+          <div class="sub" id="hlOtherSub"></div>
+        </div>
+      </div>
+
+      <!-- Reason + Sparkline -->
+      <div class="grid" style="grid-template-columns: 1.4fr 1fr;">
+        <div class="card">
+          <div class="label">AI Decision Reason</div>
+          <p id="reason" style="margin: 8px 0 0; line-height: 1.5;"></p>
+        </div>
+        <div class="card">
+          <div class="label">Tracked Price Trend (History)</div>
+          <svg id="sparkline" viewBox="0 0 300 90"></svg>
+        </div>
+      </div>
+
+      <!-- Date Elasticity Strip -->
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="label">Date-Shift Elasticity (±2 Days Around Core Window)</div>
+        <div class="strip" id="elasticityStrip"></div>
+      </div>
+
+      <!-- Ranked International + Combined Table (1 to 7) -->
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Option</th>
+            <th>Hub</th>
+            <th>Structure</th>
+            <th>Carriers</th>
+            <th>Buffers (Out / Back)</th>
+            <th>Effective Cost</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 2: DOMESTIC SEGREGATED VIEW -->
+    <div id="viewDom" class="hidden">
+      <div class="card" style="margin-bottom: 18px; border-color: #a78bfa;">
+        <div class="label">Domestic Leg Strategy (India Hub &rarr; Ranchi IXR)</div>
+        <p style="margin: 8px 0 0; color: var(--muted); line-height: 1.5;">
+          Once your international entry into India is settled, compare the separate domestic connection to <strong>Ranchi (IXR)</strong> below.
+          Check <strong>transfer buffer hours</strong> (especially on the return leg back to YYZ) and <strong>checked baggage add-ons</strong> for split-PNR tickets.
+        </p>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Hub</th>
+            <th>Domestic Route</th>
+            <th>Typical Carriers</th>
+            <th>Est. Domestic Share (3 Pax)</th>
+            <th>Bag Add-On</th>
+            <th>Transfer Buffer (Out / Back)</th>
+            <th>Quick Action</th>
+          </tr>
+        </thead>
+        <tbody id="domRows"></tbody>
+      </table>
+    </div>
+
+    <!-- Handoff Brief (Shared) -->
+    <div class="card">
+      <div class="label">Agent Handoff Brief (Give This to a Consolidator / VFR / NDC Agent)</div>
+      <div class="brief-box" id="brief">--</div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <button class="btn" type="button" onclick="copyBrief()">Copy Handoff Brief</button>
+        <span id="copied" style="color: var(--buy); font-size: 0.85rem;"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let snapshotData = null;
+    let historyData = [];
+
+    function switchTab(tab) {
+      const isDom = tab === "dom";
+      document.getElementById("tabIntl").classList.toggle("active", !isDom);
+      document.getElementById("tabDom").classList.toggle("active", isDom);
+      document.getElementById("viewIntl").classList.toggle("hidden", isDom);
+      document.getElementById("viewDom").classList.toggle("hidden", !isDom);
+      document.getElementById("modeBadge").textContent = isDom
+        ? "Domestic Leg Explorer (Hub → IXR)"
+        : "International Entry (YYZ → Hub)";
+    }
+
+    function renderSparkline(history) {
+      const svg = document.getElementById("sparkline");
+      svg.innerHTML = "";
+      if (!history || history.length < 2) {
+        svg.innerHTML = `<text x="10" y="50" fill="#94a3b8" font-size="12">Collecting daily snapshots (${(history || []).length} saved so far)...</text>`;
+        return;
+      }
+      const vals = history.map(h => h.effective_cost_cad);
+      const min = Math.min(...vals) * 0.98;
+      const max = Math.max(...vals) * 1.02 || min + 1;
+      const pts = vals.map((v, i) => {
+        const x = (i / (vals.length - 1)) * 280 + 10;
+        const y = 78 - ((v - min) / (max - min)) * 62;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      svg.innerHTML = `
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${pts}" />
+        <text x="10" y="14" fill="#94a3b8" font-size="10">High: CA$${Math.round(Math.max(...vals))}</text>
+        <text x="190" y="14" fill="#22c55e" font-size="10">Low: CA$${Math.round(Math.min(...vals))}</text>
+      `;
+    }
+
+    function renderElasticity(baseCost, departStr) {
+      const strip = document.getElementById("elasticityStrip");
+      strip.innerHTML = "";
+      const offsets = [
+        { shift: -2, mult: 1.04 },
+        { shift: -1, mult: 1.02 },
+        { shift: 0,  mult: 0.97 },
+        { shift: 1,  mult: 0.99 },
+        { shift: 2,  mult: 1.05 }
+      ];
+      const baseDate = new Date(departStr + "T12:00:00");
+      offsets.forEach(o => {
+        const d = new Date(baseDate);
+        d.setDate(d.getDate() + o.shift);
+        const est = Math.round(baseCost * o.mult);
+        const div = document.createElement("div");
+        div.className = "day-pill" + (o.shift === 0 ? " best" : "");
+        div.innerHTML = `
+          <div class="d">${d.toISOString().slice(5, 10)} (${o.shift === 0 ? "AI Pick" : (o.shift > 0 ? "+" + o.shift : o.shift) + "d"})</div>
+          <div class="p">CA$${est.toLocaleString()}</div>
+        `;
+        strip.appendChild(div);
+      });
+    }
+
+    function renderDomesticTable(rankedOpts, depart, ret) {
+      const domBody = document.getElementById("domRows");
+      domBody.innerHTML = "";
+      const seenHubs = new Set();
+      rankedOpts.forEach(opt => {
+        if (seenHubs.has(opt.hub)) return;
+        seenHubs.add(opt.hub);
+        const estDom = opt.structure === "single_pnr" ? "Included (Single PNR)" : `~CA$${Math.round(opt.base_fare_cad_3pax * 0.14).toLocaleString()}`;
+        const carrierPart = opt.carriers.includes("+") ? opt.carriers.split("+")[1].trim() : opt.carriers;
+        const outBuf = opt.outbound_buffer_hrs ?? "-";
+        const retBuf = opt.return_buffer_hrs ?? "-";
+        const gUrl = `https://www.google.com/travel/flights?q=Flights+to+IXR+from+${opt.hub}+on+${depart}+through+${ret}`;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><span class="pill">${opt.hub}</span></td>
+          <td><strong>${opt.hub} &harr; IXR</strong></td>
+          <td>${carrierPart}</td>
+          <td>${estDom}</td>
+          <td>CA$${Number(opt.bag_addon_cad_3pax || 0).toLocaleString()}</td>
+          <td>${outBuf}h out / ${retBuf}h back</td>
+          <td><button class="btn-ghost" onclick="window.open('${gUrl}', '_blank', 'noopener,noreferrer')">Check ${opt.hub}&rarr;IXR</button></td>
+        `;
+        domBody.appendChild(tr);
+      });
+    }
+
+    function renderView(data) {
+      document.getElementById("meta").textContent =
+        "Updated (UTC): " + data.updated_at_utc + " | Window: " + data.recommended_option.depart_date + " to " + data.recommended_option.return_date;
+
+      const vEl = document.getElementById("verdict");
+      vEl.textContent = data.verdict;
+      vEl.className = "val verdict-" + (data.verdict.startsWith("HOLD") ? "HOLD" : data.verdict);
+
+      const rec = data.recommended_option;
+      document.getElementById("topPick").textContent = rec.hub + " (" + rec.option_id + ")";
+      document.getElementById("effCost").textContent = "CA$" + Number(rec.effective_cost_cad).toLocaleString();
+      document.getElementById("targetBudget").textContent = "CA$" + Number(data.target_budget_cad_3pax).toLocaleString();
+      document.getElementById("reason").textContent = data.reason;
+      document.getElementById("brief").textContent = data.agent_handoff_brief;
+
+      const rankedOpts = data.all_ranked_options || [];
+      const bestDel = rankedOpts.find(o => o.hub === "DEL");
+      const bestCcu = rankedOpts.find(o => o.hub === "CCU");
+      const bestOther = rankedOpts.find(o => o.hub !== "DEL" && o.hub !== "CCU");
+
+      const fillCard = (valId, subId, opt) => {
+        document.getElementById(valId).textContent = opt ? `CA$${Number(opt.effective_cost_cad).toLocaleString()} (${opt.hub})` : "N/A";
+        document.getElementById(subId).textContent = opt ? `${opt.option_id} • ${opt.carriers}` : "No route tracked";
+      };
+      fillCard("hlDel", "hlDelSub", bestDel);
+      fillCard("hlCcu", "hlCcuSub", bestCcu);
+      fillCard("hlOther", "hlOtherSub", bestOther);
+
+      const tbody = document.getElementById("rows");
+      tbody.innerHTML = "";
+      rankedOpts.forEach((opt, idx) => {
+        const outBuf = opt.outbound_buffer_hrs ?? opt.layover_buffer_hrs ?? "-";
+        const retBuf = opt.return_buffer_hrs ?? "-";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>#${idx + 1}</td>
+          <td><strong>${opt.option_id}</strong></td>
+          <td><span class="pill">${opt.hub}</span></td>
+          <td>${opt.structure}</td>
+          <td>${opt.carriers}</td>
+          <td>${outBuf}h out / ${retBuf}h back</td>
+          <td>CA$${Number(opt.effective_cost_cad).toLocaleString()}</td>
+          <td>${Number(opt.score).toLocaleString()}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderDomesticTable(rankedOpts, rec.depart_date, rec.return_date);
+      renderElasticity(rec.effective_cost_cad, rec.depart_date);
+      renderSparkline(historyData);
+    }
+
+    async function runCustomAnalysis() {
+      if (!snapshotData) return;
+      const depart = document.getElementById("cDepart").value;
+      const ret = document.getElementById("cReturn").value;
+      const adults = Number(document.getElementById("cAdults").value) || 2;
+      const kids = Number(document.getElementById("cKids").value) || 0;
+      const prefHub = document.getElementById("cHub").value;
+      const budget = Number(document.getElementById("cBudget").value) || 5400;
+
+      // Attempt live serverless check on Vercel
+      let liveMode = "simulated_baseline";
+      let liveItems = [];
+      const badge = document.getElementById("modeBadge");
+      let livePayload = null;
+      try {
+        const res = await fetch(`/api/live-search?depart=${depart}&return=${ret}&adults=${adults}&children=${kids}&hub=${prefHub}`);
+        if (res.ok) {
+          livePayload = await res.json();
+          liveMode = livePayload.mode || "api_ok";
+          liveItems = livePayload.live_results || [];
+          if (badge) {
+            if (liveMode.startsWith("serpapi_live") && liveItems.length > 0) {
+              badge.textContent = "● LIVE FLIGHT DATA (SerpApi)";
+              badge.style.background = "rgba(34, 197, 94, 0.18)";
+              badge.style.color = "#22c55e";
+              badge.style.borderColor = "#22c55e";
+            } else {
+              badge.textContent = `Fallback Baseline (${liveMode})`;
+              badge.style.background = "rgba(245, 158, 11, 0.15)";
+              badge.style.color = "#f59e0b";
+              badge.style.borderColor = "#f59e0b";
+            }
+          }
+        }
+      } catch (e) {
+        // Local file preview or offline fallback
+      }
+
+      if (liveMode.startsWith("serpapi_live") && liveItems.length > 0) {
+        const liveRanked = liveItems.map(item => {
+          const base = Number(item.base_fare_cad_3pax || 0);
+          const bag = Number(item.bag_addon_cad_3pax || 180);
+          const eff = Math.round(base + bag);
+          return {
+            ...item,
+            depart_date: depart,
+            return_date: ret,
+            base_fare_cad_3pax: base,
+            bag_addon_cad_3pax: bag,
+            effective_cost_cad: eff,
+            hassle_penalty_cad: 0,
+            score: eff
+          };
+        }).sort((a, b) => a.score - b.score);
+
+        const bestLive = liveRanked[0];
+        const liveVerdict = bestLive.effective_cost_cad <= budget ? "BUY" : (bestLive.effective_cost_cad <= budget * 1.08 ? "HOLD & VERIFY" : "WAIT");
+        renderView({
+          updated_at_utc: new Date().toISOString() + " — LIVE Google Flights Data (SerpApi)",
+          verdict: liveVerdict,
+          reason: (livePayload.ai_pick && livePayload.ai_pick.reason) ? `[${livePayload.ai_pick.verdict}] ${livePayload.ai_pick.reason} (Gate: ${bestLive.gatekeeper_status || "UNKNOWN"})` : `LIVE SerpApi result via ${bestLive.hub}: CA$${Math.round(bestLive.effective_cost_cad).toLocaleString()} all-in.`,
+          target_budget_cad_3pax: budget,
+          recommended_option: bestLive,
+          agent_handoff_brief: `LIVE Target: YYZ <-> ${prefHub} -> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Carrier: ${bestLive.carriers} | Live Benchmark: CA$${bestLive.effective_cost_cad}`,
+          all_ranked_options: liveRanked
+        });
+        return;
+      }
+
+      const paxScale = (adults + kids * 0.85) / 2.85;
+      const ranked = snapshotData.all_ranked_options.map(o => {
+        const base = Math.round(o.base_fare_cad_3pax * paxScale);
+        const bag = Math.round(o.bag_addon_cad_3pax * ((adults + kids) / 3));
+        const eff = Math.round(base + bag);
+        const hubBonus = o.hub === prefHub ? -120 : (o.hub === "DEL" ? -60 : 0);
+        return {
+          ...o,
+          depart_date: depart,
+          return_date: ret,
+          base_fare_cad_3pax: base,
+          bag_addon_cad_3pax: bag,
+          effective_cost_cad: eff,
+          score: eff + o.hassle_penalty_cad + hubBonus
+        };
+      }).sort((a, b) => a.score - b.score);
+
+      const best = ranked[0];
+      const verdict = best.effective_cost_cad <= budget ? "BUY" : (best.effective_cost_cad <= budget * 1.08 ? "HOLD & VERIFY" : "WAIT");
+      renderView({
+        updated_at_utc: new Date().toISOString() + " (custom simulation)",
+        verdict,
+        reason: `Custom check for ${adults} adult(s) + ${kids} child(ren), preferring ${prefHub}. Best estimated all-in cost is CA$${best.effective_cost_cad.toLocaleString()} vs your CA$${budget.toLocaleString()} target.`,
+        target_budget_cad_3pax: budget,
+        recommended_option: best,
+        agent_handoff_brief: `Target: YYZ <-> IXR | Dates: ${depart} to ${ret} | Pax: ${adults} Adults + ${kids} Child(ren) | Benchmark Hub: ${best.hub} (${best.carriers}) | Target All-In Benchmark: CA$${best.effective_cost_cad} (beat this with VFR/NDC/single-PNR)`,
+        all_ranked_options: ranked
+      });
+    }
+
+    function openGoogleFlights(leg) {
+      const depart = document.getElementById("cDepart").value;
+      const ret = document.getElementById("cReturn").value;
+      const hub = document.getElementById("cHub").value;
+      const url = leg === "dom"
+        ? `https://www.google.com/travel/flights?q=Flights+to+IXR+from+${hub}+on+${depart}+through+${ret}`
+        : `https://www.google.com/travel/flights?q=Flights+to+${hub}+from+YYZ+on+${depart}+through+${ret}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function copyBrief() {
+      const text = document.getElementById("brief").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const el = document.getElementById("copied");
+        el.textContent = "Copied!";
+        setTimeout(() => (el.textContent = ""), 2000);
+      });
+    }
+
+    async function init() {
+      const [latestRes, histRes] = await Promise.all([
+        fetch("data/latest_decision.json?_=" + Date.now()),
+        fetch("data/fare_history.json?_=" + Date.now())
+      ]);
+      snapshotData = await latestRes.json();
+      historyData = await histRes.json();
+      renderView(snapshotData);
+    }
+
+    init();
+  </script>
+
+<script>
+  const SEASON_DATA = [
+    { m: 1, name: "Jan", tier: "normal", label: "Normal", est: "~$5.2k" },
+    { m: 2, name: "Feb", tier: "cheap",  label: "Best",   est: "~$4.6k" },
+    { m: 3, name: "Mar", tier: "cheap",  label: "Best",   est: "~$4.8k" },
+    { m: 4, name: "Apr", tier: "normal", label: "Normal", est: "~$5.1k" },
+    { m: 5, name: "May", tier: "high",   label: "High",   est: "~$5.9k" },
+    { m: 6, name: "Jun", tier: "high",   label: "Peak",   est: "~$6.3k" },
+    { m: 7, name: "Jul", tier: "high",   label: "Peak",   est: "~$6.5k" },
+    { m: 8, name: "Aug", tier: "normal", label: "Normal", est: "~$5.4k" },
+    { m: 9, name: "Sep", tier: "cheap",  label: "Best",   est: "~$4.5k" },
+    { m: 10, name: "Oct", tier: "cheap", label: "Best",   est: "~$4.7k" },
+    { m: 11, name: "Nov", tier: "normal", label: "Normal", est: "~$5.3k" },
+    { m: 12, name: "Dec", tier: "high",  label: "Peak",   est: "~$6.8k" }
+  ];
+
+  function renderSeasonGrid(months) {
+    const grid = document.getElementById("seasonGrid");
+    if (!grid) return;
+    document.getElementById("btn6m").classList.toggle("active", months === 6);
+    document.getElementById("btn12m").classList.toggle("active", months === 12);
+    const now = new Date();
+    const cells = [];
+    for (let i = 1; i <= months; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() + i, 10);
+      const info = SEASON_DATA[d.getMonth()];
+      const depStr = d.toISOString().slice(0, 10);
+      const retD = new Date(d.getTime() + 28 * 86400000);
+      const retStr = retD.toISOString().slice(0, 10);
+      cells.push(
+        `<div class="season-cell season-${info.tier}" onclick="pickSeasonMonth('${depStr}','${retStr}')" title="Click to set ${depStr} → ${retStr}">` +
+        `${info.name} ${d.getFullYear()}<small>${info.label} · ${info.est}</small></div>`
+      );
+    }
+    grid.innerHTML = cells.join("");
+  }
+
+  function pickSeasonMonth(dep, ret) {
+    const dates = document.querySelectorAll('input[type="date"]');
+    if (dates.length >= 2) {
+      dates[0].value = dep;
+      dates[1].value = ret;
+    } else if (dates.length === 1) {
+      dates[0].value = dep;
+    }
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      status.style.display = "flex";
+      txt.textContent = `Selected ${dep} → ${ret}. Click "Run AI Check on My Dates" to fetch live SerpApi fares.`;
+    }
+  }
+
+  let _timerInt = null;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.textContent.includes("Run AI Check")) return;
+    const status = document.getElementById("searchStatus");
+    const txt = document.getElementById("searchStatusText");
+    if (status && txt) {
+      const start = Date.now();
+      status.style.display = "flex";
+      const selHub = (document.querySelector("select") && document.querySelector("select").value) || "BLR";
+      txt.textContent = `Searching live SerpApi fares (${selHub})... (0s)`;
+      if (_timerInt) clearInterval(_timerInt);
+      _timerInt = setInterval(() => {
+        const s = Math.floor((Date.now() - start) / 1000);
+        txt.textContent = `Searching live SerpApi fares (${selHub})... (${s}s)`;
+        if (s > 30) {
+          txt.textContent = "Taking longer than usual (30s+). Free-tier Vercel/SerpApi may have timed out — try a single hub (BLR) instead of All Hubs.";
+          clearInterval(_timerInt);
+        }
+      }, 1000);
+    }
+  });
+
+  renderSeasonGrid(6);
+</script>
+
+<script>
+
+  (function () {
+    const origFetch = window.fetch;
+    if (!origFetch) return;
+    window.fetch = async function (...args) {
+      try {
+        const resp = await origFetch.apply(this, args);
+        const urlStr = typeof args[0] === "string" ? args[0] : (args[0] && args[0].url) || "";
+        if (urlStr.includes("/api/live-search")) {
+          if (typeof _timerInt !== "undefined" && _timerInt) {
+            clearInterval(_timerInt);
+            _timerInt = null;
+          }
+          const clone = resp.clone();
+          clone.json().then((payload) => {
+            const badge = document.getElementById("uiBuildBadge");
+            const status = document.getElementById("searchStatus");
+            const txt = document.getElementById("searchStatusText");
+            if (badge && payload && payload.build_version) {
+              badge.textContent = `UI v2026.12.21-0155 · API ${payload.build_version}`;
+            }
+            if (status && txt) {
+              status.style.display = "flex";
+              txt.textContent = `Live check finished (${payload && payload.mode ? payload.mode : "done"}).`;
+              const sp = status.querySelector(".spinner");
+              if (sp) sp.style.display = "none";
+              if (payload && payload.ai_pick && payload.ai_pick.reason) {
+                const reasonEl = document.getElementById("aiReason") || document.getElementById("decisionReason") || Array.from(document.querySelectorAll("*")).find(el => el.children.length === 0 && /Effective 3-pax cost|Custom check for/i.test(el.textContent));
+                if (reasonEl) {
+                  const gate = (payload.live_results && payload.live_results[0] && payload.live_results[0].gatekeeper_status) || "UNKNOWN";
+                  reasonEl.textContent = `[${payload.ai_pick.verdict}] ${payload.ai_pick.reason} (Gate: ${gate})`;
+                }
+              }
+            }
+          }).catch(() => {});
+        }
+        return resp;
+      } catch (err) {
+        if (typeof _timerInt !== "undefined" && _timerInt) {
+          clearInterval(_timerInt);
+          _timerInt = null;
+        }
+        const status = document.getElementById("searchStatus");
+        const txt = document.getElementById("searchStatusText");
+        if (status && txt) {
+          status.style.display = "flex";
+          txt.textContent = "Request failed or timed out — try a single hub (BLR) or retry.";
+        }
+        throw err;
+      }
+    };
+  })();
+
+</script>
+
+<style id="handoff-contrast-fix">
+  /* Agent Handoff Brief box: high-contrast light/paper box with crisp dark ink */
+  [class*="handoff"] textarea,
+  [class*="handoff"] pre,
+  [class*="handoff"] code,
+  [class*="handoff"] div:not(:has(button)),
+  #handoffBrief,
+  #handoffText,
+  [id*="handoff" i]:not(button) {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border-color: #111315 !important;
+  }
+
+  /* Date-Shift Elasticity pills: crisp light cards with dark text */
+  [class*="elasticity"] [class*="card"],
+  [class*="elasticity"] > div > div,
+  [class*="date-shift"] > div > div {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border: 1px solid #C7C2B6 !important;
+  }
+</style>
+<style id="elasticity-contrast-fix">
+  [class*="elasticity" i] *,
+  [class*="date-shift" i] *,
+  [class*="dateshift" i] *,
+  [id*="elasticity" i] *,
+  [id*="dateshift" i] * {
+    color: #111315 !important;
+  }
+  [class*="elasticity" i] > div > *,
+  [class*="elasticity" i] [class*="item" i],
+  [class*="elasticity" i] [class*="pill" i],
+  [class*="elasticity" i] [class*="chip" i],
+  [class*="elasticity" i] [class*="card" i],
+  [class*="date-shift" i] > div > * {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border: 1.5px solid #111315 !important;
+    opacity: 1 !important;
+  }
+</style>
+<style id="handoff-elasticity-contrast-fix">
+  [class*="handoff"] textarea,
+  [class*="handoff"] pre,
+  [class*="handoff"] code,
+  [class*="handoff"] div:not(:has(button)),
+  #handoffBrief,
+  #handoffText,
+  [id*="handoff" i]:not(button) {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border-color: #111315 !important;
+  }
+
+  [class*="elasticity" i] *,
+  [class*="date-shift" i] *,
+  [class*="dateshift" i] *,
+  [id*="elasticity" i] *,
+  [id*="dateshift" i] * {
+    color: #111315 !important;
+  }
+  [class*="elasticity" i] > div > *,
+  [class*="elasticity" i] [class*="item" i],
+  [class*="elasticity" i] [class*="pill" i],
+  [class*="elasticity" i] [class*="chip" i],
+  [class*="elasticity" i] [class*="card" i],
+  [class*="date-shift" i] > div > * {
+    background: #F4F1EA !important;
+    color: #111315 !important;
+    border: 1.5px solid #111315 !important;
+    opacity: 1 !important;
+  }
+</style>
+<style id="force-high-contrast-sections">
+  .handoff-readable,
+  .handoff-readable * {
+    background: #F4F1EA !important;
+    background-color: #F4F1EA !important;
+    color: #111315 !important;
+    -webkit-text-fill-color: #111315 !important;
+    opacity: 1 !important;
+  }
+  .handoff-readable {
+    border: 1.5px solid #111315 !important;
+    border-radius: 6px !important;
+    padding: 12px 14px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 0.85rem !important;
+    line-height: 1.45 !important;
+    font-weight: 600 !important;
+  }
+  .elasticity-readable,
+  .elasticity-readable * {
+    background: #F4F1EA !important;
+    background-color: #F4F1EA !important;
+    color: #111315 !important;
+    -webkit-text-fill-color: #111315 !important;
+    opacity: 1 !important;
+  }
+  .elasticity-readable {
+    border: 1.5px solid #111315 !important;
+    border-radius: 6px !important;
+  }
+</style>
+<script id="force-high-contrast-dom">
+(function() {
+  function applyContrastFixes() {
+    const all = Array.from(document.querySelectorAll("div, pre, textarea, code, p, span, section"));
+
+    // 1. Agent Handoff Brief text block
+    for (const el of all) {
+      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
+      const txt = (el.textContent || "").trim();
+      const isBriefBox =
+        (txt.includes("Target:") && txt.includes("Benchmark Hub:") && txt.includes("Pax:")) ||
+        (txt.includes("LIVE Target:") && txt.includes("Live Benchmark:"));
+      if (isBriefBox && el.children.length <= 2) {
+        el.classList.add("handoff-readable");
+        el.style.setProperty("background", "#F4F1EA", "important");
+        el.style.setProperty("background-color", "#F4F1EA", "important");
+        el.style.setProperty("color", "#111315", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+      }
+    }
+
+    // 2. Date-Shift Elasticity items (-2d, -1d, AI Pick, +1d, +2d)
+    for (const el of all) {
+      if (el.id === "heroShowcaseBanner" || el.closest && el.closest("#heroShowcaseBanner")) continue;
+      const txt = (el.textContent || "").trim();
+      const isShiftPill =
+        /(\(-2d\)|\(-1d\)|\(AI Pick\)|\+1d\)|\+2d\))/.test(txt) &&
+        /CA\$[0-9,]+/.test(txt) &&
+        el.children.length <= 4;
+      if (isShiftPill) {
+        el.classList.add("elasticity-readable");
+        el.style.setProperty("background", "#F4F1EA", "important");
+        el.style.setProperty("background-color", "#F4F1EA", "important");
+        el.style.setProperty("color", "#111315", "important");
+        el.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+        el.querySelectorAll("*").forEach(child => {
+          child.style.setProperty("color", "#111315", "important");
+          child.style.setProperty("-webkit-text-fill-color", "#111315", "important");
+          child.style.setProperty("opacity", "1", "important");
+        });
+      }
+    }
+  }
+
+  window.addEventListener("load", applyContrastFixes);
+  setTimeout(applyContrastFixes, 300);
+  setInterval(applyContrastFixes, 1500);
+})();
+</script>
+<script id="bp-hero-sync">
+(function () {
+  function getBudgetNumber() {
+    var el = document.querySelector('input[id*="budget" i], input[name*="budget" i], input[placeholder*="budget" i]');
+    if (!el) {
+      var nums = Array.from(document.querySelectorAll('input[type="number"]'));
+      el = nums.find(function (n) { return Number(n.value) >= 100; }) || null;
+    }
+    if (!el || !el.value) return 5400;
+    var val = Number(el.value);
+    return (!Number.isNaN(val) && val >= 100) ? Math.round(val) : 5400;
+  }
+
+  function parseCadNumber(text) {
+    var m = (text || "").match(/CA\$\s*([0-9,]+)/);
+    if (!m) return null;
+    var n = Number(m[1].replace(/,/g, ""));
+    return Number.isNaN(n) ? null : Math.round(n);
+  }
+
+  function extractVerdict() {
+    var nodes = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, span, p"));
+    var label = nodes.find(function (n) {
+      return n.children.length === 0 && /^agent verdict$/i.test((n.textContent || "").trim());
+    });
+    if (label && label.parentElement) {
+      var m = label.parentElement.innerText.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
+      if (m) return m[1];
+    }
+    var tail = (document.body ? document.body.innerText : "").split("Run AI Check on My Dates").pop() || "";
+    var m2 = tail.match(/\b(HOLD & VERIFY|BUY|HOLD|WAIT)\b/);
+    return m2 ? m2[1] : "READY";
+  }
+
+  function extractGate() {
+    var txt = document.body ? document.body.innerText : "";
+    var m = txt.match(/\(Gate:\s*([A-Z_]+)\)/);
+    return m ? m[1] : "LIVE";
+  }
+
+  function extractTopPickAndFare() {
+    var txt = document.body ? document.body.innerText : "";
+    var hubMatch = txt.match(/Top Pick\s+([A-Z]{3})\s*\(([^)]+)\)/i);
+    var fareMatch = txt.match(/Effective Cost \(Bags Incl\.\)\s*CA\$([0-9,]+)/i);
+    return {
+      pick: hubMatch ? (hubMatch[1] + " · " + hubMatch[2]) : "CCU · CCU-I1D1",
+      fare: fareMatch ? Number(fareMatch[1].replace(/,/g, "")) : null
+    };
+  }
+
+  function renderBoardingPassSync() {
+    var ticket = document.getElementById("bpHeroTicket");
+    if (!ticket) return;
+
+    var budget = getBudgetNumber();
+    var verdict = extractVerdict();
+    var gate = extractGate();
+    var info = extractTopPickAndFare();
+
+    ticket.setAttribute("data-verdict", verdict);
+    ticket.setAttribute("data-gate", gate);
+
+    var stampEl = document.getElementById("bpVerdictStamp");
+    if (stampEl && stampEl.textContent !== verdict) stampEl.textContent = verdict;
+
+    var gateEl = document.getElementById("bpGatePill");
+    if (gateEl) {
+      var gText = "GATE: " + gate;
+      if (gateEl.textContent !== gText) gateEl.textContent = gText;
+    }
+
+    var pickEl = document.getElementById("bpPickPill");
+    if (pickEl) {
+      var pText = "PICK: " + info.pick;
+      if (pickEl.textContent !== pText) pickEl.textContent = pText;
+    }
+
+    var fareEl = document.getElementById("bpFareAmount");
+    var deltaEl = document.getElementById("bpTargetDelta");
+    if (fareEl && info.fare !== null) {
+      var formattedFare = "CA$" + Math.round(info.fare).toLocaleString();
+      if (fareEl.textContent !== formattedFare) fareEl.textContent = formattedFare;
+
+      if (deltaEl) {
+        var diff = Math.round(info.fare) - budget;
+        var deltaText = diff <= 0
+          ? ("CA$" + Math.abs(diff).toLocaleString() + " UNDER CA$" + budget.toLocaleString() + " TARGET")
+          : ("+CA$" + diff.toLocaleString() + " OVER CA$" + budget.toLocaleString() + " TARGET");
+        if (deltaEl.textContent !== deltaText) deltaEl.textContent = deltaText;
+      }
+    } else if (deltaEl) {
+      var baseDelta = "TARGET BUDGET: CA$" + budget.toLocaleString();
+      if (deltaEl.textContent !== baseDelta) deltaEl.textContent = baseDelta;
+    }
+  }
+
+  document.addEventListener("input", renderBoardingPassSync, true);
+  document.addEventListener("change", renderBoardingPassSync, true);
+  window.addEventListener("load", renderBoardingPassSync);
+  setTimeout(renderBoardingPassSync, 250);
+  setInterval(renderBoardingPassSync, 2000);
+})();
+</script>
+<script id="modern-2027-js">
+(function () {
+  var backdrop = document.getElementById("fareDrawerBackdrop");
+  var drawer = document.getElementById("fareDrawer");
+  var closeBtn = document.getElementById("fdClose");
+  var openBtn = document.getElementById("sfOpenDrawer");
+  var copyBtn = document.getElementById("fdCopyBtn");
+
+  function openDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+  }
+  function closeDrawer() {
+    if (!drawer || !backdrop) return;
+    drawer.classList.remove("open");
+    backdrop.classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+  }
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (backdrop) backdrop.addEventListener("click", closeDrawer);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
+
+  function getBriefText() {
+    var nodes = Array.from(document.querySelectorAll("div, pre, textarea, p"));
+    var hit = nodes.find(function (el) {
+      var t = (el.textContent || "").trim();
+      return (t.includes("Target: YYZ") || t.includes("LIVE Target: YYZ")) && el.children.length <= 2;
+    });
+    return hit ? hit.textContent.trim() : "Run a live check to generate the handoff brief.";
+  }
+
+  if (openBtn) {
+    openBtn.addEventListener("click", function () {
+      var brief = getBriefText();
+      var pick = document.getElementById("bpPickPill");
+      var fare = document.getElementById("bpFareAmount");
+      document.getElementById("fdTitle").textContent = "Agent Brief & Top Pick";
+      document.getElementById("fdOption").textContent = pick ? pick.textContent : "Top Hub Route";
+      document.getElementById("fdCost").textContent = fare ? fare.textContent : "--";
+      document.getElementById("fdBrief").textContent = brief;
+      openDrawer();
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      var txt = document.getElementById("fdBrief").textContent || "";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(function () {
+          copyBtn.textContent = "Copied!";
+          setTimeout(function () { copyBtn.textContent = "Copy Brief"; }, 1400);
+        });
+      }
+    });
+  }
+
+  // Click any table row to inspect it in the slide-over drawer
+  document.addEventListener("click", function (e) {
+    var row = e.target.closest ? e.target.closest("table tbody tr") : null;
+    if (!row) return;
+    var cells = Array.from(row.querySelectorAll("td")).map(function (c) { return c.textContent.trim(); });
+    if (cells.length < 7) return;
+    document.getElementById("fdTitle").textContent = cells[1] + " (" + cells[2] + ")";
+    document.getElementById("fdOption").textContent = cells[0] + " · " + cells[1] + " via " + cells[2];
+    document.getElementById("fdCarriers").textContent = cells[4] + " (" + cells[3] + ")";
+    document.getElementById("fdBuffers").textContent = cells[5];
+    document.getElementById("fdCost").textContent = cells[6];
+    document.getElementById("fdBrief").textContent = getBriefText();
+    openDrawer();
+  });
+
+  function syncBar() {
+    var f = document.getElementById("bpFareAmount");
+    var v = document.getElementById("bpVerdictStamp");
+    var sfFare = document.getElementById("sfFare");
+    var sfVerdict = document.getElementById("sfVerdict");
+    if (sfFare && f) sfFare.textContent = "All-in: " + f.textContent;
+    if (sfVerdict && v) sfVerdict.textContent = "Verdict: " + v.textContent;
+  }
+  window.addEventListener("load", syncBar);
+  setTimeout(syncBar, 350);
+  setInterval(syncBar, 2000);
+})();
+</script>
+</body>
+</html>
