@@ -427,7 +427,7 @@
           liveMode = livePayload.mode || "api_ok";
           liveItems = livePayload.live_results || [];
           if (badge) {
-            if (liveMode === "serpapi_live" && liveItems.length > 0) {
+            if (liveMode.startsWith("serpapi_live") && liveItems.length > 0) {
               badge.textContent = "● LIVE FLIGHT DATA (SerpApi)";
               badge.style.background = "rgba(34, 197, 94, 0.18)";
               badge.style.color = "#22c55e";
@@ -444,7 +444,7 @@
         // Local file preview or offline fallback
       }
 
-      if (liveMode === "serpapi_live" && liveItems.length > 0) {
+      if (liveMode.startsWith("serpapi_live") && liveItems.length > 0) {
         const liveRanked = liveItems.map(item => {
           const base = Number(item.base_fare_cad_3pax || 0);
           const bag = Number(item.bag_addon_cad_3pax || 180);
