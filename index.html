@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YYZ &rarr; IXR &middot; Split-Hub Boarding Pass Agent</title>
+  <title>YYZ &rarr; India &middot; Split-Hub Fare Agent</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800;900&display=swap" rel="stylesheet" />
@@ -39,7 +39,7 @@
     }
 
     .shell {
-      max-width: 1140px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 16px 18px 68px;
       display: flex;
@@ -48,53 +48,39 @@
       min-width: 0;
     }
 
-    /* Top Bar + Animated Boarding Logo */
+    /* Top Bar + Animated Radar Logo */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      min-width: 0;
     }
-    .brand-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+    .brand-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .logo-mark { width: 38px; height: 38px; display: block; flex: 0 0 auto; }
+    .logo-copy { display: flex; flex-direction: column; line-height: 1.15; }
+    .logo-name { font-family: var(--mono); font-size: 0.86rem; font-weight: 900; }
+    .logo-tag { font-family: var(--mono); font-size: 0.62rem; font-weight: 700; color: var(--muted); }
 
-    .pass-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 4px 12px 4px 6px;
-      background: var(--yellow);
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      border-radius: 8px;
-      box-shadow: 3px 3px 0 var(--ink);
-      transition: transform 0.2s ease;
+    @keyframes radarSweep { to { transform: rotate(360deg); } }
+    @keyframes planeCruise {
+      0%, 100% { transform: translate(-2px, 1.5px); }
+      50% { transform: translate(2.5px, -1.5px); }
     }
-    .pass-logo:hover { transform: translateY(-1px); }
-    .pass-logo-svg { width: 32px; height: 32px; display: block; flex: 0 0 auto; }
-    .pass-logo-txt { display: flex; flex-direction: column; line-height: 1.12; }
-    .pass-logo-route { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; }
-    .pass-logo-sub { font-family: var(--mono); font-size: 0.56rem; font-weight: 800; opacity: 0.85; }
-
-    @keyframes spinRing { to { transform: rotate(360deg); } }
-    @keyframes flyGlide {
-      0%, 100% { transform: translate(-1.5px, 1px) rotate(-5deg); }
-      50% { transform: translate(2px, -1.5px) rotate(4deg); }
-    }
-    @keyframes dashMove { to { stroke-dashoffset: -16; } }
-    @keyframes pingDot {
+    @keyframes pulseNode {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.4); opacity: 0.4; }
+      50% { transform: scale(1.45); opacity: 0.4; }
     }
+    @keyframes dashFlow { to { stroke-dashoffset: -16; } }
 
-    .anim-ring { transform-box: fill-box; transform-origin: center; animation: spinRing 7.5s linear infinite; }
-    .anim-plane { transform-box: fill-box; transform-origin: center; animation: flyGlide 2.1s ease-in-out infinite; }
-    .anim-dash { animation: dashMove 1.1s linear infinite; }
-    .anim-dot { transform-box: fill-box; transform-origin: center; animation: pingDot 1.5s ease-in-out infinite; }
+    .radar-sweep { transform-box: fill-box; transform-origin: 19px 19px; animation: radarSweep 5s linear infinite; }
+    .logo-plane { transform-box: fill-box; transform-origin: center; animation: planeCruise 2.4s ease-in-out infinite; }
+    .logo-node { transform-box: fill-box; transform-origin: center; animation: pulseNode 1.6s ease-in-out infinite; }
+    .flow-line { animation: dashFlow 1.1s linear infinite; }
 
-    .ver-txt { font-family: var(--mono); font-size: 0.72rem; font-weight: 800; color: var(--muted); }
-    .status-chip {
+    .ver-pill { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .status-pill {
       background: var(--card);
       border: 1.5px solid var(--ink);
       border-radius: 999px;
@@ -102,21 +88,20 @@
       font-family: var(--mono);
       font-size: 0.72rem;
       font-weight: 800;
-      box-shadow: 2px 2px 0 var(--ink);
     }
 
-    /* Highlighted Capability Strip */
-    .cap-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+    /* Why This Tool Strip */
+    .why-strip {
       background: var(--card);
       border: 2px solid var(--ink);
       border-radius: 12px;
       padding: 12px 14px;
       box-shadow: 4px 4px 0 var(--ink);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
-    .cap-box {
+    .why-item {
       background: var(--paper);
       border: 1.5px solid var(--ink);
       border-radius: 8px;
@@ -126,11 +111,11 @@
       gap: 3px;
       min-width: 0;
     }
-    .cap-box b { font-family: var(--mono); font-size: 0.72rem; font-weight: 900; }
-    .cap-box span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+    .why-item b { font-family: var(--mono); font-size: 0.72rem; font-weight: 900; }
+    .why-item span { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
 
-    /* Inputs Card */
-    .inputs-card {
+    /* Inputs */
+    .inputs-box {
       background: var(--card);
       border: 2px solid var(--ink);
       border-radius: 12px;
@@ -160,9 +145,9 @@
       cursor: pointer;
     }
     .mode-btn.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
-    .fields-row {
+    .grid-fields {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) auto;
       gap: 10px;
       padding: 14px;
       align-items: end;
@@ -170,7 +155,7 @@
     .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .field label {
       font-family: var(--mono);
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--muted);
@@ -183,7 +168,7 @@
       background: var(--paper);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -200,7 +185,6 @@
       box-shadow: 3px 3px 0 var(--ink);
       white-space: nowrap;
     }
-    .btn-run:hover { transform: translateY(-1px); }
     .scan-banner {
       margin: 0 14px 14px;
       padding: 9px 12px;
@@ -214,15 +198,15 @@
     }
     .scan-banner.show { display: block; }
 
-    /* Month Window Strip (Green / Amber / Red + Avg CAD) */
-    .month-card {
+    /* Month Window (Green / Amber / Red + Avg CAD) */
+    .month-box {
       background: var(--card);
       border: 2px solid var(--ink);
       border-radius: 12px;
       padding: 14px 16px;
       box-shadow: 4px 4px 0 var(--ink);
     }
-    .month-top {
+    .month-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -238,7 +222,7 @@
     .leg-g { color: var(--green); font-weight: 900; }
     .leg-a { color: var(--amber); font-weight: 900; }
     .leg-r { color: var(--red); font-weight: 900; }
-    .months-grid {
+    .months-row {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
@@ -266,10 +250,10 @@
     .m-sig-r { font-family: var(--mono); font-size: 0.66rem; font-weight: 900; color: var(--red); }
     .m-avg { font-family: var(--mono); font-size: 0.74rem; font-weight: 800; }
 
-    /* Unified Boarding Pass: International Top -> Domestic Bottom */
-    .boarding-pass {
+    /* Boarding Pass Cards */
+    .pass-card {
       display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.85fr);
+      grid-template-columns: minmax(0, 1.4fr) minmax(250px, 0.82fr);
       align-items: stretch;
       background: var(--card);
       border: 2px solid var(--ink);
@@ -277,25 +261,24 @@
       box-shadow: 5px 5px 0 var(--ink);
       overflow: hidden;
     }
-    .pass-body {
+    .pass-main {
       min-width: 0;
       padding: 20px 22px;
       border-right: 2px dashed var(--ink);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
-    .pass-stub {
+    .pass-side {
       min-width: 0;
       padding: 20px;
       background: var(--stub);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
-
-    .pass-head {
+    .pass-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -305,7 +288,7 @@
       font-size: 0.72rem;
       font-weight: 800;
     }
-    .pass-tag {
+    .pass-badge {
       background: var(--ink);
       color: var(--yellow);
       padding: 4px 10px;
@@ -313,9 +296,11 @@
       font-size: 0.68rem;
       font-weight: 900;
     }
-    .pass-title {
+    .pass-badge.dom-badge { background: var(--stub); color: var(--ink); border: 1.5px solid var(--ink); }
+
+    .pass-h1 {
       margin: 0;
-      font-size: clamp(1.55rem, 3.2vw, 2.25rem);
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
       font-weight: 900;
       letter-spacing: -0.02em;
       display: flex;
@@ -323,99 +308,81 @@
       align-items: center;
       gap: 8px;
     }
-    .arr-box {
+    .arr-pill {
       background: var(--yellow);
       border: 2px solid var(--ink);
       border-radius: 6px;
       padding: 0 7px;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
     }
 
-    /* Animated Route Strip */
-    .route-anim {
+    /* Animated Leg Track */
+    .leg-track {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1.1fr) 36px minmax(0, 1fr);
-      align-items: center;
-      gap: 4px;
-      background: #111315;
-      color: #F4F1EA;
-      border: 2px solid var(--ink);
-      border-radius: 10px;
-      padding: 8px;
-      overflow: hidden;
-    }
-    .stop-node {
-      display: flex;
+      grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
       align-items: center;
       gap: 6px;
-      min-width: 0;
-      background: #1C2026;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 7px;
-      padding: 5px 7px;
-      transition: transform 0.2s ease;
-    }
-    .stop-node:hover { transform: translateY(-2px); }
-    .stop-node.hub-active { border-color: var(--yellow); }
-    .stop-code { font-family: var(--mono); font-size: 0.74rem; font-weight: 900; color: var(--yellow); }
-    .stop-sub { font-size: 0.66rem; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .link-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
-    .link-mid svg { width: 32px; height: 10px; display: block; }
-    .link-lbl { font-family: var(--mono); font-size: 0.56rem; font-weight: 800; color: #94A3B8; }
-    .plane-fly { display: inline-block; font-size: 10px; color: var(--yellow); animation: flyGlide 2.1s ease-in-out infinite; }
-
-    /* Stage Blocks inside Boarding Pass: 1) International Top, 2) Domestic Bottom */
-    .sub-block {
-      border: 1.5px solid var(--ink);
-      border-radius: 10px;
-      padding: 12px 14px;
       background: var(--paper);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 9px;
+      padding: 8px 10px;
     }
-    .sub-block.intl { border-left: 5px solid #0284C7; }
-    .sub-block.dom { border-left: 5px solid #D97706; }
-    .sub-head {
+    .node-box { min-width: 0; }
+    .node-code { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; }
+    .node-sub { font-size: 0.7rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .path-anim { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .path-plane { font-size: 12px; animation: planeCruise 2.2s ease-in-out infinite; }
+    .path-anim svg { width: 48px; height: 10px; display: block; }
+
+    .ai-note {
+      font-size: 0.84rem;
+      line-height: 1.4;
+      background: var(--paper);
+      border-left: 3.5px solid var(--ink);
+      padding: 8px 11px;
+      border-radius: 0 6px 6px 0;
+    }
+    .meta-row {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
       gap: 6px;
       font-family: var(--mono);
-      font-size: 0.72rem;
-      font-weight: 900;
+      font-size: 0.7rem;
+      font-weight: 700;
     }
-    .sub-copy { font-size: 0.84rem; line-height: 1.4; color: var(--ink); }
-    .sub-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+    .meta-tag {
+      background: var(--paper);
+      border: 1.5px solid var(--ink);
+      border-radius: 5px;
+      padding: 4px 8px;
+    }
 
-    .cards-3 {
+    .opt-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
-    .mini-card {
-      background: var(--card);
+    .opt-tile {
       border: 1.5px solid var(--ink);
       border-radius: 8px;
-      padding: 9px 10px;
+      padding: 8px 10px;
+      background: var(--paper);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
-    .mini-card.selected { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
-    .mini-cad { font-family: var(--mono); font-size: 0.96rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-    .mini-desc { font-size: 0.74rem; color: var(--muted); }
+    .opt-tile.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+    .opt-cad { font-family: var(--mono); font-size: 0.92rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .opt-sub { font-size: 0.72rem; color: var(--muted); }
 
-    /* Right Stub */
-    .stub-top { display: flex; justify-content: space-between; align-items: center; }
-    .stub-lbl { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: var(--muted); }
-    .verdict-box {
+    .side-top { display: flex; justify-content: space-between; align-items: center; }
+    .side-lbl { font-family: var(--mono); font-size: 0.7rem; font-weight: 800; color: var(--muted); }
+    .v-pill {
       font-family: var(--mono);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 900;
       padding: 4px 11px;
       border-radius: 6px;
@@ -423,10 +390,10 @@
       background: var(--green-bg);
       color: var(--green);
     }
-    .verdict-box.wait { background: var(--red-bg); color: var(--red); }
-    .verdict-box.watch { background: var(--amber-bg); color: var(--amber); }
-    .stub-total { font-family: var(--mono); font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 900; font-variant-numeric: tabular-nums; }
-    .stub-note {
+    .v-pill.wait { background: var(--red-bg); color: var(--red); }
+    .v-pill.watch { background: var(--amber-bg); color: var(--amber); }
+    .side-price { font-family: var(--mono); font-size: clamp(1.65rem, 2.8vw, 2.15rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .side-box {
       background: var(--card);
       border: 1.5px solid var(--ink);
       border-radius: 6px;
@@ -435,13 +402,13 @@
       font-size: 0.72rem;
       font-weight: 800;
     }
-    .btn-brief {
+    .btn-dark {
       width: 100%;
       background: var(--ink);
       color: var(--yellow);
       border: 2px solid var(--ink);
       border-radius: 7px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-family: var(--mono);
       font-size: 0.74rem;
       font-weight: 900;
@@ -482,75 +449,78 @@
     }
 
     @media (max-width: 960px) {
-      .cap-strip { grid-template-columns: minmax(0, 1fr); }
-      .fields-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .months-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .boarding-pass { grid-template-columns: minmax(0, 1fr); }
-      .pass-body { border-right: none; border-bottom: 2px dashed var(--ink); }
-      .cards-3 { grid-template-columns: minmax(0, 1fr); }
+      .why-strip { grid-template-columns: minmax(0, 1fr); }
+      .grid-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .months-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pass-card { grid-template-columns: minmax(0, 1fr); }
+      .pass-main { border-right: none; border-bottom: 2px dashed var(--ink); }
+      .opt-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 540px) {
       .shell { padding: 10px 10px 56px; }
-      .fields-row { grid-template-columns: minmax(0, 1fr); }
-      .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-fields { grid-template-columns: minmax(0, 1fr); }
+      .months-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .anim-ring, .anim-plane, .anim-dash, .anim-dot, .plane-fly { animation: none !important; }
+      .radar-sweep, .logo-plane, .logo-node, .flow-line, .path-plane { animation: none !important; }
     }
   </style>
 </head>
 <body>
   <div class="shell">
-    <!-- Top Header + Animated Logo -->
+    <!-- Top Header + Animated Radar Logo -->
     <header class="topbar">
       <div class="brand-left">
-        <div class="pass-logo" aria-label="YYZ to IXR Animated Boarding Logo">
-          <svg class="pass-logo-svg" viewBox="0 0 40 40">
-            <circle cx="20" cy="20" r="17" fill="#111315" stroke="#111315" stroke-width="2" />
-            <circle class="anim-ring" cx="20" cy="20" r="12.5" fill="none" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 4" />
-            <line class="anim-dash" x1="8" y1="26" x2="32" y2="14" stroke="#FFCC00" stroke-width="1.4" stroke-dasharray="3 3" />
-            <g class="anim-plane">
-              <path d="M11 21.5 L17.5 19.5 L22.5 12 L24.5 12.7 L21.8 19.5 L28.5 19.5 L30.5 16.8 L32.2 17.2 L30.8 20.8 L32.2 24.4 L30.5 24.8 L28.5 22.1 L21.8 22.1 L24.5 28.9 L22.5 29.6 L17.5 22.1 L11 21.5 Z" fill="#FFCC00" />
+        <a class="brand-logo" href="#top" aria-label="YYZ to India Split-Hub Radar">
+          <svg class="logo-mark" viewBox="0 0 38 38">
+            <circle cx="19" cy="19" r="16.5" fill="#111315" stroke="#111315" stroke-width="2" />
+            <circle cx="19" cy="19" r="11" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+            <g class="radar-sweep">
+              <path d="M19 19 L19 2.5 A16.5 16.5 0 0 1 33.3 10.7 Z" fill="rgba(255,204,0,0.28)" />
+              <line x1="19" y1="19" x2="19" y2="2.5" stroke="#FFCC00" stroke-width="1.6" />
             </g>
-            <circle class="anim-dot" cx="31" cy="14" r="2.8" fill="#EF4444" />
+            <g class="logo-plane">
+              <path d="M10.5 20.5 L16.5 18.8 L21.2 12 L23 12.6 L20.5 18.8 L26.8 18.8 L28.8 16.2 L30.4 16.6 L29 20 L30.4 23.4 L28.8 23.8 L26.8 21.2 L20.5 21.2 L23 27.4 L21.2 28 L16.5 21.2 L10.5 20.5 Z" fill="#FFCC00" />
+            </g>
+            <circle class="logo-node" cx="29" cy="12" r="2.6" fill="#38BDF8" />
           </svg>
-          <div class="pass-logo-txt">
-            <span class="pass-logo-route">YYZ &rarr; IXR</span>
-            <span class="pass-logo-sub">SPLIT-HUB PASS</span>
+          <div class="logo-copy">
+            <span class="logo-name" id="logoRouteText">YYZ &rarr; INDIA</span>
+            <span class="logo-tag">SPLIT-HUB FARE AGENT</span>
           </div>
-        </div>
-        <span class="ver-txt">UI v2026.12.21-0422</span>
+        </a>
+        <span class="ver-pill">UI v2026.12.21-0425</span>
       </div>
-      <span class="status-chip" id="apiStatus">Live Engine Ready</span>
+      <span class="status-pill" id="apiStatus">Live Engine Ready</span>
     </header>
 
-    <!-- Why This Tool Over Expedia / Google -->
-    <section class="cap-strip" aria-label="Why use this tool">
-      <div class="cap-box">
-        <b>1. Split-Hub + 3-Pax CAD Bags</b>
-        <span>Expedia &amp; Google miss custom 2-leg YYZ &rarr; DEL/CCU/BLR + IXR pairings; this includes checked baggage math in CAD upfront.</span>
+    <!-- Why This Tool -->
+    <section class="why-strip" aria-label="Why use this tool">
+      <div class="why-item">
+        <b>1. Gateway or Optional Final City</b>
+        <span>Search <b>India</b> gateways only, or enter any optional city code (like <b>IXR</b>, <b>PAT</b>, <b>LKO</b>) to add domestic analysis &amp; bags in CAD.</span>
       </div>
-      <div class="cap-box">
+      <div class="why-item">
         <b>2. Green / Amber / Red Months</b>
-        <span>Ranks months with Green (cheapest), Amber (normal), and Red (peak) signals + typical CAD averages before you lock dates.</span>
+        <span>Highlights Green (best), Amber (normal), and Red (peak) windows + typical CAD averages before you pick dates.</span>
       </div>
-      <div class="cap-box">
+      <div class="why-item">
         <b>3. 4-Wk Scan &amp; &ge;4h / &ge;CA$150 Rules</b>
-        <span>Scans 4 weekly windows, enforces &ge;4h split-PNR buffers, and flags &ge;CA$150 date-shift gains + DATA_DRIFT.</span>
+        <span>Probes 4 weekly windows, checks &ge;4h split-PNR buffers when adding a domestic leg, and flags &ge;CA$150 date-shift gains.</span>
       </div>
     </section>
 
-    <!-- Inputs First -->
-    <section class="inputs-card" aria-label="Trip inputs">
+    <!-- Step 1: Inputs (Optional Final City) -->
+    <section class="inputs-box" aria-label="Trip inputs">
       <div class="mode-bar">
         <div class="mode-btns">
           <button type="button" class="mode-btn active" id="modeExactBtn" onclick="setMode('exact')">Exact Dates</button>
           <button type="button" class="mode-btn" id="modeMonthBtn" onclick="setMode('month')">Month + Holidays (AI Scan)</button>
         </div>
-        <span class="ver-txt">Inputs &rarr; Month Window &rarr; Boarding Pass (Intl Top / Domestic Bottom)</span>
+        <span class="ver-pill">Leave Final City blank for India gateways only</span>
       </div>
 
-      <div class="fields-row">
+      <div class="grid-fields">
         <div class="field" id="departWrap">
           <label for="departInput">Depart</label>
           <input id="departInput" type="date" value="2027-03-10" />
@@ -588,6 +558,10 @@
           </select>
         </div>
         <div class="field">
+          <label for="destInput">Final City (Opt.)</label>
+          <input id="destInput" type="text" maxlength="3" placeholder="e.g. IXR" oninput="onDestChange()" style="text-transform:uppercase;" />
+        </div>
+        <div class="field">
           <label for="targetInput">Target (CAD)</label>
           <input id="targetInput" type="number" min="1000" step="100" value="5400" />
         </div>
@@ -596,9 +570,9 @@
       <div class="scan-banner" id="scanBanner"></div>
     </section>
 
-    <!-- Month Window (Green / Amber / Red + Avg CAD) -->
-    <section class="month-card" aria-label="Month windows">
-      <div class="month-top">
+    <!-- Step 2: Month Window -->
+    <section class="month-box" aria-label="Month windows">
+      <div class="month-head">
         <span>MONTH WINDOW &middot; GREEN = CHEAPEST &middot; AMBER = NORMAL &middot; RED = PEAK &middot; AVG CAD</span>
         <div class="legend">
           <span class="leg-g">&#9632; BEST / LOW</span>
@@ -606,84 +580,117 @@
           <span class="leg-r">&#9632; HIGH / PEAK</span>
         </div>
       </div>
-      <div class="months-grid" id="monthGrid"></div>
+      <div class="months-row" id="monthGrid"></div>
     </section>
 
-    <!-- Boarding Pass: International Analysis Top -> Domestic Analysis Bottom -->
-    <section class="boarding-pass" id="boardingPass">
-      <div class="pass-body">
-        <div class="pass-head">
-          <span class="pass-tag"><span class="anim-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#FFCC00;margin-right:5px;"></span>BOARDING PASS</span>
+    <!-- TOP PASS: INTERNATIONAL FLIGHT ANALYSIS -->
+    <section class="pass-card" id="intlPass">
+      <div class="pass-main">
+        <div class="pass-top">
+          <span class="pass-badge">INTERNATIONAL ANALYSIS &middot; LEG 1</span>
           <span id="windowTag">2027-03-10 &rarr; 2027-04-07</span>
         </div>
 
-        <h1 class="pass-title">YYZ <span class="arr-box">&rarr;</span> <span id="heroHub">BLR</span> <span class="arr-box">&rarr;</span> IXR</h1>
+        <h1 class="pass-h1">YYZ <span class="arr-pill">&rarr;</span> <span id="intlHubTitle">BLR</span></h1>
 
-        <!-- Animated Route Strip -->
-        <div class="route-anim" aria-label="Animated route path">
-          <div class="stop-node">
-            <div><div class="stop-code">YYZ</div><div class="stop-sub">Toronto</div></div>
+        <div class="leg-track">
+          <div class="node-box">
+            <div class="node-code">YYZ</div>
+            <div class="node-sub">Toronto Pearson</div>
           </div>
-          <div class="link-mid">
-            <span class="plane-fly">&#9992;</span>
-            <svg viewBox="0 0 46 10"><line class="anim-dash" x1="2" y1="5" x2="44" y2="5" stroke="#FFCC00" stroke-width="2" /></svg>
-            <span class="link-lbl">INTL</span>
+          <div class="path-anim">
+            <span class="path-plane">&#9992;</span>
+            <svg viewBox="0 0 48 10"><line class="flow-line" x1="2" y1="5" x2="46" y2="5" stroke="#111315" stroke-width="2" stroke-dasharray="3 3" /></svg>
           </div>
-          <div class="stop-node hub-active">
-            <div><div class="stop-code" id="stripHubCode">BLR</div><div class="stop-sub" id="stripHubCity">Bengaluru</div></div>
-          </div>
-          <div class="link-mid">
-            <span class="plane-fly">&#9992;</span>
-            <svg viewBox="0 0 46 10"><line class="anim-dash" x1="2" y1="5" x2="44" y2="5" stroke="#38BDF8" stroke-width="2" /></svg>
-            <span class="link-lbl">IXR</span>
-          </div>
-          <div class="stop-node">
-            <div><div class="stop-code">IXR</div><div class="stop-sub">Ranchi</div></div>
+          <div class="node-box">
+            <div class="node-code" id="intlDestCode">BLR</div>
+            <div class="node-sub" id="intlDestCity">Bengaluru Gateway</div>
           </div>
         </div>
 
-        <!-- 1. TOP: INTERNATIONAL FLIGHT ANALYSIS -->
-        <div class="sub-block intl">
-          <div class="sub-head">
-            <span>1. INTERNATIONAL FLIGHT ANALYSIS (YYZ &harr; HUB)</span>
-            <span id="intlCadBadge">CA$4,860</span>
-          </div>
-          <div class="sub-copy" id="intlSummary"><b>International AI Verdict:</b> KLM into BLR leads on long-haul value with checked baggage included.</div>
-          <div class="sub-meta" id="intlMeta">Date-shift rule: look for &ge;CA$150 savings · Compares DEL, CCU &amp; BLR gateways</div>
-          <div class="cards-3" id="intlCards"></div>
+        <div class="ai-note" id="intlAiText">
+          <b>AI International Verdict:</b> KLM into BLR leads on long-haul CAD fare with checked baggage included.
         </div>
 
-        <!-- 2. BOTTOM: DOMESTIC FLIGHT ANALYSIS -->
-        <div class="sub-block dom">
-          <div class="sub-head">
-            <span>2. DOMESTIC FLIGHT ANALYSIS (HUB &harr; IXR &amp; BUFFERS)</span>
-            <span id="domCadBadge">+CA$500 LEG</span>
-          </div>
-          <div class="sub-copy" id="domSummary"><b>Domestic &amp; Buffer Verdict:</b> IndiGo domestic hop with 4.5h out / 5.0h ret buffers (clears &ge;4h split-PNR guard).</div>
-          <div class="sub-meta" id="domMeta">Checks self-transfer cushion, domestic bag add-ons &amp; DATA_DRIFT</div>
-          <div class="cards-3" id="domCards"></div>
+        <div class="meta-row">
+          <span class="meta-tag" id="intlPaxTag">PAX: 2 ADT + 1 CHD</span>
+          <span class="meta-tag" id="intlShiftTag">Shift rule: &ge;CA$150 savings</span>
         </div>
+
+        <div class="opt-grid" id="intlOptionsGrid"></div>
       </div>
 
-      <aside class="pass-stub">
+      <aside class="pass-side">
         <div>
-          <div class="stub-top">
-            <span class="stub-lbl">ALL-IN VERDICT</span>
-            <span class="verdict-box" id="verdictBadge">BUY</span>
+          <div class="side-top">
+            <span class="side-lbl">INTL LEG</span>
+            <span class="v-pill" id="intlVerdictBadge">BUY</span>
           </div>
-          <div class="stub-total" id="totalCad">CA$5,360</div>
-          <div class="sub-meta" id="paxSub">ALL-IN ESTIMATE &middot; 3-PAX BAGS INCL.</div>
+          <div class="side-price" id="intlPrice">CA$4,860</div>
+          <div class="node-sub">INTL ROUND-TRIP &middot; BAGS INCL.</div>
         </div>
-        <div class="stub-note" id="targetNote">CA$40 UNDER CA$5,400 TARGET</div>
-        <button type="button" class="btn-brief" onclick="openModal()">Open JSON Brief</button>
+        <div class="side-box" id="intlSpreadBox">BEST INTL GATEWAY</div>
+        <button type="button" class="btn-dark" onclick="openModal()">Open Route JSON</button>
+      </aside>
+    </section>
+
+    <!-- BOTTOM PASS: DOMESTIC FLIGHT ANALYSIS (Only shown when user enters a Final City) -->
+    <section class="pass-card" id="domPass" style="display:none;">
+      <div class="pass-main">
+        <div class="pass-top">
+          <span class="pass-badge dom-badge">DOMESTIC ANALYSIS &middot; LEG 2 &amp; BUFFERS</span>
+          <span id="domBufferTop">Buffer Target: &ge;4h Split-PNR</span>
+        </div>
+
+        <h2 class="pass-h1"><span id="domOriginTitle">BLR</span> <span class="arr-pill">&rarr;</span> <span id="domDestTitle"></span></h2>
+
+        <div class="leg-track">
+          <div class="node-box">
+            <div class="node-code" id="domOriginCode">BLR</div>
+            <div class="node-sub" id="domOriginCity">Selected India Hub</div>
+          </div>
+          <div class="path-anim">
+            <span class="path-plane">&#9992;</span>
+            <svg viewBox="0 0 48 10"><line class="flow-line" x1="2" y1="5" x2="46" y2="5" stroke="#B45309" stroke-width="2" stroke-dasharray="3 3" /></svg>
+          </div>
+          <div class="node-box">
+            <div class="node-code" id="domDestCode"></div>
+            <div class="node-sub">Optional Final City</div>
+          </div>
+        </div>
+
+        <div class="ai-note" id="domAiText">
+          <b>AI Domestic &amp; Buffer Verdict:</b> Checking domestic connecting leg and layover buffer safety.
+        </div>
+
+        <div class="meta-row">
+          <span class="meta-tag" id="domLegTag">DOM LEG: CA$500</span>
+          <span class="meta-tag" id="domBufTag">BUFFERS: 4.5h out / 5.0h ret</span>
+          <span class="meta-tag">SPLIT-PNR &amp; DATA_DRIFT GUARD</span>
+        </div>
+
+        <div class="opt-grid" id="domOptionsGrid"></div>
+      </div>
+
+      <aside class="pass-side">
+        <div>
+          <div class="side-top">
+            <span class="side-lbl">COMBINED ALL-IN</span>
+            <span class="v-pill" id="combVerdictBadge">BUY</span>
+          </div>
+          <div class="side-price" id="combPrice">CA$5,360</div>
+          <div class="node-sub" id="combPaxSub">INTL + DOMESTIC &middot; 3 PAX</div>
+        </div>
+        <div class="side-box" id="combTargetBox">UNDER TARGET</div>
+        <button type="button" class="btn-dark" onclick="openModal()">Inspect Full Breakdown</button>
       </aside>
     </section>
   </div>
 
   <div class="modal-bg" id="briefModal" onclick="if(event.target===this)closeModal()">
     <div class="modal-card">
-      <div class="pass-head" style="margin-bottom:10px;">
-        <strong>Two-Stage Flight Analysis JSON</strong>
+      <div class="pass-top" style="margin-bottom:10px;">
+        <strong>International &amp; Domestic Analysis JSON</strong>
         <button type="button" class="mode-btn" onclick="closeModal()">Close</button>
       </div>
       <pre id="briefPre"></pre>
@@ -705,11 +712,21 @@
       { ym: "2027-06", label: "Jun 2027", tag: "PEAK",   sig: "red",   avg: "~$6.3k", start: "2027-06-02", end: "2027-06-30" }
     ];
 
-    const HUB_DATA = {
-      BLR: { city: "Bengaluru", intlCarrier: "KLM",         intlBase: 4860, domCarrier: "IndiGo", domBase: 500, buffers: "4.5h out / 5.0h ret" },
-      DEL: { city: "Delhi",     intlCarrier: "Air Canada",  intlBase: 5020, domCarrier: "IndiGo", domBase: 480, buffers: "5.2h out / 4.2h ret" },
-      CCU: { city: "Kolkata",   intlCarrier: "Lufthansa",   intlBase: 5060, domCarrier: "IndiGo", domBase: 520, buffers: "6.0h out / 4.8h ret" }
+    const HUBS = {
+      BLR: { city: "Bengaluru Gateway", intlCarrier: "KLM",        intlBase: 4860, domCarrier: "IndiGo", domBase: 500, buffers: "4.5h out / 5.0h ret" },
+      DEL: { city: "Delhi Gateway",     intlCarrier: "Air Canada", intlBase: 5020, domCarrier: "IndiGo", domBase: 480, buffers: "5.2h out / 4.2h ret" },
+      CCU: { city: "Kolkata Gateway",   intlCarrier: "Lufthansa",  intlBase: 5060, domCarrier: "IndiGo", domBase: 520, buffers: "6.0h out / 4.8h ret" }
     };
+
+    function getDestCode() {
+      return (($("destInput") && $("destInput").value) || "").trim().toUpperCase();
+    }
+
+    function onDestChange() {
+      const dest = getDestCode();
+      $("logoRouteText").innerHTML = dest ? `YYZ &rarr; ${dest}` : "YYZ &rarr; INDIA";
+      renderAll({ depart: $("departInput").value, return: $("returnInput").value }, null);
+    }
 
     function cad(n) {
       return "CA$" + Math.round(Number(n) || 0).toLocaleString("en-CA");
@@ -736,7 +753,7 @@
       $("departInput").value = m.start;
       $("returnInput").value = m.end;
       renderMonths();
-      renderPass({ depart: m.start, return: m.end, source: "Month Window" }, null);
+      renderAll({ depart: m.start, return: m.end }, null);
     }
 
     function setMode(nextMode) {
@@ -750,21 +767,23 @@
       $("runBtn").textContent = isMonth ? "Scan Month & Check" : "Run Live Check";
     }
 
-    function buildRows(liveRows, overrideTotal) {
+    function computeRows(liveRows, overrideTotal) {
       const adults = Math.max(1, Number($("adultsInput").value || 2));
       const children = Math.max(0, Number($("childrenInput").value || 0));
-      const pax = adults + children;
-      const scale = pax / 3;
+      const scale = (adults + children) / 3;
+      const hasDest = Boolean(getDestCode());
 
       return ["BLR", "DEL", "CCU"].map((h) => {
-        const info = HUB_DATA[h];
+        const info = HUBS[h];
         const live = Array.isArray(liveRows) ? liveRows.find((r) => r.hub === h) : null;
-        let total = live ? Number(live.cost) : Math.round((info.intlBase + info.domBase) * scale);
+        let total = live
+          ? Number(live.cost)
+          : Math.round((info.intlBase + (hasDest ? info.domBase : 0)) * scale);
         if (!live && overrideTotal && h === activeHub) {
           total = Math.round(overrideTotal);
         }
-        const intlCost = Math.round(total * 0.90);
-        const domCost = Math.max(220, total - intlCost);
+        const intlCost = hasDest ? Math.round(total * 0.90) : total;
+        const domCost = hasDest ? Math.max(220, total - intlCost) : 0;
         return {
           hub: h,
           city: info.city,
@@ -778,66 +797,80 @@
       }).sort((a, b) => a.total - b.total);
     }
 
-    function renderPass(meta, liveRows, overrideTotal = null, scanSavings = 0) {
-      const rows = buildRows(liveRows, overrideTotal);
+    function renderAll(meta, liveRows, overrideTotal = null, scanSavings = 0) {
+      const dest = getDestCode();
+      const hasDest = Boolean(dest);
+      const rows = computeRows(liveRows, overrideTotal);
       const top = rows.find((r) => r.hub === activeHub) || rows[0];
       activeHub = top.hub;
 
-      const nextBest = rows.find((r) => r.hub !== top.hub);
-      const spread = nextBest ? nextBest.total - top.total : 0;
-      const shiftDelta = Math.max(spread, Number(scanSavings || 0));
+      const nextRow = rows.find((r) => r.hub !== top.hub);
+      const spread = nextRow ? nextRow.total - top.total : 0;
+      const shiftGain = Math.max(spread, Number(scanSavings || 0));
       const target = Number($("targetInput").value || 5400);
-      const diff = top.total - target;
+      const diff = (hasDest ? top.total : top.intlCost) - target;
       const adults = Math.max(1, Number($("adultsInput").value || 2));
       const children = Math.max(0, Number($("childrenInput").value || 0));
       const pax = adults + children;
 
       $("windowTag").textContent = `${meta.depart || $("departInput").value} → ${meta.return || $("returnInput").value}`;
-      $("heroHub").textContent = top.hub;
-      $("stripHubCode").textContent = top.hub;
-      $("stripHubCity").textContent = top.city;
 
-      // 1. International Analysis (Top)
-      $("intlCadBadge").textContent = cad(top.intlCost);
-      $("intlSummary").innerHTML = `<b>International AI Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> (${top.city}) is <b>${cad(top.intlCost)}</b> for ${adults} ADT + ${children} CHD.`;
-      $("intlMeta").textContent = shiftDelta >= 150
-        ? `Savings delta ${cad(shiftDelta)} clears ≥CA$150 shift rule`
-        : `Rule: look for ≥CA$150 savings when shifting dates/hubs`;
+      // Top Pass: International
+      $("intlHubTitle").textContent = top.hub;
+      $("intlDestCode").textContent = top.hub;
+      $("intlDestCity").textContent = top.city;
+      $("intlPrice").textContent = cad(top.intlCost);
+      $("intlPaxTag").textContent = `PAX: ${adults} ADT + ${children} CHD`;
+      $("intlShiftTag").textContent = shiftGain >= 150
+        ? `Shift gain ${cad(shiftGain)} (≥CA$150 rule met)`
+        : `Shift rule: look for ≥CA$150 savings`;
+      $("intlAiText").innerHTML = `<b>AI International Verdict:</b> <b>${top.intlCarrier}</b> into <b>${top.hub}</b> is <b>${cad(top.intlCost)}</b> for ${pax} travelers (checked baggage included).`;
+      $("intlSpreadBox").textContent = hasDest
+        ? (nextRow ? `LEADS NEXT HUB BY ${cad(Math.max(0, nextRow.intlCost - top.intlCost))}` : "SELECTED GATEWAY")
+        : (diff <= 0 ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET` : `${cad(diff)} OVER ${cad(target)} TARGET`);
 
-      $("intlCards").innerHTML = rows.map((r) => `
-        <div class="mini-card ${r.hub === activeHub ? "selected" : ""}" onclick="activeHub='${r.hub}'; renderPass(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${r.total}, ${scanSavings});">
-          <div class="m-name">YYZ &harr; ${r.hub}</div>
-          <div class="mini-cad">${cad(r.intlCost)}</div>
-          <div class="mini-desc">${r.intlCarrier} &middot; ${r.city}</div>
+      const iv = diff <= 0 ? "BUY" : (diff <= 250 ? "WATCH" : "WAIT");
+      $("intlVerdictBadge").textContent = iv;
+      $("intlVerdictBadge").className = "v-pill " + (iv === "WAIT" ? "wait" : (iv === "WATCH" ? "watch" : ""));
+
+      $("intlOptionsGrid").innerHTML = rows.map((r) => `
+        <div class="opt-tile ${r.hub === activeHub ? "active" : ""}" onclick="activeHub='${r.hub}'; renderAll(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${r.total}, ${scanSavings});">
+          <div class="m-name">YYZ &rarr; ${r.hub}</div>
+          <div class="opt-cad">${cad(r.intlCost)}</div>
+          <div class="opt-sub">${r.intlCarrier}</div>
         </div>
       `).join("");
 
-      // 2. Domestic Analysis (Bottom)
-      $("domCadBadge").textContent = `+${cad(top.domCost)} LEG`;
-      $("domSummary").innerHTML = `<b>Domestic &amp; Buffer Verdict:</b> <b>${top.domCarrier}</b> (${top.hub} &harr; IXR) adds <b>${cad(top.domCost)}</b> · Buffers: <b>${top.buffers}</b> (≥4h guard).`;
-      $("domMeta").textContent = diff <= 0
-        ? `All-in ${cad(top.total)} is ${cad(Math.abs(diff))} under ${cad(target)} target · Split-PNR & DATA_DRIFT checked`
-        : `All-in ${cad(top.total)} is ${cad(diff)} over ${cad(target)} target · Split-PNR & DATA_DRIFT checked`;
+      // Bottom Pass: Domestic (only shown if Final City entered)
+      $("domPass").style.display = hasDest ? "grid" : "none";
+      if (hasDest) {
+        $("domOriginTitle").textContent = top.hub;
+        $("domOriginCode").textContent = top.hub;
+        $("domOriginCity").textContent = top.city;
+        $("domDestTitle").textContent = dest;
+        $("domDestCode").textContent = dest;
+        $("domLegTag").textContent = `DOM LEG: ${cad(top.domCost)}`;
+        $("domBufTag").textContent = `BUFFERS: ${top.buffers}`;
+        $("domAiText").innerHTML = `<b>AI Domestic &amp; Buffer Verdict:</b> <b>${top.domCarrier}</b> (${top.hub} &rarr; ${dest}) adds <b>${cad(top.domCost)}</b> &middot; Buffers <b>${top.buffers}</b> (&ge;4h split-PNR check &amp; DATA_DRIFT guard).`;
 
-      $("domCards").innerHTML = rows.map((r) => `
-        <div class="mini-card ${r.hub === activeHub ? "selected" : ""}" onclick="activeHub='${r.hub}'; renderPass(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${r.total}, ${scanSavings});">
-          <div class="m-name">${r.hub} &harr; IXR (${cad(r.domCost)})</div>
-          <div class="mini-cad">${cad(r.total)} all-in</div>
-          <div class="mini-desc">${r.domCarrier} &middot; ${r.buffers}</div>
-        </div>
-      `).join("");
+        $("domOptionsGrid").innerHTML = rows.map((r) => `
+          <div class="opt-tile ${r.hub === activeHub ? "active" : ""}" onclick="activeHub='${r.hub}'; renderAll(${JSON.stringify(meta).replace(/"/g, '&quot;')}, null, ${r.total}, ${scanSavings});">
+            <div class="m-name">${r.hub} &rarr; ${dest} (${cad(r.domCost)})</div>
+            <div class="opt-cad">${cad(r.total)} all-in</div>
+            <div class="opt-sub">${r.buffers}</div>
+          </div>
+        `).join("");
 
-      // Right Stub
-      const v = diff <= 0 ? "BUY" : (diff <= 250 ? "WATCH" : "WAIT");
-      $("verdictBadge").textContent = v;
-      $("verdictBadge").className = "verdict-box " + (v === "WAIT" ? "wait" : (v === "WATCH" ? "watch" : ""));
-      $("totalCad").textContent = cad(top.total);
-      $("paxSub").textContent = `ALL-IN ESTIMATE · ${pax}-PAX BAGS INCL.`;
-      $("targetNote").textContent = diff <= 0
-        ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET`
-        : `${cad(diff)} OVER ${cad(target)} TARGET`;
+        $("combVerdictBadge").textContent = iv;
+        $("combVerdictBadge").className = "v-pill " + (iv === "WAIT" ? "wait" : (iv === "WATCH" ? "watch" : ""));
+        $("combPrice").textContent = cad(top.total);
+        $("combPaxSub").textContent = `INTL + DOMESTIC · ${pax} PAX`;
+        $("combTargetBox").textContent = diff <= 0
+          ? `${cad(Math.abs(diff))} UNDER ${cad(target)} TARGET`
+          : `${cad(diff)} OVER ${cad(target)} TARGET`;
+      }
 
-      $("briefPre").textContent = JSON.stringify({ meta, activeHub: top.hub, international: top, domestic: top, options: rows }, null, 2);
+      $("briefPre").textContent = JSON.stringify({ meta, mode: hasDest ? "split_hub" : "gateway_only", destination: dest || null, activeHub: top.hub, international: top, options: rows }, null, 2);
     }
 
     async function runSearch() {
@@ -855,10 +888,10 @@
             if (data && data.best) {
               $("departInput").value = data.best.depart;
               $("returnInput").value = data.best.return;
-              const bestCad = Number(data.best.price_cad) || 5360;
+              const bestCad = Number(data.best.price_cad) || 4860;
               const savings = Number(data.savings_vs_max_cad || 0);
               $("scanBanner").textContent = `Best window: ${data.best.depart} → ${data.best.return} (~${cad(bestCad)})${savings ? ` · Saves ${cad(savings)}` : ""}.`;
-              renderPass({ depart: data.best.depart, return: data.best.return, source: "4-Week Scan" }, null, bestCad, savings);
+              renderAll({ depart: data.best.depart, return: data.best.return }, null, bestCad, savings);
               return;
             }
           }
@@ -869,7 +902,8 @@
             return: $("returnInput").value,
             adults: $("adultsInput").value,
             children: $("childrenInput").value,
-            hub: $("hubSelect").value
+            hub: $("hubSelect").value,
+            destination: getDestCode()
           });
           $("apiStatus").textContent = "Checking live fares...";
           const res = await fetch(`/api/live-search?${params.toString()}`);
@@ -877,16 +911,16 @@
             const data = await res.json();
             if (Array.isArray(data.options) && data.options.length) {
               $("apiStatus").textContent = "Live SerpApi Data";
-              renderPass({ depart: $("departInput").value, return: $("returnInput").value, source: "Live SerpApi" }, data.options);
+              renderAll({ depart: $("departInput").value, return: $("returnInput").value }, data.options);
               return;
             }
           }
           $("apiStatus").textContent = "Live Engine Ready";
-          renderPass({ depart: $("departInput").value, return: $("returnInput").value, source: "Engine" }, null);
+          renderAll({ depart: $("departInput").value, return: $("returnInput").value }, null);
         }
       } catch (_) {
         $("apiStatus").textContent = "Live Engine Ready";
-        renderPass({ depart: $("departInput").value, return: $("returnInput").value, source: "Fallback" }, null);
+        renderAll({ depart: $("departInput").value, return: $("returnInput").value }, null);
       } finally {
         btn.disabled = false;
       }
@@ -896,7 +930,7 @@
     function closeModal() { $("briefModal").classList.remove("open"); }
 
     renderMonths();
-    renderPass({ depart: "2027-03-10", return: "2027-04-07", source: "Engine" }, null);
+    renderAll({ depart: "2027-03-10", return: "2027-04-07" }, null);
   </script>
 </body>
 </html>
