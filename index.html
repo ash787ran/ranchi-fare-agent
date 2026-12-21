@@ -698,7 +698,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0036</span>
+        <span class="ver-pill">UI v2026.12.21-0037</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1217,58 +1217,73 @@
     renderMonths();
     renderAll({ depart: "2027-03-10", return: "2027-04-07" }, null);
   
+
 function buildGoogleFlightsUrl(from, to, depart, ret, adults = 2, children = 1) {
   const q = `Flights from ${from} to ${to} on ${depart} returning ${ret} for ${adults} adults and ${children} children in CAD`;
   return `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}&curr=CAD`;
 }
 
-function attachGoogleFlightsVerifyBar(containerEl, data) {
-  if (!containerEl) return;
-  const oldBar = containerEl.querySelector('.gf-verify-bar');
-  if (oldBar) oldBar.remove();
-
+function getSelectedRouteParams(data) {
   const d = data || window.lastTelemetry || window.lastResult || {};
-  const dep = d.depart || document.getElementById('depart')?.value || '';
-  const ret = d.return || document.getElementById('return')?.value || '';
+  const dep = d.depart || document.getElementById('depart')?.value || document.querySelector('input[type="date"]')?.value || '';
+  const dates = Array.from(document.querySelectorAll('input[type="date"]')).map(el => el.value).filter(Boolean);
+  const ret = d.return || document.getElementById('return')?.value || (dates[1] || '');
   const adt = Number(d.adults || document.getElementById('adults')?.value || 2);
   const chd = Number(d.children || document.getElementById('children')?.value || 1);
-  const hub = (d.hub || d.selected_hub || d.best_hub || 'BLR').toString().toUpperCase().slice(0, 3);
-  const finalCity = (d.final_city || document.getElementById('finalCity')?.value || '').trim().toUpperCase();
+  const hubRaw = (d.hub || d.selected_hub || d.best_hub || document.getElementById('hub')?.value || 'BLR').toString().toUpperCase();
+  const hub = hubRaw.replace(/[^A-Z]/g, '').slice(0, 3) || 'BLR';
+  const finalRaw = (d.final_city || document.getElementById('finalCity')?.value || '').trim().toUpperCase();
+  const finalCity = /^[A-Z]{3}$/.test(finalRaw) ? finalRaw : '';
+  return { dep, ret, adt, chd, hub, finalCity };
+}
+
+function attachGoogleFlightsVerifyBar(containerEl, data) {
+  if (!containerEl) return;
+  containerEl.querySelectorAll('.gf-verify-bar').forEach(el => el.remove());
+
+  const { dep, ret, adt, chd, hub, finalCity } = getSelectedRouteParams(data);
+  if (!dep || !ret) return;
 
   const bar = document.createElement('div');
   bar.className = 'gf-verify-bar';
+  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px 0;';
 
-  const mk = (label, url, cls = '') => {
+  const mk = (label, url, bg) => {
     const a = document.createElement('a');
-    a.className = `gf-verify-btn ${cls}`.trim();
     a.href = url;
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = `${label} ↗`;
+    a.style.cssText = `display:inline-flex;align-items:center;padding:7px 12px;border-radius:8px;background:${bg};color:#FFFFFF;font-size:12px;font-weight:600;text-decoration:none;`;
     return a;
   };
 
-  if (dep && ret) {
-    bar.appendChild(mk(`Verify Intl: YYZ → ${hub}`, buildGoogleFlightsUrl('YYZ', hub, dep, ret, adt, chd), ''));
-    if (finalCity) {
-      bar.appendChild(mk(`Verify Dom: ${hub} → ${finalCity}`, buildGoogleFlightsUrl(hub, finalCity, dep, ret, adt, chd), 'secondary'));
-      bar.appendChild(mk(`Compare Single-PNR: YYZ → ${finalCity}`, buildGoogleFlightsUrl('YYZ', finalCity, dep, ret, adt, chd), 'dark'));
-    }
+  bar.appendChild(mk(`Verify Intl: YYZ → ${hub}`, buildGoogleFlightsUrl('YYZ', hub, dep, ret, adt, chd), '#4F46E5'));
+  if (finalCity) {
+    bar.appendChild(mk(`Verify Dom: ${hub} → ${finalCity}`, buildGoogleFlightsUrl(hub, finalCity, dep, ret, adt, chd), '#0F766E'));
+    bar.appendChild(mk(`Compare Single-PNR: YYZ → ${finalCity}`, buildGoogleFlightsUrl('YYZ', finalCity, dep, ret, adt, chd), '#0F172A'));
   }
   containerEl.prepend(bar);
 }
 
-// Auto-inject links whenever the user clicks "Inspect Telemetry JSON"
+// Watch for Telemetry JSON button clicks (works for <pre>, <code>, or <textarea>)
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('button, a');
   if (!btn || !/inspect telemetry/i.test(btn.textContent || '')) return;
-  setTimeout(() => {
-    const pre = Array.from(document.querySelectorAll('pre')).find(el => el.offsetParent !== null);
-    if (!pre) return;
-    let parsed = null;
-    try { parsed = JSON.parse(pre.textContent || ''); } catch (_) {}
-    attachGoogleFlightsVerifyBar(pre.parentElement, parsed);
-  }, 80);
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    const target = Array.from(document.querySelectorAll('pre, textarea, code'))
+      .find(el => el.offsetParent !== null && (el.textContent || el.value || '').trim().startsWith('{'));
+    if (target) {
+      let parsed = null;
+      try { parsed = JSON.parse(target.textContent || target.value || ''); } catch (_) {}
+      attachGoogleFlightsVerifyBar(target.parentElement, parsed);
+      clearInterval(timer);
+    } else if (tries > 10) {
+      clearInterval(timer);
+    }
+  }, 100);
 });
 
 </script>
