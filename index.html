@@ -313,7 +313,6 @@
       display: none;
     }
     .scan-banner.show { display: block; }
-
     /* Month Spectrum */
     .month-panel { padding: 18px 22px; }
     .month-head {
@@ -656,6 +655,26 @@
   }
 }
 
+  /* BOARDING_PASS_ANIM_START */
+@keyframes ticketPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px #FACC15, 0 10px 26px rgba(11, 18, 32, 0.14);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #0B1220, 0 0 0 5px #F59E0B, 0 0 18px rgba(245, 158, 11, 0.45), 0 12px 30px rgba(11, 18, 32, 0.18);
+  }
+}
+.boarding-pass, .ticket-card, .result-card, .leg-card, [id*="intlCard"], [id*="domCard"] {
+  border: 2px solid #0B1220 !important;
+  border-radius: 14px !important;
+  animation: ticketPulse 2.6s ease-in-out infinite !important;
+  transition: transform 0.2s ease !important;
+}
+.boarding-pass:hover, .ticket-card:hover, .result-card:hover, .leg-card:hover {
+  transform: translateY(-2px);
+}
+/* BOARDING_PASS_ANIM_END */
+
   </style>
 </head>
 <body>
@@ -698,7 +717,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.21-0046</span>
+        <span class="ver-pill">UI v2026.12.22-1212</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1325,6 +1344,19 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 <!-- RULE_CARD_FIX_END -->
+
+<!-- HIDE_SPECTRUM_START -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("section, div").forEach(el => {
+    const t = (el.textContent || "").toUpperCase();
+    if (t.includes("MONTH SPECTRUM") && t.includes("TYPICAL CAD AVERAGES") && t.length < 600) {
+      el.style.display = "none";
+    }
+  });
+});
+</script>
+<!-- HIDE_SPECTRUM_END -->
 
 </body>
 </html>
