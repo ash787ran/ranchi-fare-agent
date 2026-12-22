@@ -717,7 +717,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.22-1225</span>
+        <span class="ver-pill">UI v2026.12.22-1227</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1431,24 +1431,27 @@ document.addEventListener("DOMContentLoaded", () => {
     100% { transform: translateX(-50%); }
   }
   .gch-premium-pass {
-    position: relative !important;
     overflow: hidden !important;
     border: 2.5px solid #0B1220 !important;
     border-radius: 16px !important;
     animation: passBorderGlow 2.8s ease-in-out infinite !important;
   }
   .pass-ticker-wrap {
-    width: 100%;
-    background: #0B1220;
-    color: #FACC15;
-    overflow: hidden;
-    white-space: nowrap;
-    padding: 7px 0;
-    font-family: "JetBrains Mono", monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    border-bottom: 2px solid #FACC15;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    height: 30px !important;
+    display: flex !important;
+    align-items: center !important;
+    background: #0B1220 !important;
+    color: #FACC15 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+    border-bottom: 2px solid #FACC15 !important;
+    box-sizing: border-box !important;
   }
   .pass-ticker-track {
     display: inline-block;
