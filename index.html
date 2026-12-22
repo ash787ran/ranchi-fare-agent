@@ -717,7 +717,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.22-1217</span>
+        <span class="ver-pill">UI v2026.12.22-1220</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1378,26 +1378,17 @@ document.addEventListener("DOMContentLoaded", () => {
 <script>
 (function () {
   function tagHideableSections() {
-    // 1. Tag "WHY THIS TOOL ONLY" section
-    document.querySelectorAll("section, div").forEach((el) => {
-      if (el.classList && el.classList.contains("why-wrap")) {
+    // 1. Hide "WHY THIS TOOL ONLY" section
+    document.querySelectorAll(".why-wrap").forEach(el => el.classList.add("hide-after-scan"));
+
+    // 2. Hide anything containing "MONTH SPECTRUM" (header + cards container)
+    document.querySelectorAll("section, div").forEach(el => {
+      const t = (el.textContent || "").toUpperCase();
+      if (t.includes("MONTH SPECTRUM") && t.includes("TYPICAL CAD AVERAGES") && t.length < 1500) {
         el.classList.add("hide-after-scan");
       }
-    });
-
-    // 2. Tag the Month Spectrum strip (Jan 2027 ... Jun 2027) regardless of class name
-    document.querySelectorAll("section, div").forEach((el) => {
-      const t = (el.textContent || "");
-      if (
-        t.includes("Jan 2027") &&
-        t.includes("Jun 2027") &&
-        t.length < 400
-      ) {
-        // Walk up one level if this is just the inner grid without the outer rounded bar
-        const target = el.parentElement && el.parentElement.textContent.length < 500
-          ? el.parentElement
-          : el;
-        target.classList.add("hide-after-scan");
+      if (t.includes("JAN 2027") && t.includes("JUN 2027") && t.length < 1200) {
+        el.classList.add("hide-after-scan");
       }
     });
   }
