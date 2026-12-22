@@ -717,7 +717,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.22-1220</span>
+        <span class="ver-pill">UI v2026.12.22-1223</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1413,6 +1413,90 @@ document.addEventListener("DOMContentLoaded", () => {
 })();
 </script>
 <!-- CLEAN_RESULTS_MODE_END -->
+
+<!-- PREMIUM_PASS_START -->
+<style>
+  /* Sleek black & gold animated boarding pass upgrade */
+  @keyframes passBorderGlow {
+    0%, 100% {
+      border-color: #0B1220;
+      box-shadow: 0 12px 32px rgba(11, 18, 32, 0.22), 0 0 0 2px #FACC15;
+    }
+    50% {
+      border-color: #FACC15;
+      box-shadow: 0 16px 38px rgba(11, 18, 32, 0.28), 0 0 0 2px #0B1220, 0 0 18px rgba(250, 204, 21, 0.35);
+    }
+  }
+
+  @keyframes tickerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .boarding-pass,
+  .ticket-card,
+  .result-card,
+  .leg-card,
+  [id*="intlCard"],
+  [id*="domCard"] {
+    position: relative !important;
+    overflow: hidden !important;
+    border: 2px solid #0B1220 !important;
+    border-radius: 16px !important;
+    background: #FFFFFF !important;
+    animation: passBorderGlow 3s ease-in-out infinite !important;
+  }
+
+  .pass-ticker-wrap {
+    width: 100%;
+    background: #0B1220;
+    color: #FACC15;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 7px 0;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-bottom: 2px solid #FACC15;
+  }
+
+  .pass-ticker-track {
+    display: inline-block;
+    padding-left: 12px;
+    animation: tickerScroll 18s linear infinite;
+  }
+
+  .pass-ticker-wrap:hover .pass-ticker-track {
+    animation-play-state: paused;
+  }
+</style>
+
+<script>
+(function () {
+  const TICKER_TEXT = "✈ BOARDING PASS  •  SASTA RASTA, APNA GHAR  •  LIVE CAD BAGS INCLUDED  •  ≥4H SPLIT-PNR BUFFER  •  VERIFIED VIA TELEMETRY  •  ";
+
+  function injectTicker() {
+    document.querySelectorAll('.boarding-pass, .ticket-card, .result-card, .leg-card, [id*="intlCard"], [id*="domCard"]').forEach((card) => {
+      if (card.querySelector('.pass-ticker-wrap')) return;
+      const bar = document.createElement('div');
+      bar.className = 'pass-ticker-wrap';
+      bar.innerHTML = `<div class="pass-ticker-track">${TICKER_TEXT}${TICKER_TEXT}</div>`;
+      card.prepend(bar);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", injectTicker);
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (btn && /run live check/i.test(btn.textContent || "")) {
+      setTimeout(injectTicker, 300);
+      setTimeout(injectTicker, 1200);
+    }
+  });
+})();
+</script>
+<!-- PREMIUM_PASS_END -->
 
 </body>
 </html>
