@@ -717,7 +717,7 @@
         </div>
       </a>
       <div class="header-right">
-        <span class="ver-pill">UI v2026.12.22-1212</span>
+        <span class="ver-pill">UI v2026.12.22-1217</span>
         <span class="status-pill"><span class="live-dot"></span><span id="apiStatus">Live Engine Ready</span></span>
       </div>
     </header>
@@ -1345,18 +1345,83 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 <!-- RULE_CARD_FIX_END -->
 
-<!-- HIDE_SPECTRUM_START -->
+<!-- CLEAN_RESULTS_MODE_START -->
+<style>
+  /* Hide intro & month spectrum once live results are generated */
+  body.has-results .why-wrap,
+  body.has-results .hide-after-scan {
+    display: none !important;
+  }
+
+  /* Animated black & yellow boarding-pass border */
+  @keyframes ticketBorderPulse {
+    0%, 100% {
+      box-shadow: 0 0 0 2px #0B1220, 0 0 0 4px #FACC15, 0 10px 26px rgba(11, 18, 32, 0.14);
+    }
+    50% {
+      box-shadow: 0 0 0 2px #0B1220, 0 0 0 5px #F59E0B, 0 0 18px rgba(245, 158, 11, 0.45), 0 12px 30px rgba(11, 18, 32, 0.18);
+    }
+  }
+  .boarding-pass,
+  .ticket-card,
+  .result-card,
+  .leg-card,
+  [id*="intlCard"],
+  [id*="domCard"] {
+    border: 2px solid #0B1220 !important;
+    border-radius: 14px !important;
+    animation: ticketBorderPulse 2.6s ease-in-out infinite !important;
+    transition: transform 0.2s ease !important;
+  }
+</style>
+
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  document.querySelectorAll("section, div").forEach(el => {
-    const t = (el.textContent || "").toUpperCase();
-    if (t.includes("MONTH SPECTRUM") && t.includes("TYPICAL CAD AVERAGES") && t.length < 600) {
-      el.style.display = "none";
+(function () {
+  function tagHideableSections() {
+    // 1. Tag "WHY THIS TOOL ONLY" section
+    document.querySelectorAll("section, div").forEach((el) => {
+      if (el.classList && el.classList.contains("why-wrap")) {
+        el.classList.add("hide-after-scan");
+      }
+    });
+
+    // 2. Tag the Month Spectrum strip (Jan 2027 ... Jun 2027) regardless of class name
+    document.querySelectorAll("section, div").forEach((el) => {
+      const t = (el.textContent || "");
+      if (
+        t.includes("Jan 2027") &&
+        t.includes("Jun 2027") &&
+        t.length < 400
+      ) {
+        // Walk up one level if this is just the inner grid without the outer rounded bar
+        const target = el.parentElement && el.parentElement.textContent.length < 500
+          ? el.parentElement
+          : el;
+        target.classList.add("hide-after-scan");
+      }
+    });
+  }
+
+  function enterResultsMode() {
+    tagHideableSections();
+    document.body.classList.add("has-results");
+  }
+
+  document.addEventListener("DOMContentLoaded", tagHideableSections);
+
+  // Trigger as soon as user clicks "Run Live Check"
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    if (/run live check/i.test(btn.textContent || "")) {
+      tagHideableSections();
+      // Hide shortly after scan starts so it's clean when the boarding pass appears
+      setTimeout(enterResultsMode, 150);
     }
   });
-});
+})();
 </script>
-<!-- HIDE_SPECTRUM_END -->
+<!-- CLEAN_RESULTS_MODE_END -->
 
 </body>
 </html>
